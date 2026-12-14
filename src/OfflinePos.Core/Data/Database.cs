@@ -1,0 +1,190 @@
+using System.Security.Cryptography;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Domain;
+
+namespace OfflinePos.Core.Data;
+
+/// <summary>Owns the SQLite file. Creates short-lived contexts for each unit of work.</summary>
+public sealed class Database
+{
+    public string FilePath { get; }
+    public string ConnectionString { get; }
+    private readonly DbContextOptions<PosDbContext> _options;
+
+    public Database(string filePath)
+    {
+        FilePath = Path.GetFullPath(filePath);
+        ConnectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = FilePath,
+            ForeignKeys = true,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            DefaultTimeout = 30
+        }.ToString();
+        _options = new DbContextOptionsBuilder<PosDbContext>()
+            .UseSqlite(ConnectionString)
+            .UseQueryTrackingBehavior(QueryTrackingBehavior.TrackAll)
+            .Options;
+    }
+
+    public PosDbContext Create() => new(_options);
+
+    /// <summary>Applies migrations, switches on WAL and seeds the defaults on a new database.</summary>
+    public void Initialize(IClock clock)
+    {
+        var dir = Path.GetDirectoryName(FilePath);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+
+        using var db = Create();
+        db.Database.Migrate();
+        db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+        Seed(db, clock);
+    }
+
+    private static void Seed(PosDbContext db, IClock clock)
+    {
+        var now = clock.Now;
+        if (!db.Units.Any())
+        {
+            db.Units.AddRange(
+                new Unit { Name = "Piece", Symbol = "pcs" },
+                new Unit { Name = "Kilogram", Symbol = "kg", AllowDecimal = true },
+                new Unit { Name = "Gram", Symbol = "g", AllowDecimal = true },
+                new Unit { Name = "Litre", Symbol = "ltr", AllowDecimal = true },
+                new Unit { Name = "Meter", Symbol = "m", AllowDecimal = true },
+                new Unit { Name = "Box", Symbol = "box" },
+                new Unit { Name = "Dozen", Symbol = "dz" },
+                new Unit { Name = "Pack", Symbol = "pack" },
+                new Unit { Name = "Set", Symbol = "set" },
+                new Unit { Name = "Pair", Symbol = "pair" });
+        }
+        if (!db.Categories.Any())
+            db.Categories.Add(new Category { Name = "General" });
+        if (!db.Accounts.Any())
+        {
+            db.Accounts.Add(new PaymentAccount { Name = "Cash", Type = AccountType.Cash, IsSystem = true });
+            db.Accounts.Add(new PaymentAccount { Name = "Bank / Card", Type = AccountType.Bank });
+        }
+        if (!db.ExpenseCategories.Any())
+        {
+            foreach (var n in new[] { "Rent", "Electricity", "Salaries", "Tea & Refreshment", "Transport",
+                                      "Maintenance", "Stationery", "Miscellaneous" })
+                db.ExpenseCategories.Add(new ExpenseCategory { Name = n });
+        }
+        if (!db.Users.Any())
+        {
+            var (hash, salt) = PasswordHasher.Hash("admin");
+            db.Users.Add(new User
+            {
+                Username = "admin", FullName = "Administrator", Role = Role.Admin,
+                PasswordHash = hash, PasswordSalt = salt, MustChangePassword = true, CreatedAt = now
+            });
+        }
+        if (!db.Settings.Any())
+        {
+            foreach (var kv in SettingKeys.Defaults)
+                db.Settings.Add(new Setting { Key = kv.Key, Value = kv.Value });
+        }
+        db.SaveChanges();
+    }
+
+    /// <summary>Copies the live database to <paramref name="destinationFile"/> using SQLite's online backup.</summary>
+    public void BackupTo(string destinationFile)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(destinationFile))!);
+        if (File.Exists(destinationFile)) File.Delete(destinationFile);
+        using var source = new SqliteConnection(ConnectionString);
+        using var dest = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = destinationFile, Pooling = false }.ToString());
+        source.Open();
+        dest.Open();
+        source.BackupDatabase(dest);
+        dest.Close();
+        SqliteConnection.ClearPool(dest);
+    }
+
+    /// <summary>Replaces the live database with a backup file. The caller must restart the application.</summary>
+    public void RestoreFrom(string backupFile)
+    {
+        if (!File.Exists(backupFile)) throw new BusinessException("Backup file not found.");
+        // Validate it is a POS database before touching the live file.
+        using (var test = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = backupFile, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString()))
+        {
+            test.Open();
+            using var cmd = test.CreateCommand();
+            cmd.CommandText = "SELECT count(*) FROM sqlite_master WHERE type='table' AND name IN ('Items','Sales','StockMovements')";
+            if (Convert.ToInt32(cmd.ExecuteScalar()) != 3) throw new BusinessException("The selected file is not a valid POS backup.");
+        }
+        SqliteConnection.ClearAllPools();
+        using var source = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = backupFile, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+        using var dest = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = FilePath, Pooling = false }.ToString());
+        source.Open();
+        dest.Open();
+        source.BackupDatabase(dest);
+        SqliteConnection.ClearAllPools();
+    }
+}
+
+public static class PasswordHasher
+{
+    private const int Iterations = 100_000;
+
+    public static (string Hash, string Salt) Hash(string password)
+    {
+        var salt = RandomNumberGenerator.GetBytes(16);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, 32);
+        return (Convert.ToBase64String(hash), Convert.ToBase64String(salt));
+    }
+
+    public static bool Verify(string password, string hash, string salt)
+    {
+        try
+        {
+            var computed = Rfc2898DeriveBytes.Pbkdf2(password, Convert.FromBase64String(salt), Iterations, HashAlgorithmName.SHA256, 32);
+            return CryptographicOperations.FixedTimeEquals(computed, Convert.FromBase64String(hash));
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
+    }
+}
+
+public static class SettingKeys
+{
+    public const string ShopName = "ShopName";
+    public const string ShopAddress = "ShopAddress";
+    public const string ShopPhone = "ShopPhone";
+    public const string ReceiptFooter = "ReceiptFooter";
+    public const string CurrencySymbol = "CurrencySymbol";
+    public const string ReceiptPrinter = "ReceiptPrinter";
+    public const string ReceiptWidthMm = "ReceiptWidthMm";
+    public const string AutoPrintReceipt = "AutoPrintReceipt";
+    public const string LabelPrinter = "LabelPrinter";
+    public const string LabelWidthMm = "LabelWidthMm";
+    public const string LabelHeightMm = "LabelHeightMm";
+    public const string BackupFolder = "BackupFolder";
+    public const string ExtraBackupFolder = "ExtraBackupFolder";
+    public const string LastAutoBackup = "LastAutoBackup";
+    public const string RequireShiftForSales = "RequireShiftForSales";
+
+    public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
+    {
+        [ShopName] = "My Shop",
+        [ShopAddress] = "",
+        [ShopPhone] = "",
+        [ReceiptFooter] = "Thank you for shopping with us!",
+        [CurrencySymbol] = "Rs",
+        [ReceiptPrinter] = "",
+        [ReceiptWidthMm] = "80",
+        [AutoPrintReceipt] = "true",
+        [LabelPrinter] = "",
+        [LabelWidthMm] = "38",
+        [LabelHeightMm] = "25",
+        [BackupFolder] = "",
+        [ExtraBackupFolder] = "",
+        [LastAutoBackup] = "",
+        [RequireShiftForSales] = "true",
+    };
+}

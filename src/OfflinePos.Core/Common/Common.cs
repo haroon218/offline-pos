@@ -1,0 +1,81 @@
+using OfflinePos.Core.Domain;
+
+namespace OfflinePos.Core.Common;
+
+/// <summary>A rule was broken. The message is safe to show to the user.</summary>
+public class BusinessException : Exception
+{
+    public BusinessException(string message) : base(message) { }
+}
+
+public interface IClock
+{
+    DateTime Now { get; }
+}
+
+public sealed class SystemClock : IClock
+{
+    public DateTime Now => DateTime.Now;
+}
+
+/// <summary>The user performing an operation.</summary>
+public sealed record Actor(int UserId, Role Role, string Name = "")
+{
+    public bool IsAdmin => Role == Role.Admin;
+    public bool Can(Permission p) => Permissions.Allows(Role, p);
+    public void Demand(Permission p)
+    {
+        if (!Can(p)) throw new BusinessException("You do not have permission for this action.");
+    }
+}
+
+public enum Permission
+{
+    Pos,
+    ViewSales,
+    SaleReturn,
+    ReceiveCustomerPayment,
+    ManageItems,
+    ManagePurchases,
+    AdjustStock,
+    ManageParties,
+    ManageExpenses,
+    ManageAccounts,
+    ViewReports,
+    ViewCostAndProfit,
+    ManageUsers,
+    ManageSettings,
+    OverrideDiscount,
+    CloseAnyShift
+}
+
+public static class Permissions
+{
+    private static readonly HashSet<Permission> Cashier = new()
+    {
+        Permission.Pos, Permission.ViewSales, Permission.ReceiveCustomerPayment
+    };
+
+    private static readonly HashSet<Permission> Manager = new(Cashier)
+    {
+        Permission.SaleReturn, Permission.ManageItems, Permission.ManagePurchases, Permission.AdjustStock,
+        Permission.ManageParties, Permission.ManageExpenses, Permission.ManageAccounts, Permission.ViewReports,
+        Permission.ViewCostAndProfit, Permission.CloseAnyShift
+    };
+
+    public static bool Allows(Role role, Permission p) => role switch
+    {
+        Role.Admin => true,
+        Role.Manager => Manager.Contains(p),
+        Role.Cashier => Cashier.Contains(p),
+        _ => false
+    };
+}
+
+public static class DateRange
+{
+    /// <summary>Start of the day (inclusive).</summary>
+    public static DateTime From(DateTime d) => d.Date;
+    /// <summary>Start of the next day (exclusive upper bound).</summary>
+    public static DateTime ToExclusive(DateTime d) => d.Date.AddDays(1);
+}

@@ -1,0 +1,89 @@
+namespace OfflinePos.Core.Domain;
+
+public enum Role
+{
+    Admin = 1,
+    Manager = 2,
+    Cashier = 3
+}
+
+/// <summary>Maximum discount an item may be sold with.</summary>
+public enum DiscountType
+{
+    None = 0,
+    /// <summary>Fixed amount per unit.</summary>
+    Fixed = 1,
+    /// <summary>Percentage of the sale price.</summary>
+    Percent = 2
+}
+
+public enum PartyType
+{
+    Customer = 1,
+    Supplier = 2
+}
+
+public enum AccountType
+{
+    Cash = 1,
+    Bank = 2,
+    Wallet = 3
+}
+
+public enum StockMovementType
+{
+    Opening = 1,
+    Purchase = 2,
+    PurchaseReturn = 3,
+    Sale = 4,
+    SaleReturn = 5,
+    AdjustmentIn = 6,
+    AdjustmentOut = 7
+}
+
+public enum MoneyTxnType
+{
+    OpeningBalance = 1,
+    Sale = 2,
+    SaleReturn = 3,
+    CustomerReceipt = 4,
+    SupplierPayment = 5,
+    Purchase = 6,
+    PurchaseReturn = 7,
+    Expense = 8,
+    TransferIn = 9,
+    TransferOut = 10,
+    OwnerDeposit = 11,
+    OwnerWithdrawal = 12,
+    OtherIncome = 13,
+    CashShortExcess = 14
+}
+
+public enum PartyTxnType
+{
+    OpeningBalance = 1,
+    Sale = 2,
+    SaleReturn = 3,
+    Receipt = 4,
+    Purchase = 5,
+    PurchaseReturn = 6,
+    Payment = 7,
+    Adjustment = 8
+}
+
+public enum AdjustmentReason
+{
+    Damaged = 1,
+    Lost = 2,
+    Expired = 3,
+    CountCorrection = 4,
+    InternalUse = 5,
+    Found = 6,
+    Other = 9
+}
+
+public enum ShiftStatus
+{
+    Open = 1,
+    Closed = 2
+}

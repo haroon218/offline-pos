@@ -1,0 +1,287 @@
+using Microsoft.EntityFrameworkCore;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Data;
+using OfflinePos.Core.Domain;
+
+namespace OfflinePos.Core.Services;
+
+public sealed class ItemInput
+{
+    public int Id { get; set; }
+    public string Code { get; set; } = "";
+    public string? Barcode { get; set; }
+    public string Name { get; set; } = "";
+    public int CategoryId { get; set; }
+    public int UnitId { get; set; }
+    public decimal SalePrice { get; set; }
+    public decimal CostPrice { get; set; }
+    public DiscountType MaxDiscountType { get; set; }
+    public decimal MaxDiscountValue { get; set; }
+    public decimal ReorderLevel { get; set; }
+    public bool IsActive { get; set; } = true;
+    public string? Notes { get; set; }
+    /// <summary>Only used when creating an item.</summary>
+    public decimal OpeningQty { get; set; }
+}
+
+public sealed class CatalogService
+{
+    private readonly Database _db;
+    private readonly IClock _clock;
+
+    public CatalogService(Database db, IClock clock)
+    {
+        _db = db;
+        _clock = clock;
+    }
+
+    // ---------------- Units ----------------
+    public List<Unit> GetUnits(bool includeInactive = false)
+    {
+        using var db = _db.Create();
+        return db.Units.AsNoTracking().Where(u => includeInactive || u.IsActive).OrderBy(u => u.Name).ToList();
+    }
+
+    public Unit SaveUnit(Actor actor, Unit input)
+    {
+        actor.Demand(Permission.ManageItems);
+        var name = input.Name.Trim();
+        if (name.Length == 0) throw new BusinessException("Unit name is required.");
+        if (string.IsNullOrWhiteSpace(input.Symbol)) throw new BusinessException("Unit symbol is required.");
+        using var db = _db.Create();
+        if (db.Units.Any(u => u.Name == name && u.Id != input.Id)) throw new BusinessException("A unit with this name already exists.");
+        Unit unit;
+        if (input.Id == 0)
+        {
+            unit = new Unit();
+            db.Units.Add(unit);
+        }
+        else
+        {
+            unit = db.Units.Find(input.Id) ?? throw new BusinessException("Unit not found.");
+            if (unit.AllowDecimal && !input.AllowDecimal)
+            {
+                var hasFraction = db.Items.Where(i => i.UnitId == unit.Id).AsEnumerable().Any(i => i.StockQty != decimal.Truncate(i.StockQty));
+                if (hasFraction) throw new BusinessException("Some items in this unit have fractional stock. Decimal quantities cannot be turned off.");
+            }
+        }
+        unit.Name = name;
+        unit.Symbol = input.Symbol.Trim();
+        unit.AllowDecimal = input.AllowDecimal;
+        unit.IsActive = input.IsActive;
+        db.SaveChanges();
+        return unit;
+    }
+
+    // ---------------- Categories ----------------
+    public List<Category> GetCategories(bool includeInactive = false)
+    {
+        using var db = _db.Create();
+        return db.Categories.AsNoTracking().Where(c => includeInactive || c.IsActive).OrderBy(c => c.Name).ToList();
+    }
+
+    public Category SaveCategory(Actor actor, Category input)
+    {
+        actor.Demand(Permission.ManageItems);
+        var name = input.Name.Trim();
+        if (name.Length == 0) throw new BusinessException("Category name is required.");
+        using var db = _db.Create();
+        if (db.Categories.Any(c => c.Name == name && c.Id != input.Id)) throw new BusinessException("A category with this name already exists.");
+        Category cat;
+        if (input.Id == 0)
+        {
+            cat = new Category();
+            db.Categories.Add(cat);
+        }
+        else cat = db.Categories.Find(input.Id) ?? throw new BusinessException("Category not found.");
+        cat.Name = name;
+        cat.Description = input.Description?.Trim();
+        cat.IsActive = input.IsActive;
+        db.SaveChanges();
+        return cat;
+    }
+
+    // ---------------- Items ----------------
+    public List<Item> GetItems(string? search = null, int? categoryId = null, bool includeInactive = false, bool lowStockOnly = false)
+    {
+        using var db = _db.Create();
+        var q = db.Items.AsNoTracking().Include(i => i.Category).Include(i => i.Unit).AsQueryable();
+        if (!includeInactive) q = q.Where(i => i.IsActive);
+        if (categoryId != null) q = q.Where(i => i.CategoryId == categoryId);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var t = $"%{search.Trim()}%";
+            q = q.Where(i => EF.Functions.Like(i.Name, t) || EF.Functions.Like(i.Code, t) || (i.Barcode != null && EF.Functions.Like(i.Barcode, t)));
+        }
+        var list = q.OrderBy(i => i.Name).ToList();
+        if (lowStockOnly) list = list.Where(i => i.IsLowStock).ToList();
+        return list;
+    }
+
+    public Item? GetItem(int id)
+    {
+        using var db = _db.Create();
+        return db.Items.AsNoTracking().Include(i => i.Category).Include(i => i.Unit).FirstOrDefault(i => i.Id == id);
+    }
+
+    /// <summary>Finds an active item by exact barcode or code (what a scanner sends).</summary>
+    public Item? FindByScan(string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return null;
+        using var db = _db.Create();
+        return db.Items.AsNoTracking().Include(i => i.Unit).Include(i => i.Category)
+            .FirstOrDefault(i => i.IsActive && (i.Barcode == text || i.Code == text));
+    }
+
+    public string SuggestCode()
+    {
+        using var db = _db.Create();
+        var codes = db.Items.Select(i => i.Code).ToList();
+        int max = 0;
+        foreach (var c in codes)
+            if (int.TryParse(c, out var n) && n > max) max = n;
+        return (max + 1).ToString("0000");
+    }
+
+    /// <summary>Generates an unused 13-digit barcode with a valid EAN-13 check digit (in-store prefix 2).</summary>
+    public string GenerateBarcode()
+    {
+        using var db = _db.Create();
+        var rnd = Random.Shared;
+        for (int attempt = 0; attempt < 100; attempt++)
+        {
+            var body = "2" + rnd.NextInt64(0, 100_000_000_000L).ToString("00000000000");
+            var code = body + Ean13CheckDigit(body);
+            if (!db.Items.Any(i => i.Barcode == code || i.Code == code)) return code;
+        }
+        throw new BusinessException("Could not generate a unique barcode. Try again.");
+    }
+
+    public static int Ean13CheckDigit(string twelveDigits)
+    {
+        int sum = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            int d = twelveDigits[i] - '0';
+            sum += i % 2 == 0 ? d : d * 3;
+        }
+        return (10 - sum % 10) % 10;
+    }
+
+    public Item SaveItem(Actor actor, ItemInput input)
+    {
+        actor.Demand(Permission.ManageItems);
+        var code = input.Code.Trim();
+        var barcode = string.IsNullOrWhiteSpace(input.Barcode) ? null : input.Barcode.Trim();
+        var name = input.Name.Trim();
+        if (code.Length == 0) throw new BusinessException("Item code is required.");
+        if (name.Length == 0) throw new BusinessException("Item name is required.");
+        if (input.SalePrice <= 0) throw new BusinessException("Sale price must be greater than zero.");
+        if (input.CostPrice < 0) throw new BusinessException("Cost price cannot be negative.");
+        if (input.ReorderLevel < 0) throw new BusinessException("Reorder level cannot be negative.");
+        if (input.MaxDiscountValue < 0) throw new BusinessException("Maximum discount cannot be negative.");
+        if (input.MaxDiscountType == DiscountType.Percent && input.MaxDiscountValue > 100)
+            throw new BusinessException("Maximum discount percent cannot be more than 100.");
+        if (input.MaxDiscountType == DiscountType.Fixed && input.MaxDiscountValue > input.SalePrice)
+            throw new BusinessException("Maximum discount cannot be more than the sale price.");
+        if (input.OpeningQty < 0) throw new BusinessException("Opening stock cannot be negative.");
+
+        using var db = _db.Create();
+        return Ledger.InTransaction(db, () =>
+        {
+            var now = _clock.Now;
+            if (db.Items.Any(i => i.Id != input.Id && (i.Code == code || i.Barcode == code)))
+                throw new BusinessException($"Code \"{code}\" is already used by another item.");
+            if (barcode != null && db.Items.Any(i => i.Id != input.Id && (i.Barcode == barcode || i.Code == barcode)))
+                throw new BusinessException($"Barcode \"{barcode}\" is already used by another item.");
+            var unit = db.Units.Find(input.UnitId) ?? throw new BusinessException("Select a unit.");
+            if (db.Categories.Find(input.CategoryId) == null) throw new BusinessException("Select a category.");
+
+            Item item;
+            bool isNew = input.Id == 0;
+            if (isNew)
+            {
+                item = new Item { CreatedAt = now };
+                db.Items.Add(item);
+            }
+            else
+            {
+                item = db.Items.Find(input.Id) ?? throw new BusinessException("Item not found.");
+                if (item.UnitId != input.UnitId && !unit.AllowDecimal && item.StockQty != decimal.Truncate(item.StockQty))
+                    throw new BusinessException("This item has fractional stock; choose a unit that allows decimals.");
+                if (item.SalePrice != Money.Round(input.SalePrice))
+                    Ledger.Audit(db, actor.UserId, "PriceChange", $"{item.Code} {item.Name}: {item.SalePrice:N2} → {input.SalePrice:N2}", now);
+            }
+            item.Code = code;
+            item.Barcode = barcode;
+            item.Name = name;
+            item.CategoryId = input.CategoryId;
+            item.UnitId = input.UnitId;
+            item.SalePrice = Money.Round(input.SalePrice);
+            item.MaxDiscountType = input.MaxDiscountValue == 0 ? DiscountType.None : input.MaxDiscountType;
+            item.MaxDiscountValue = item.MaxDiscountType == DiscountType.None ? 0 : input.MaxDiscountValue;
+            item.ReorderLevel = Money.RoundQty(input.ReorderLevel);
+            item.IsActive = input.IsActive;
+            item.Notes = input.Notes?.Trim();
+            item.UpdatedAt = now;
+            if (isNew || item.StockQty == 0) item.LastPurchaseCost = Money.RoundCost(input.CostPrice);
+            db.SaveChanges();
+
+            if (isNew && input.OpeningQty > 0)
+            {
+                item.Unit = unit;
+                Ledger.ValidateQty(item, unit, input.OpeningQty);
+                Ledger.StockIn(db, item, input.OpeningQty, Money.Round(input.OpeningQty * input.CostPrice),
+                    StockMovementType.Opening, item.Id, "OPENING", now, actor.UserId);
+            }
+            return item;
+        });
+    }
+
+    // ---------------- Stock adjustments ----------------
+    /// <summary>Adds or removes stock for damage, loss, count corrections and so on.</summary>
+    public StockAdjustment AdjustStock(Actor actor, int itemId, decimal qtyChange, AdjustmentReason reason, string? notes, decimal? unitCostForIncrease = null)
+    {
+        actor.Demand(Permission.AdjustStock);
+        if (qtyChange == 0) throw new BusinessException("Quantity change cannot be zero.");
+        using var db = _db.Create();
+        return Ledger.InTransaction(db, () =>
+        {
+            var now = _clock.Now;
+            var item = db.Items.Include(i => i.Unit).FirstOrDefault(i => i.Id == itemId) ?? throw new BusinessException("Item not found.");
+            Ledger.ValidateQty(item, item.Unit, Math.Abs(qtyChange));
+            var adj = new StockAdjustment
+            {
+                AdjustmentNo = Ledger.NextNumber(db, "ADJ"), Date = now, ItemId = item.Id, ItemName = item.Name,
+                QtyChange = qtyChange, Reason = reason, Notes = notes?.Trim(), UserId = actor.UserId
+            };
+            db.StockAdjustments.Add(adj);
+            db.SaveChanges();
+            if (qtyChange > 0)
+            {
+                var unitCost = unitCostForIncrease ?? item.AverageCost;
+                if (unitCost < 0) throw new BusinessException("Cost cannot be negative.");
+                var value = Money.Round(qtyChange * unitCost);
+                Ledger.StockIn(db, item, qtyChange, value, StockMovementType.AdjustmentIn, adj.Id, adj.AdjustmentNo, now, actor.UserId);
+                adj.ValueChange = value;
+            }
+            else
+            {
+                var value = Ledger.StockOut(db, item, -qtyChange, StockMovementType.AdjustmentOut, adj.Id, adj.AdjustmentNo, now, actor.UserId);
+                adj.ValueChange = -value;
+            }
+            Ledger.Audit(db, actor.UserId, "StockAdjustment", $"{adj.AdjustmentNo} {item.Name} {qtyChange:+0.###;-0.###} ({reason})", now);
+            return adj;
+        });
+    }
+
+    public List<StockAdjustment> GetAdjustments(DateTime from, DateTime to)
+    {
+        using var db = _db.Create();
+        var start = DateRange.From(from);
+        var end = DateRange.ToExclusive(to);
+        return db.StockAdjustments.AsNoTracking().Include(a => a.User)
+            .Where(a => a.Date >= start && a.Date < end).OrderByDescending(a => a.Id).ToList();
+    }
+}

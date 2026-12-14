@@ -1,0 +1,152 @@
+using Microsoft.EntityFrameworkCore;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Data;
+using OfflinePos.Core.Domain;
+
+namespace OfflinePos.Core.Services;
+
+/// <summary>
+/// The only code that writes stock, money and party ledger entries and their cached balances.
+/// Always called inside a database transaction owned by a service.
+/// </summary>
+internal static class Ledger
+{
+    public static void StockIn(PosDbContext db, Item item, decimal qty, decimal value, StockMovementType type,
+        int refId, string refNo, DateTime date, int userId)
+    {
+        if (qty <= 0) throw new BusinessException($"Quantity for {item.Name} must be greater than zero.");
+        if (value < 0) throw new BusinessException($"Value for {item.Name} cannot be negative.");
+        value = Money.Round(value);
+        item.StockQty = Money.RoundQty(item.StockQty + qty);
+        item.StockValue = Money.Round(item.StockValue + value);
+        item.UpdatedAt = date;
+        db.StockMovements.Add(new StockMovement
+        {
+            Date = date, ItemId = item.Id, Type = type, RefId = refId, RefNo = refNo,
+            QtyIn = qty, ValueIn = value, UserId = userId
+        });
+    }
+
+    /// <summary>Removes stock at moving average cost. Returns the value removed.</summary>
+    public static decimal StockOut(PosDbContext db, Item item, decimal qty, StockMovementType type,
+        int refId, string refNo, DateTime date, int userId)
+    {
+        if (qty <= 0) throw new BusinessException($"Quantity for {item.Name} must be greater than zero.");
+        if (qty > item.StockQty)
+            throw new BusinessException(
+                $"Not enough stock for \"{item.Name}\". Available: {item.StockQty:0.###}, required: {qty:0.###}.");
+
+        decimal value = qty == item.StockQty
+            ? item.StockValue // take everything: no rounding drift
+            : Money.Round(item.StockValue * qty / item.StockQty);
+
+        item.StockQty = Money.RoundQty(item.StockQty - qty);
+        item.StockValue = item.StockQty == 0 ? 0 : Money.Round(item.StockValue - value);
+        item.UpdatedAt = date;
+        db.StockMovements.Add(new StockMovement
+        {
+            Date = date, ItemId = item.Id, Type = type, RefId = refId, RefNo = refNo,
+            QtyOut = qty, ValueOut = value, UserId = userId
+        });
+        return value;
+    }
+
+    public static void MoneyEntry(PosDbContext db, PaymentAccount account, decimal amountIn, decimal amountOut,
+        MoneyTxnType type, DateTime date, int userId, int? refId, string? refNo, int? partyId, string? description,
+        int? shiftId)
+    {
+        if (amountIn < 0 || amountOut < 0) throw new BusinessException("Amounts cannot be negative.");
+        if (amountIn == 0 && amountOut == 0) return;
+        amountIn = Domain.Money.Round(amountIn);
+        amountOut = Domain.Money.Round(amountOut);
+        account.Balance = Domain.Money.Round(account.Balance + amountIn - amountOut);
+        db.MoneyTransactions.Add(new MoneyTransaction
+        {
+            Date = date, AccountId = account.Id, Type = type, AmountIn = amountIn, AmountOut = amountOut,
+            RefId = refId, RefNo = refNo, PartyId = partyId, Description = description, UserId = userId,
+            ShiftId = shiftId
+        });
+    }
+
+    /// <summary>
+    /// Debit: customer owes more / supplier is owed less. Credit: customer owes less / supplier is owed more.
+    /// </summary>
+    public static void PartyEntry(PosDbContext db, Party party, decimal debit, decimal credit, PartyTxnType type,
+        DateTime date, int userId, int? refId, string? refNo, string? description)
+    {
+        if (debit < 0 || credit < 0) throw new BusinessException("Amounts cannot be negative.");
+        if (debit == 0 && credit == 0) return;
+        debit = Domain.Money.Round(debit);
+        credit = Domain.Money.Round(credit);
+        party.Balance = Domain.Money.Round(party.Balance + SignedBalanceChange(party.Type, debit, credit));
+        db.PartyTransactions.Add(new PartyTransaction
+        {
+            Date = date, PartyId = party.Id, Type = type, Debit = debit, Credit = credit,
+            RefId = refId, RefNo = refNo, Description = description, UserId = userId
+        });
+    }
+
+    public static decimal SignedBalanceChange(PartyType type, decimal debit, decimal credit) =>
+        type == PartyType.Customer ? debit - credit : credit - debit;
+
+    public static string NextNumber(PosDbContext db, string prefix)
+    {
+        var seq = db.DocumentSequences.Find(prefix);
+        if (seq == null)
+        {
+            seq = new DocumentSequence { Prefix = prefix, NextNumber = 1 };
+            db.DocumentSequences.Add(seq);
+        }
+        var number = seq.NextNumber;
+        seq.NextNumber++;
+        return $"{prefix}-{number:000000}";
+    }
+
+    public static int? OpenShiftId(PosDbContext db) =>
+        db.Shifts.Where(s => s.Status == ShiftStatus.Open).Select(s => (int?)s.Id).FirstOrDefault();
+
+    public static PaymentAccount CashAccount(PosDbContext db) =>
+        db.Accounts.FirstOrDefault(a => a.IsSystem) ?? throw new BusinessException("Cash account is missing.");
+
+    public static PaymentAccount ActiveAccount(PosDbContext db, int id)
+    {
+        var acc = db.Accounts.Find(id) ?? throw new BusinessException("Payment account not found.");
+        if (!acc.IsActive) throw new BusinessException($"Account \"{acc.Name}\" is inactive.");
+        return acc;
+    }
+
+    public static void Audit(PosDbContext db, int? userId, string action, string? details, DateTime date) =>
+        db.AuditLogs.Add(new AuditLog { Date = date, UserId = userId, Action = action, Details = details });
+
+    public static void ValidateQty(Item item, Unit? unit, decimal qty)
+    {
+        if (qty <= 0) throw new BusinessException($"Quantity for \"{item.Name}\" must be greater than zero.");
+        if (Domain.Money.RoundQty(qty) != qty)
+            throw new BusinessException($"Quantity for \"{item.Name}\" can have at most 3 decimal places.");
+        if (unit != null && !unit.AllowDecimal && qty != decimal.Truncate(qty))
+            throw new BusinessException($"\"{item.Name}\" is sold in {unit.Name}; quantity must be a whole number.");
+    }
+
+    public static T InTransaction<T>(PosDbContext db, Func<T> work)
+    {
+        using var tx = db.Database.BeginTransaction();
+        var result = work();
+        db.SaveChanges();
+        tx.Commit();
+        return result;
+    }
+
+    public static void InTransaction(PosDbContext db, Action work) => InTransaction(db, () => { work(); return 0; });
+
+    public static Dictionary<int, Item> LoadItems(PosDbContext db, IEnumerable<int> ids)
+    {
+        var list = ids.Distinct().ToList();
+        return db.Items.Include(i => i.Unit).Where(i => list.Contains(i.Id)).ToDictionary(i => i.Id);
+    }
+}
+
+public static class LedgerMath
+{
+    /// <summary>Balance change for a party entry: customers owe (debit − credit), suppliers are owed (credit − debit).</summary>
+    public static decimal Signed(PartyType type, decimal debit, decimal credit) => Ledger.SignedBalanceChange(type, debit, credit);
+}
