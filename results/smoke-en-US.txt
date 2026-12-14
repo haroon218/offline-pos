@@ -1,0 +1,126 @@
+Smoke test 2026-12-14 13:35:09  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-1e8d6c33
+STEP login window shown
+STEP forced change-password window shown
+STEP main window shown
+PASS seed data
+PASS page dashboard
+PASS page pos
+PASS page sales
+PASS page items
+PASS page purchases
+PASS page adjust
+PASS page customers
+PASS page suppliers
+PASS page expenses
+PASS page accounts
+PASS page shift
+PASS page reports
+PASS page users
+PASS page settings
+PASS page dashboard (again)
+PASS page pos (again)
+PASS page sales (again)
+PASS page items (again)
+PASS page purchases (again)
+PASS page adjust (again)
+PASS page customers (again)
+PASS page suppliers (again)
+PASS page expenses (again)
+PASS page accounts (again)
+PASS page shift (again)
+PASS page reports (again)
+PASS page users (again)
+PASS page settings (again)
+PASS sales page returns tab
+PASS reports page run every report
+PASS dialog item editor (new)
+PASS dialog item editor (edit)
+PASS dialog item picker
+PASS dialog party picker
+PASS dialog party editor customer
+PASS dialog party editor supplier
+PASS dialog payment
+PASS dialog payment walk-in
+PASS dialog label print
+PASS dialog stock adjustment
+PASS dialog purchase entry
+PASS dialog purchase detail
+PASS dialog sale detail
+PASS dialog return without invoice
+PASS dialog change password
+PASS report window Daily Report
+PASS report print layout Daily Report
+PASS report excel Daily Report
+PASS report window Profit & Loss
+PASS report print layout Profit & Loss
+PASS report excel Profit & Loss
+PASS report window Sales Register
+PASS report print layout Sales Register
+PASS report excel Sales Register
+PASS report window Item-wise Sales & Profit
+PASS report print layout Item-wise Sales & Profit
+PASS report excel Item-wise Sales & Profit
+PASS report window Category-wise Sales & Profit
+PASS report print layout Category-wise Sales & Profit
+PASS report excel Category-wise Sales & Profit
+PASS report window Sales Returns
+PASS report print layout Sales Returns
+PASS report excel Sales Returns
+PASS report window Sales by User
+PASS report print layout Sales by User
+PASS report excel Sales by User
+PASS report window Stock Summary (Opening/Closing)
+PASS report print layout Stock Summary (Opening/Closing)
+PASS report excel Stock Summary (Opening/Closing)
+PASS report window Current Stock & Valuation
+PASS report print layout Current Stock & Valuation
+PASS report excel Current Stock & Valuation
+PASS report window Low Stock / Reorder
+PASS report print layout Low Stock / Reorder
+PASS report excel Low Stock / Reorder
+PASS report window Item Stock Ledger
+PASS report print layout Item Stock Ledger
+PASS report excel Item Stock Ledger
+PASS report window Dead Stock
+PASS report print layout Dead Stock
+PASS report excel Dead Stock
+PASS report window Stock Adjustments
+PASS report print layout Stock Adjustments
+PASS report excel Stock Adjustments
+PASS report window Purchase Register
+PASS report print layout Purchase Register
+PASS report excel Purchase Register
+PASS report window Purchase Returns
+PASS report print layout Purchase Returns
+PASS report excel Purchase Returns
+PASS report window Expense Report
+PASS report print layout Expense Report
+PASS report excel Expense Report
+PASS report window Cash / Bank Book
+PASS report print layout Cash / Bank Book
+PASS report excel Cash / Bank Book
+PASS report window Customer Receivables
+PASS report print layout Customer Receivables
+PASS report excel Customer Receivables
+PASS report window Supplier Payables
+PASS report print layout Supplier Payables
+PASS report excel Supplier Payables
+PASS report window Customer / Supplier Ledger
+PASS report print layout Customer / Supplier Ledger
+PASS report excel Customer / Supplier Ledger
+PASS report window Shift Report
+PASS report print layout Shift Report
+PASS report excel Shift Report
+PASS report window Audit Log
+PASS report print layout Audit Log
+PASS report excel Audit Log
+PASS receipt layout 80mm
+PASS receipt layout 58mm
+PASS label layout
+PASS integrity check
+PASS backup
+PASS sign out and in again
+
+BINDING ERRORS: 0
+RESULT: ALL PASSED
+exit=0
