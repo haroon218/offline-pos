@@ -1,0 +1,46 @@
+Smoke test 2026-12-14 13:14:22  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-5c823ef2
+STEP login window shown
+   !! XamlParseException: Set property 'System.Windows.Setter.Property' threw an exception.
+
+BINDING ERRORS: 0
+RESULT: 2 ERROR(S)
+ERROR [login] System.Windows.Markup.XamlParseException: Set property 'System.Windows.Setter.Property' threw an exception.
+ ---> System.ArgumentNullException: Value cannot be null. (Parameter 'property')
+   at System.Windows.Setter.CheckValidProperty(DependencyProperty property)
+   at System.Windows.Baml2006.WpfSharedBamlSchemaContext.<>c.<Create_BamlProperty_Setter_Property>b__343_0(Object target, Object value)
+   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.SetValue(Object inst, XamlMember property, Object value)
+   --- End of inner exception stack trace ---
+   at System.Windows.Markup.XamlReader.RewrapException(Exception e, IXamlLineInfo lineInfo, Uri baseUri)
+   at System.Windows.Markup.WpfXamlLoader.Load(XamlReader xamlReader, IXamlObjectWriterFactory writerFactory, Boolean skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
+   at System.Windows.Markup.WpfXamlLoader.LoadBaml(XamlReader xamlReader, Boolean skipJournaledProperties, Object rootObject, XamlAccessLevel accessLevel, Uri baseUri)
+   at System.Windows.Markup.XamlReader.LoadBaml(Stream stream, ParserContext parserContext, Object parent, Boolean closeStream)
+   at System.Windows.Application.LoadComponent(Object component, Uri resourceLocator)
+   at OfflinePos.App.Views.ChangePasswordWindow..ctor(Int32 userId, String currentPassword, Boolean forced) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Views\ChangePasswordWindow.xaml.cs:line 14
+   at OfflinePos.App.Views.LoginWindow.SignIn_Click(Object sender, RoutedEventArgs e) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Views\LoginWindow.xaml.cs:line 52
+   at System.Windows.EventRoute.InvokeHandlersImpl(Object source, RoutedEventArgs args, Boolean reRaised)
+   at System.Windows.UIElement.RaiseEventImpl(DependencyObject sender, RoutedEventArgs args)
+   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
+   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)
+ERROR TIMEOUT during step 'login' (state 1)
+
+===== error-20261214.log =====
+[2026-12-14 13:14:23] System.Windows.Markup.XamlParseException: Set property 'System.Windows.Setter.Property' threw an exception.
+ ---> System.ArgumentNullException: Value cannot be null. (Parameter 'property')
+   at System.Windows.Setter.CheckValidProperty(DependencyProperty property)
+   at System.Windows.Baml2006.WpfSharedBamlSchemaContext.<>c.<Create_BamlProperty_Setter_Property>b__343_0(Object target, Object value)
+   at MS.Internal.Xaml.Runtime.ClrObjectRuntime.SetValue(Object inst, XamlMember property, Object value)
+   --- End of inner exception stack trace ---
+   at System.Windows.Markup.XamlReader.RewrapException(Exception e, IXamlLineInfo lineInfo, Uri baseUri)
+   at System.Windows.Markup.WpfXamlLoader.Load(XamlReader xamlReader, IXamlObjectWriterFactory writerFactory, Boolean skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
+   at System.Windows.Markup.WpfXamlLoader.LoadBaml(XamlReader xamlReader, Boolean skipJournaledProperties, Object rootObject, XamlAccessLevel accessLevel, Uri baseUri)
+   at System.Windows.Markup.XamlReader.LoadBaml(Stream stream, ParserContext parserContext, Object parent, Boolean closeStream)
+   at System.Windows.Application.LoadComponent(Object component, Uri resourceLocator)
+   at OfflinePos.App.Views.ChangePasswordWindow..ctor(Int32 userId, String currentPassword, Boolean forced) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Views\ChangePasswordWindow.xaml.cs:line 14
+   at OfflinePos.App.Views.LoginWindow.SignIn_Click(Object sender, RoutedEventArgs e) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Views\LoginWindow.xaml.cs:line 52
+   at System.Windows.EventRoute.InvokeHandlersImpl(Object source, RoutedEventArgs args, Boolean reRaised)
+   at System.Windows.UIElement.RaiseEventImpl(DependencyObject sender, RoutedEventArgs args)
+   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
+   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)
+
+
+exit=3
