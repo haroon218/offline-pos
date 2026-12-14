@@ -1,7 +1,7 @@
 <Window x:Class="OfflinePos.App.Views.ItemPickerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Find item" Width="860" Height="600" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
+        Title="Find item" Width="860" Height="600" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
     <DockPanel Margin="22">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
             <ComboBox x:Name="CategoryBox" DockPanel.Dock="Right" Width="200" Margin="10,0,0,0" DisplayMemberPath="Name" SelectionChanged="Filter_Changed" />

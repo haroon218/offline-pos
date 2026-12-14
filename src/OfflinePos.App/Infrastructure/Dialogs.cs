@@ -158,9 +158,14 @@ public static class Dialogs
         var win = new Window
         {
             Title = title, Width = width, Style = (Style)Application.Current.FindResource("Window.Dialog"),
-            Owner = Ui.ActiveWindow
+            WindowStartupLocation = WindowStartupLocation.CenterScreen
         };
-        if (win.Owner == null || win.Owner == win) win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        var owner = Ui.ActiveWindow;
+        if (owner != null && owner.IsVisible)
+        {
+            win.Owner = owner;
+            win.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        }
         return win;
     }
 
@@ -168,7 +173,7 @@ public static class Dialogs
     public static bool? ShowDialog(Window window)
     {
         var owner = Ui.ActiveWindow;
-        if (owner != null && owner != window && owner.IsLoaded) window.Owner = owner;
+        if (owner != null && owner != window && owner.IsVisible) window.Owner = owner;
         else window.WindowStartupLocation = WindowStartupLocation.CenterScreen;
         return window.ShowDialog();
     }

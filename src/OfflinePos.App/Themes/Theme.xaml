@@ -80,7 +80,6 @@
     </Style>
 
     <Style x:Key="Window.Dialog" TargetType="Window" BasedOn="{StaticResource Window.App}">
-        <Setter Property="WindowStartupLocation" Value="CenterOwner" />
         <Setter Property="ResizeMode" Value="NoResize" />
         <Setter Property="ShowInTaskbar" Value="False" />
         <Setter Property="SizeToContent" Value="Height" />

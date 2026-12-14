@@ -1,7 +1,7 @@
 <Window x:Class="OfflinePos.App.Views.PartyPickerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Choose" Width="700" Height="560" Style="{StaticResource Window.Dialog}" SizeToContent="Manual">
+        Title="Choose" Width="700" Height="560" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual">
     <DockPanel Margin="22">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
             <Button x:Name="NewButton" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="10,0,0,0" Click="New_Click" MinHeight="42">

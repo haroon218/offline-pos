@@ -1,7 +1,7 @@
 <Window x:Class="OfflinePos.App.Views.LabelPrintWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Print barcode labels" Width="900" Height="620" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
+        Title="Print barcode labels" Width="900" Height="620" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
     <DockPanel Margin="24">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
             <TextBlock DockPanel.Dock="Right" x:Name="SizeText" Style="{StaticResource Text.Muted}" VerticalAlignment="Bottom" />

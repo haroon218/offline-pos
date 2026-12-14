@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
-        Title="Return without receipt" Width="520" Style="{StaticResource Window.Dialog}">
+        Title="Return without receipt" Width="520" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}">
     <StackPanel Margin="26">
         <TextBlock Text="Return without receipt" Style="{StaticResource Text.H2}" />
         <TextBlock Style="{StaticResource Text.Muted}" Margin="0,6,0,18"
