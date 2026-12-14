@@ -9,6 +9,10 @@ namespace OfflinePos.App.Infrastructure;
 /// <summary>Styled message boxes and simple prompts, built in code so they always match the theme.</summary>
 public static class Dialogs
 {
+    /// <summary>Self-test mode: messages are recorded instead of shown, so nothing blocks.</summary>
+    public static bool Headless { get; set; }
+    public static List<string> HeadlessLog { get; } = new();
+
     private enum Kind { Info, Success, Warning, Error, Question }
 
     public static void Info(string message, string title = "Information") => Show(Kind.Info, title, message, false);
@@ -35,6 +39,11 @@ public static class Dialogs
 
     private static bool Show(Kind kind, string title, string message, bool question, string yes = "OK", string no = "Cancel")
     {
+        if (Headless)
+        {
+            HeadlessLog.Add($"{kind}: {title}: {message}");
+            return false;
+        }
         var (glyph, fg, bg) = kind switch
         {
             Kind.Success => ("", "Brush.Success", "Brush.SuccessSoft"),
@@ -83,6 +92,7 @@ public static class Dialogs
     /// <summary>Asks for a number. Returns null when cancelled.</summary>
     public static decimal? PromptNumber(string title, string label, decimal? initial = null, string? hint = null)
     {
+        if (Headless) return null;
         decimal? value = null;
         var win = NewWindow(title, 400);
         var root = new StackPanel { Margin = new Thickness(24) };
@@ -122,6 +132,7 @@ public static class Dialogs
     /// <summary>Asks for a line of text. Returns null when cancelled.</summary>
     public static string? PromptText(string title, string label, string initial = "")
     {
+        if (Headless) return null;
         string? value = null;
         var win = NewWindow(title, 420);
         var root = new StackPanel { Margin = new Thickness(24) };

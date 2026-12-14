@@ -1,0 +1,354 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
+using OfflinePos.App.Printing;
+using OfflinePos.App.ViewModels;
+using OfflinePos.App.Views;
+using OfflinePos.Core.Domain;
+using OfflinePos.Core.Reports;
+using OfflinePos.Core.Services;
+
+namespace OfflinePos.App.Infrastructure;
+
+/// <summary>
+/// Self-test: <c>OfflinePOS.exe --smoke report.txt</c>. Uses a throw-away database, drives the real sign-in flow
+/// (login, forced password change), then opens every page, dialog and report and records any error.
+/// Exit code 0 = all passed.
+/// </summary>
+public static class SmokeTest
+{
+    public static bool Active { get; private set; }
+    private static string _reportPath = "smoke.txt";
+    private static readonly StringBuilder Log = new();
+    private static readonly List<string> Errors = new();
+    private static readonly List<string> BindingErrors = new();
+    private static string _step = "startup";
+    private static int _state;
+    private static DispatcherTimer? _driver;
+
+    public static string? DataFolder { get; private set; }
+
+    /// <summary>Parses the command line. Returns true when the program should run in self-test mode.</summary>
+    public static bool Setup(string[] args)
+    {
+        var i = Array.IndexOf(args, "--smoke");
+        if (i < 0) return false;
+        Active = true;
+        Dialogs.Headless = true;
+        if (i + 1 < args.Length) _reportPath = Path.GetFullPath(args[i + 1]);
+        var c = Array.IndexOf(args, "--culture");
+        if (c >= 0 && c + 1 < args.Length)
+        {
+            var culture = new CultureInfo(args[c + 1]);
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
+            Thread.CurrentThread.CurrentCulture = Thread.CurrentThread.CurrentUICulture = culture;
+        }
+        DataFolder = Path.Combine(Path.GetTempPath(), "OfflinePOS-smoke-" + Guid.NewGuid().ToString("N")[..8]);
+        Line($"Smoke test {DateTime.Now:yyyy-MM-dd HH:mm:ss}  culture={CultureInfo.CurrentCulture.Name}  os={Environment.OSVersion}  data={DataFolder}");
+
+        PresentationTraceSources.Refresh();
+        PresentationTraceSources.DataBindingSource.Listeners.Add(new BindingListener());
+        PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+
+        // Watchdog: never hang the build machine.
+        new Thread(() =>
+        {
+            Thread.Sleep(TimeSpan.FromMinutes(6));
+            Errors.Add($"TIMEOUT during step '{_step}' (state {_state})");
+            Finish();
+            Environment.Exit(3);
+        }) { IsBackground = true }.Start();
+
+        _driver = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _driver.Tick += (_, _) => Drive();
+        _driver.Start();
+        return true;
+    }
+
+    public static void Record(Exception ex)
+    {
+        Errors.Add($"[{_step}] {ex}");
+        Line($"   !! {ex.GetType().Name}: {ex.Message}");
+    }
+
+    private static void Line(string s) => Log.AppendLine(s);
+
+    private static T? Find<T>() where T : Window =>
+        Application.Current.Windows.OfType<T>().FirstOrDefault(w => w.IsLoaded);
+
+    private static void Post(Action a) => Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Background, a);
+
+    /// <summary>Plays the user's part in the sign-in flow, one step per timer tick.</summary>
+    private static void Drive()
+    {
+        try
+        {
+            switch (_state)
+            {
+                case 0 when Find<LoginWindow>() is { } login:
+                    _step = "login";
+                    Line("STEP login window shown");
+                    login.UsernameBox.Text = "admin";
+                    login.PasswordBox.Password = "admin";
+                    _state = 1;
+                    Post(() => login.SignInButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+                    break;
+                case 1 when Find<ChangePasswordWindow>() is { } cp:
+                    _step = "change password";
+                    Line("STEP forced change-password window shown");
+                    cp.NewBox.Password = "Smoke-1234";
+                    cp.ConfirmBox.Password = "Smoke-1234";
+                    _state = 2;
+                    Post(() => cp.SaveButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+                    break;
+                case 2 when Application.Current.MainWindow is MainWindow { IsLoaded: true }:
+                    _step = "main window";
+                    Line("STEP main window shown");
+                    _state = 3;
+                    _driver!.Stop();
+                    Post(RunPages);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Record(ex);
+        }
+    }
+
+    private static void Pump(int ms)
+    {
+        var end = DateTime.UtcNow.AddMilliseconds(ms);
+        do
+        {
+            var frame = new DispatcherFrame();
+            Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
+            Dispatcher.PushFrame(frame);
+            Thread.Sleep(15);
+        } while (DateTime.UtcNow < end);
+    }
+
+    private static void Step(string name, Action action, int pumpMs = 600)
+    {
+        _step = name;
+        var before = Errors.Count;
+        var dialogsBefore = Dialogs.HeadlessLog.Count;
+        try
+        {
+            action();
+            Pump(pumpMs);
+        }
+        catch (Exception ex)
+        {
+            Record(ex);
+        }
+        foreach (var d in Dialogs.HeadlessLog.Skip(dialogsBefore))
+        {
+            Line($"   dialog: {d}");
+            if (d.StartsWith("Error")) Errors.Add($"[{name}] error dialog: {d}");
+        }
+        Line($"{(Errors.Count == before ? "PASS" : "FAIL")} {name}");
+    }
+
+    private static void ShowWindow(string name, Func<Window> make, Action<Window>? test = null) => Step(name, () =>
+    {
+        var w = make();
+        w.Owner = Application.Current.MainWindow;
+        w.Show();
+        Pump(500);
+        test?.Invoke(w);
+        w.Close();
+    });
+
+    private static void RunPages()
+    {
+        try
+        {
+            var actor = AppHost.Session.Actor;
+            int itemId = 0, item2 = 0, customerId = 0, supplierId = 0, saleId = 0, purchaseId = 0;
+            int cashId = AppHost.Accounts.GetAccounts().First(a => a.IsSystem).Id;
+
+            Step("seed data", () =>
+            {
+                AppHost.Shifts.Open(actor, 0, "smoke");
+                AppHost.Session.RefreshShift();
+                var unit = AppHost.Catalog.GetUnits().First();
+                var cat = AppHost.Catalog.GetCategories().First();
+                itemId = AppHost.Catalog.SaveItem(actor, new ItemInput
+                {
+                    Code = "A1", Name = "Smoke item one", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 150, CostPrice = 100,
+                    MaxDiscountType = DiscountType.Percent, MaxDiscountValue = 10, ReorderLevel = 5, OpeningQty = 20, Barcode = AppHost.Catalog.GenerateBarcode()
+                }).Id;
+                item2 = AppHost.Catalog.SaveItem(actor, new ItemInput
+                {
+                    Code = "A2", Name = "Smoke item two", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 80, CostPrice = 50,
+                    MaxDiscountType = DiscountType.Fixed, MaxDiscountValue = 5, ReorderLevel = 10, OpeningQty = 3
+                }).Id;
+                customerId = AppHost.Parties.SaveParty(actor, new Party { Type = PartyType.Customer, Name = "Smoke customer", CreditLimit = 5000 }, 100).Id;
+                supplierId = AppHost.Parties.SaveParty(actor, new Party { Type = PartyType.Supplier, Name = "Smoke supplier" }, 200).Id;
+                purchaseId = AppHost.Purchases.CreatePurchase(actor, new PurchaseRequest
+                {
+                    SupplierId = supplierId, Lines = { new PurchaseLineRequest { ItemId = itemId, Qty = 10, UnitCost = 105 } },
+                    PaidAccountId = cashId, PaidAmount = 0
+                }).Id;
+                saleId = AppHost.Sales.CompleteSale(actor, new SaleRequest
+                {
+                    CustomerId = customerId,
+                    Lines = { new SaleLineRequest { ItemId = itemId, Qty = 2, DiscountPerUnit = 5 }, new SaleLineRequest { ItemId = item2, Qty = 1 } },
+                    Payments = { new PaymentRequest { AccountId = cashId, Amount = 200 } }
+                }).Sale.Id;
+                AppHost.Sales.CompleteSale(actor, new SaleRequest
+                {
+                    Lines = { new SaleLineRequest { ItemId = item2, Qty = 1 } },
+                    Payments = { new PaymentRequest { AccountId = cashId, Amount = 100 } }
+                });
+                var expCat = AppHost.Expenses.GetCategories().First();
+                AppHost.Expenses.AddExpense(actor, expCat.Id, cashId, 50, "smoke tea");
+            });
+
+            var main = MainViewModel.Instance!;
+            foreach (var nav in main.Items.ToList())
+                Step($"page {nav.Key}", () => main.Navigate(nav.Key), 1500);
+            // Second visit re-runs OnActivated with data present.
+            foreach (var nav in main.Items.ToList())
+                Step($"page {nav.Key} (again)", () => main.Navigate(nav.Key), 800);
+
+            // Pages with tabs / modes
+            Step("sales page returns tab", () =>
+            {
+                main.Navigate("sales");
+                if (main.Current is SalesHistoryViewModel s) s.ShowReturns = true;
+            });
+            Step("reports page run every report", () =>
+            {
+                main.Navigate("reports");
+                if (main.Current is not ReportsViewModel r) return;
+                foreach (var info in r.Catalog)
+                {
+                    _step = "reports page: " + info.Name;
+                    r.Selected = info;
+                    r.Item = AppHost.Catalog.GetItem(itemId);
+                    r.Party = AppHost.Parties.GetParty(customerId);
+                    r.RunCommand.Execute(null);
+                    Pump(900);
+                    if (r.Result == null) Errors.Add($"[reports page] {info.Name}: no result");
+                }
+            });
+
+            var item = AppHost.Catalog.GetItem(itemId)!;
+            var sale = AppHost.Sales.GetSale(saleId)!;
+            ShowWindow("dialog item editor (new)", () => new ItemEditorWindow(null));
+            ShowWindow("dialog item editor (edit)", () => new ItemEditorWindow(itemId));
+            ShowWindow("dialog item picker", () => new ItemPickerWindow("smoke"));
+            ShowWindow("dialog party picker", () => new PartyPickerWindow(PartyType.Customer));
+            ShowWindow("dialog party editor customer", () => new PartyEditorWindow(PartyType.Customer, null, "New"));
+            ShowWindow("dialog party editor supplier", () => new PartyEditorWindow(PartyType.Supplier, supplierId));
+            ShowWindow("dialog payment", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId)));
+            ShowWindow("dialog payment walk-in", () => new PaymentWindow(250, null));
+            ShowWindow("dialog label print", () => new LabelPrintWindow(new[] { item, AppHost.Catalog.GetItem(item2)! }));
+            ShowWindow("dialog stock adjustment", () => new StockAdjustmentWindow(item));
+            ShowWindow("dialog purchase entry", () => new PurchaseEntryWindow());
+            ShowWindow("dialog purchase detail", () => new PurchaseDetailWindow(purchaseId));
+            ShowWindow("dialog sale detail", () => new SaleDetailWindow(saleId));
+            ShowWindow("dialog return without invoice", () => new ReturnWithoutInvoiceWindow());
+            ShowWindow("dialog change password", () => new ChangePasswordWindow(AppHost.Session.User!.Id));
+
+            foreach (var info in ReportCatalog.All)
+            {
+                var p = new ReportParameters
+                {
+                    Kind = info.Kind, From = DateTime.Today.AddDays(-7), To = DateTime.Today, ItemId = itemId, PartyId = customerId, AccountId = cashId
+                };
+                ShowWindow($"report window {info.Name}", () => new ReportWindow(AppHost.Reports.Run(actor, p)));
+                Step($"report print layout {info.Name}", () =>
+                {
+                    var doc = PrintService.BuildReportDocument(AppHost.Reports.Run(actor, p), new Size(793, 1122));
+                    var pag = ((System.Windows.Documents.IDocumentPaginatorSource)doc).DocumentPaginator;
+                    pag.ComputePageCount();
+                    if (pag.PageCount < 1) Errors.Add($"[{info.Name}] print layout has no pages");
+                }, 50);
+                Step($"report excel {info.Name}", () =>
+                    ExcelExporter.Export(AppHost.Reports.Run(actor, p), "Smoke", Path.Combine(DataFolder!, $"{info.Kind}.xlsx")), 10);
+            }
+
+            Step("receipt layout 80mm", () => Measure(PrintService.BuildReceipt(sale, 80 * 96 / 25.4, 100, false)), 50);
+            Step("receipt layout 58mm", () => Measure(PrintService.BuildReceipt(sale, 58 * 96 / 25.4, null, true)), 50);
+            Step("label layout", () => Measure(PrintService.BuildLabel(item, 38, 25, true, true)), 50);
+            Step("integrity check", () =>
+            {
+                var issues = AppHost.Integrity.Check();
+                foreach (var i in issues) Errors.Add($"[integrity] {i}");
+            }, 10);
+            Step("backup", () => AppHost.Backup.BackupNow("smoke"), 10);
+            Step("sign out and in again", () =>
+            {
+                // Sign-out shows the login dialog again; drive it with the new password.
+                var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+                t.Tick += (_, _) =>
+                {
+                    if (Find<LoginWindow>() is not { } login) return;
+                    t.Stop();
+                    login.UsernameBox.Text = "admin";
+                    login.PasswordBox.Password = "Smoke-1234";
+                    Post(() => login.SignInButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+                };
+                t.Start();
+                main.SignOutCommand.Execute(null);
+                if (Application.Current.MainWindow is not MainWindow) Errors.Add("[sign out] main window did not come back");
+            }, 1500);
+        }
+        catch (Exception ex)
+        {
+            Record(ex);
+        }
+        Finish();
+        if (Application.Current.MainWindow is MainWindow mw) mw.SigningOut = true;
+        Application.Current.Shutdown(Errors.Count == 0 ? 0 : 1);
+    }
+
+    private static void Measure(FrameworkElement el)
+    {
+        el.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        el.Arrange(new Rect(el.DesiredSize));
+        if (el.DesiredSize.Height < 10) Errors.Add($"[{_step}] layout is empty");
+    }
+
+    private static readonly object FinishLock = new();
+    private static bool _finished;
+
+    public static void Finish()
+    {
+        lock (FinishLock)
+        {
+            if (_finished) return;
+            _finished = true;
+            Line("");
+            Line($"BINDING ERRORS: {BindingErrors.Distinct().Count()}");
+            foreach (var b in BindingErrors.Distinct()) Line("   " + b);
+            Line($"RESULT: {(Errors.Count == 0 ? "ALL PASSED" : $"{Errors.Count} ERROR(S)")}");
+            foreach (var e in Errors) Line("ERROR " + e);
+            try
+            {
+                var logs = Path.Combine(DataFolder ?? "", "Logs");
+                if (Directory.Exists(logs))
+                    foreach (var f in Directory.GetFiles(logs)) Line($"\n===== {Path.GetFileName(f)} =====\n{File.ReadAllText(f)}");
+            }
+            catch { }
+            try { File.WriteAllText(_reportPath, Log.ToString()); } catch { }
+        }
+    }
+
+    private sealed class BindingListener : TraceListener
+    {
+        public override void Write(string? message) { }
+        public override void WriteLine(string? message)
+        {
+            if (message != null) BindingErrors.Add($"[{_step}] {message}");
+        }
+    }
+}

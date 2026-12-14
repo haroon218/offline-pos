@@ -13,10 +13,20 @@ public partial class App : Application
     {
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandled;
-        AppDomain.CurrentDomain.UnhandledException += (_, args) => { if (args.ExceptionObject is Exception ex) Ui.LogError(ex); };
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is not Exception ex) return;
+            Ui.LogError(ex);
+            if (SmokeTest.Active)
+            {
+                SmokeTest.Record(ex);
+                SmokeTest.Finish();
+            }
+        };
         TaskScheduler.UnobservedTaskException += (_, args) => { Ui.LogError(args.Exception); args.SetObserved(); };
 
-        _singleInstance = new Mutex(true, @"Local\OfflinePOS-SingleInstance", out bool created);
+        var smoke = SmokeTest.Setup(e.Args);
+        _singleInstance = new Mutex(true, smoke ? @"Local\OfflinePOS-Smoke-" + Environment.ProcessId : @"Local\OfflinePOS-SingleInstance", out bool created);
         if (!created)
         {
             MessageBox.Show("Offline POS is already running.", "Offline POS", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -26,12 +36,13 @@ public partial class App : Application
 
         try
         {
-            AppHost.Initialize();
+            AppHost.Initialize(SmokeTest.DataFolder);
         }
         catch (Exception ex)
         {
             Ui.LogError(ex);
-            MessageBox.Show("The database could not be opened.\n\n" + ex.Message, "Offline POS", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (SmokeTest.Active) { SmokeTest.Record(ex); SmokeTest.Finish(); }
+            else MessageBox.Show("The database could not be opened.\n\n" + ex.Message, "Offline POS", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
             return;
         }
@@ -57,10 +68,23 @@ public partial class App : Application
             Shutdown();
             return;
         }
-        AppHost.Session.RefreshShift();
-        var main = new MainWindow();
-        MainWindow = main;
-        main.Show();
+        try
+        {
+            AppHost.Session.RefreshShift();
+            var main = new MainWindow();
+            MainWindow = main;
+            main.Show();
+        }
+        catch (Exception ex)
+        {
+            // Never disappear silently: say what failed and where the details are.
+            Ui.LogError(ex);
+            if (SmokeTest.Active) SmokeTest.Record(ex);
+            else MessageBox.Show("The main window could not be opened.\n\n" + ex.GetBaseException().Message +
+                                 "\n\nDetails were saved in:\n" + System.IO.Path.Combine(AppHost.DataFolder, "Logs"),
+                                 "Offline POS", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(2);
+        }
     }
 
     /// <summary>Sign out: closes the main window and shows the login again.</summary>
@@ -107,6 +131,11 @@ public partial class App : Application
     {
         Ui.LogError(e.Exception);
         e.Handled = true;
+        if (SmokeTest.Active)
+        {
+            SmokeTest.Record(e.Exception);
+            return;
+        }
         try
         {
             Dialogs.Exception(e.Exception);

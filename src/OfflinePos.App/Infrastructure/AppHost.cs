@@ -29,9 +29,9 @@ public static class AppHost
     public static AuditService Audit { get; private set; } = null!;
     public static Session Session { get; } = new();
 
-    public static void Initialize()
+    public static void Initialize(string? dataFolder = null)
     {
-        DataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OfflinePOS");
+        DataFolder = dataFolder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OfflinePOS");
         Directory.CreateDirectory(DataFolder);
         Db = new Database(Path.Combine(DataFolder, "pos.db"));
         Db.Initialize(Clock);
