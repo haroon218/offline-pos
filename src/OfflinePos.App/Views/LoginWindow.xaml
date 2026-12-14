@@ -1,0 +1,56 @@
+<Window x:Class="OfflinePos.App.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Offline POS — Sign in" Width="860" Height="520" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" Style="{StaticResource Window.App}" Icon="/Assets/app.ico">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Brand panel -->
+        <Border Background="{StaticResource Brush.Sidebar}">
+            <Grid Margin="40">
+                <StackPanel VerticalAlignment="Top">
+                    <Border Width="52" Height="52" CornerRadius="14" Background="{StaticResource Brush.Accent}" HorizontalAlignment="Left">
+                        <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="24" Foreground="{StaticResource Brush.Sidebar}"
+                                   HorizontalAlignment="Center" />
+                    </Border>
+                    <TextBlock x:Name="ShopNameText" Text="My Shop" Foreground="White" FontSize="28" FontWeight="SemiBold"
+                               FontFamily="{StaticResource Font.Display}" Margin="0,28,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="Point of sale · Inventory · Accounts" Foreground="{StaticResource Brush.SidebarText}" Margin="0,8,0,0" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Bottom">
+                    <Border Height="3" Width="40" Background="{StaticResource Brush.Accent}" HorizontalAlignment="Left" CornerRadius="2" />
+                    <TextBlock Text="Works fully offline. Your data stays on this computer and is backed up every day."
+                               Foreground="{StaticResource Brush.SidebarText}" TextWrapping="Wrap" Margin="0,14,0,0" LineHeight="20" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Form -->
+        <Grid Grid.Column="1" Background="{StaticResource Brush.Surface}">
+            <StackPanel Width="320" VerticalAlignment="Center">
+                <TextBlock Text="Welcome back" Style="{StaticResource Text.H1}" />
+                <TextBlock Text="Sign in to continue" Style="{StaticResource Text.Muted}" Margin="0,4,0,28" />
+
+                <TextBlock Text="USERNAME" Style="{StaticResource Text.Label}" />
+                <TextBox x:Name="UsernameBox" MinHeight="42" FontSize="15" Tag="Enter your username" />
+
+                <TextBlock Text="PASSWORD" Style="{StaticResource Text.Label}" Margin="0,16,0,5" />
+                <PasswordBox x:Name="PasswordBox" MinHeight="42" FontSize="15" />
+
+                <Border x:Name="ErrorBox" Background="{StaticResource Brush.DangerSoft}" CornerRadius="8" Padding="12,8" Margin="0,16,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="ErrorText" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" />
+                </Border>
+
+                <Button x:Name="SignInButton" Content="Sign in" Style="{StaticResource Btn.Primary}" IsDefault="True" Height="44"
+                        FontSize="15" Margin="0,24,0,0" Click="SignIn_Click" />
+                <TextBlock x:Name="FirstRunHint" Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,14,0,0" Visibility="Collapsed"
+                           Text="First time? Sign in with username admin and password admin, then set a new password." />
+            </StackPanel>
+            <TextBlock Text="v1.0" Foreground="{StaticResource Brush.TextFaint}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" FontSize="11" />
+        </Grid>
+    </Grid>
+</Window>

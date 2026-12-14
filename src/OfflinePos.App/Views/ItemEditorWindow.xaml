@@ -1,0 +1,135 @@
+<Window x:Class="OfflinePos.App.Views.ItemEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
+        Title="Item" Width="720" Style="{StaticResource Window.Dialog}">
+    <Window.Resources>
+        <Style x:Key="Field" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+    </Window.Resources>
+    <StackPanel Margin="28,24">
+        <DockPanel Margin="0,0,0,20">
+            <Border x:Name="StockBadge" DockPanel.Dock="Right" Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="10" Padding="14,8" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="IN STOCK" Style="{StaticResource Text.Overline}" />
+                    <TextBlock x:Name="StockText" FontWeight="SemiBold" FontSize="15" />
+                </StackPanel>
+            </Border>
+            <StackPanel>
+                <TextBlock x:Name="TitleText" Text="New item" Style="{StaticResource Text.H2}" />
+                <TextBlock Text="Prices, discount limit and reorder level are used by the POS and the low-stock warnings." Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="18" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <StackPanel Style="{StaticResource Field}">
+                    <TextBlock Text="ITEM NAME *" Style="{StaticResource Text.Label}" />
+                    <TextBox x:Name="NameBox" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource Field}">
+                    <TextBlock Text="CODE *  (typed at the counter)" Style="{StaticResource Text.Label}" />
+                    <TextBox x:Name="CodeBox" />
+                </StackPanel>
+                <StackPanel Style="{StaticResource Field}">
+                    <TextBlock Text="BARCODE" Style="{StaticResource Text.Label}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Generate" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Generate_Click"
+                                ToolTip="Create a new barcode for items without one" />
+                        <TextBox x:Name="BarcodeBox" Tag="Scan the product barcode" />
+                    </DockPanel>
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Style="{StaticResource Field}">
+                        <TextBlock Text="CATEGORY *" Style="{StaticResource Text.Label}" />
+                        <ComboBox x:Name="CategoryBox" DisplayMemberPath="Name" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                        <TextBlock Text="UNIT *" Style="{StaticResource Text.Label}" />
+                        <ComboBox x:Name="UnitBox" DisplayMemberPath="Name" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel Style="{StaticResource Field}">
+                    <TextBlock Text="NOTES" Style="{StaticResource Text.Label}" />
+                    <TextBox x:Name="NotesBox" />
+                </StackPanel>
+                <CheckBox x:Name="ActiveCheck" Content="Active (can be sold and purchased)" IsChecked="True" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Style="{StaticResource Field}">
+                        <TextBlock Text="SALE PRICE *" Style="{StaticResource Text.Label}" />
+                        <TextBox x:Name="PriceBox" Style="{StaticResource Input.Number}" FontWeight="SemiBold" inf:FocusBehavior.SelectAll="True" TextChanged="Pricing_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Style="{StaticResource Field}">
+                        <TextBlock x:Name="CostLabel" Text="COST PRICE" Style="{StaticResource Text.Label}" />
+                        <TextBox x:Name="CostBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" TextChanged="Pricing_Changed" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Background="{StaticResource Brush.AccentSoft}" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="MAXIMUM DISCOUNT AT THE COUNTER" Style="{StaticResource Text.Label}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="DiscTypeBox" SelectionChanged="DiscType_Changed">
+                                <ComboBoxItem Content="No discount" />
+                                <ComboBoxItem Content="Fixed amount / unit" />
+                                <ComboBoxItem Content="Percent of price" />
+                            </ComboBox>
+                            <TextBox x:Name="DiscValueBox" Grid.Column="2" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" TextChanged="Pricing_Changed" />
+                        </Grid>
+                        <TextBlock x:Name="MinPriceText" Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource Brush.Warning}" FontWeight="SemiBold" />
+                        <TextBlock x:Name="MarginText" Margin="0,4,0,0" Style="{StaticResource Text.Muted}" FontSize="12" />
+                    </StackPanel>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Style="{StaticResource Field}">
+                        <TextBlock Text="REORDER LEVEL" Style="{StaticResource Text.Label}" />
+                        <TextBox x:Name="ReorderBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" ToolTip="Warn when stock falls to this quantity (0 = no warning)" />
+                    </StackPanel>
+                    <StackPanel x:Name="OpeningPanel" Grid.Column="2" Style="{StaticResource Field}">
+                        <TextBlock Text="OPENING STOCK" Style="{StaticResource Text.Label}" />
+                        <TextBox x:Name="OpeningBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" ToolTip="Quantity already in the shop, valued at the cost price" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="ErrorText" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,0" FontWeight="SemiBold" />
+        <DockPanel Margin="0,18,0,0">
+            <CheckBox x:Name="AddAnotherCheck" Content="Add another after saving" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                <Button Content="Save item" Style="{StaticResource Btn.Primary}" IsDefault="True" MinWidth="120" Click="Save_Click" />
+            </StackPanel>
+        </DockPanel>
+    </StackPanel>
+</Window>

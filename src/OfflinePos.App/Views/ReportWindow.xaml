@@ -1,0 +1,19 @@
+<Window x:Class="OfflinePos.App.Views.ReportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:OfflinePos.App.Views"
+        Title="Report" Width="1100" Height="760" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner" Background="{StaticResource Brush.Bg}">
+    <DockPanel Margin="24,20">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8">
+            <Button Style="{StaticResource Btn}" Click="Excel_Click" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9F9;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Export Excel" Margin="8,0,0,0" /></StackPanel>
+            </Button>
+            <Button Style="{StaticResource Btn.Primary}" Click="Print_Click" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print" Margin="8,0,0,0" /></StackPanel>
+            </Button>
+            <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" />
+        </StackPanel>
+        <v:ReportViewer x:Name="Viewer" />
+    </DockPanel>
+</Window>

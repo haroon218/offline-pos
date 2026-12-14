@@ -1,0 +1,99 @@
+<Window x:Class="OfflinePos.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:OfflinePos.App.ViewModels"
+        xmlns:v="clr-namespace:OfflinePos.App.Views"
+        Title="{Binding S.ShopName, StringFormat='{}{0} — Offline POS'}" Width="1280" Height="760" MinWidth="1100" MinHeight="640"
+        WindowState="Maximized" WindowStartupLocation="CenterScreen" Style="{StaticResource Window.App}" Icon="/Assets/app.ico">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PosViewModel}"><v:PosView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SalesHistoryViewModel}"><v:SalesHistoryView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ItemsViewModel}"><v:ItemsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PurchasesViewModel}"><v:PurchasesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:StockAdjustmentsViewModel}"><v:StockAdjustmentsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:PartiesViewModel}"><v:PartiesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ExpensesViewModel}"><v:ExpensesView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AccountsViewModel}"><v:AccountsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShiftViewModel}"><v:ShiftView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UsersViewModel}"><v:UsersView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource Brush.Sidebar}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,16,22">
+                    <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource Brush.Accent}">
+                        <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="17" Foreground="{StaticResource Brush.Sidebar}" HorizontalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="150">
+                        <TextBlock Text="{Binding S.ShopName}" Foreground="White" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="Offline POS" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- User card -->
+                <Border DockPanel.Dock="Bottom" Margin="12" Padding="12" CornerRadius="10" Background="{StaticResource Brush.SidebarHover}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource Brush.SidebarActive}" DockPanel.Dock="Left">
+                                <TextBlock Text="{Binding Initials}" Foreground="{StaticResource Brush.Accent}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE7E8;"
+                                    ToolTip="Sign out" Command="{Binding SignOutCommand}" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE72E;"
+                                    ToolTip="Change password" Command="{Binding ChangePasswordCommand}" />
+                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding UserName}" Foreground="White" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding UserRole}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Height="1" Background="{StaticResource Brush.SidebarActive}" Margin="0,10" />
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource Brush.Danger}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShiftOpen}" Value="True">
+                                                <Setter Property="Fill" Value="#32D583" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding ShiftText}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" Margin="8,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Clock}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" Margin="16,3,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                             Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Icon}" FontSize="16" Width="22" />
+                                        <TextBlock Text="{Binding Title}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="13.5" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Page -->
+        <ContentControl Grid.Column="1" Content="{Binding Current}" Focusable="False" />
+    </Grid>
+</Window>

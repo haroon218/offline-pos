@@ -1,0 +1,106 @@
+# Offline POS
+
+A fully offline point-of-sale and back-office system for a retail shop, built as a Windows desktop application.
+It covers selling, stock, purchases, customers and suppliers, expenses, cash and bank accounts, shifts and day closing,
+and 22 reports. Everything is stored in one local SQLite database file. No internet or server is needed.
+
+The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
+
+## Features
+
+- **Point of sale.** Barcode scanning (type `3*code` to sell 3), live search by name, code or barcode, F-key shortcuts,
+  hold and recall bills, split cash and card payment, credit sales to customers within a credit limit, thermal receipts with the invoice barcode.
+- **Discount control.** Each item has a maximum discount (fixed amount or percent). The cashier cannot sell below the
+  item's minimum price, and a bill discount is spread so that no line goes under its minimum. Only an Admin can override, and every override is logged.
+- **Items.** Categories, units (pieces, kg, metre, litre and others, with or without decimals), codes, barcodes
+  (scan the existing one or generate an in-store EAN-13), sale price, cost, reorder level and barcode label printing.
+- **Exact stock.** Every change is a stock movement (sale, return, purchase, purchase return, adjustment). Stock can never go negative.
+  Cost uses the moving weighted average, and purchase discount and freight are included in the landed cost.
+- **Profit.** The cost is recorded on every sale line, so profit per item, category, invoice and day is exact.
+- **Low-stock warnings.** These show on the dashboard, in the item list, in the POS after a sale, and in the Low Stock / Reorder report with suggested order quantities.
+- **Money.** Cash drawer and bank or wallet accounts, transfers, owner deposits and withdrawals, other income, and expenses by category.
+- **Customers and suppliers.** Running balances, receive and pay, opening balances, statements.
+- **Shifts.** The cashier opens a shift with counted cash and closes it with counted cash. Expected cash, any short or excess amount, and a full breakdown are shown.
+- **Reports.** These include the daily report (opening and closing cash and bank, sales, profit, stock opening and closing, expenses), profit and loss,
+  sales register, item-wise and category-wise sales and profit, stock summary (opening, in, out, closing), current stock valuation,
+  low stock, item ledger, dead stock, purchases, returns, adjustments, expenses, cash and bank book, receivables, payables, party ledger,
+  shifts, sales by user, and the audit log. Every report can be printed (A4) or exported to Excel.
+- **Users and roles.** Admin, Manager and Cashier. Passwords are hashed with PBKDF2.
+- **Data safety.** Automatic daily backups, plus a backup at every shift close and when the program exits. Backups can also be copied to a USB drive,
+  restored with one click, and checked with a data check that rebuilds cached balances from the ledgers.
+
+## Requirements
+
+- Windows 10 or 11, 64-bit. A Core i3 with 4 GB RAM is enough.
+- Any Windows printer driver for the receipt printer (58 mm or 80 mm thermal) and the label printer. Any printer can print labels on A4 sticker sheets.
+- A USB barcode scanner in keyboard mode, set to send Enter after each scan (the factory default on most scanners).
+
+## Build and install
+
+Install the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on any computer, then run:
+
+```bash
+dotnet publish src/OfflinePos.App -c Release -o publish
+```
+
+Copy the `publish` folder to the shop computer and run `OfflinePOS.exe`. The output is self-contained, so the shop
+computer does not need .NET installed. Create a desktop shortcut to `OfflinePOS.exe`.
+
+The database is created on first run at `%LOCALAPPDATA%\OfflinePOS\pos.db`. Backups go to `%LOCALAPPDATA%\OfflinePOS\Backups`,
+or to a folder you choose in Settings. Error logs are in `%LOCALAPPDATA%\OfflinePOS\Logs`.
+
+## First run
+
+1. Sign in with **admin / admin**. You will be asked to set a new password.
+2. **Settings.** Enter the shop name, address, phone, currency and receipt footer. Choose the receipt and label printers, then print a test receipt.
+   Set an extra backup folder on a USB drive or second disk.
+3. **Items & Stock → Categories and Units.** Add your categories and any extra units.
+4. **Items & Stock → New item.** Enter each item with its sale price, cost, maximum discount, reorder level and opening stock.
+   Print barcode labels for items that have no barcode.
+5. **Customers / Suppliers.** Add credit customers and suppliers with their old balances.
+6. **Cash & Bank.** Add your bank account or card machine.
+7. **Users.** Create a login for each cashier.
+8. **Shift.** Count the cash in the drawer, open a shift, and start selling.
+
+## Keyboard shortcuts (POS)
+
+| Key | Action |
+|-----|--------|
+| F2 | Change quantity of the selected line |
+| F3 | Browse items |
+| F4 | Discount on the selected line (up to the item's limit) |
+| F5 | Bill discount |
+| F6 | Choose customer |
+| F7 | Hold bill |
+| F8 | Recall held bill |
+| F9 | Clear bill |
+| F12 | Pay |
+| + / − | Increase / decrease the selected line's quantity |
+| Del | Remove the selected line |
+
+## Development
+
+```bash
+dotnet build OfflinePos.sln
+```
+
+```bash
+dotnet test tests/OfflinePos.Tests
+```
+
+- `src/OfflinePos.Core`: domain, EF Core and SQLite data access, ledger services, report engine and Excel export. It has no UI dependencies.
+- `src/OfflinePos.App`: the WPF desktop app (MVVM with CommunityToolkit.Mvvm).
+- `tests/OfflinePos.Tests`: tests against a real SQLite database for stock, costing, discounts, payments, returns, shifts,
+  reconciliation of every report against the ledgers, and backup and restore.
+
+To add a database migration after changing the model:
+
+```bash
+dotnet tool restore
+```
+
+```bash
+dotnet ef migrations add <Name> --project src/OfflinePos.Core --output-dir Data/Migrations
+```
+
+Migrations are applied automatically when the program starts.

@@ -1,0 +1,65 @@
+using System.Windows;
+using OfflinePos.App.Infrastructure;
+
+namespace OfflinePos.App.Views;
+
+public partial class LoginWindow : Window
+{
+    private int _failures;
+
+    public LoginWindow()
+    {
+        InitializeComponent();
+        ShopNameText.Text = AppHost.Session.ShopName;
+        try
+        {
+            var users = AppHost.Users.GetUsers();
+            if (users.Count == 1 && users[0].MustChangePassword) FirstRunHint.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            Ui.LogError(ex);
+        }
+        Loaded += (_, _) => UsernameBox.Focus();
+    }
+
+    private void SignIn_Click(object sender, RoutedEventArgs e)
+    {
+        ErrorBox.Visibility = Visibility.Collapsed;
+        if (string.IsNullOrWhiteSpace(UsernameBox.Text))
+        {
+            ShowError("Enter your username.");
+            UsernameBox.Focus();
+            return;
+        }
+        if (_failures >= 5)
+        {
+            ShowError("Too many failed attempts. Wait a few seconds and try again.");
+            _failures = 3;
+            return;
+        }
+        var user = AppHost.Users.Login(UsernameBox.Text, PasswordBox.Password);
+        if (user == null)
+        {
+            _failures++;
+            ShowError("Incorrect username or password, or the account is disabled.");
+            PasswordBox.Clear();
+            PasswordBox.Focus();
+            return;
+        }
+        if (user.MustChangePassword)
+        {
+            var dlg = new ChangePasswordWindow(user.Id, PasswordBox.Password, forced: true) { Owner = this };
+            if (dlg.ShowDialog() != true) return;
+            user.MustChangePassword = false;
+        }
+        AppHost.Session.User = user;
+        DialogResult = true;
+    }
+
+    private void ShowError(string message)
+    {
+        ErrorText.Text = message;
+        ErrorBox.Visibility = Visibility.Visible;
+    }
+}

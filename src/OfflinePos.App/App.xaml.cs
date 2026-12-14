@@ -1,0 +1,119 @@
+using System.Windows;
+using System.Windows.Threading;
+using OfflinePos.App.Infrastructure;
+using OfflinePos.App.Views;
+
+namespace OfflinePos.App;
+
+public partial class App : Application
+{
+    private Mutex? _singleInstance;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+        DispatcherUnhandledException += OnUnhandled;
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => { if (args.ExceptionObject is Exception ex) Ui.LogError(ex); };
+        TaskScheduler.UnobservedTaskException += (_, args) => { Ui.LogError(args.Exception); args.SetObserved(); };
+
+        _singleInstance = new Mutex(true, @"Local\OfflinePOS-SingleInstance", out bool created);
+        if (!created)
+        {
+            MessageBox.Show("Offline POS is already running.", "Offline POS", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown();
+            return;
+        }
+
+        try
+        {
+            AppHost.Initialize();
+        }
+        catch (Exception ex)
+        {
+            Ui.LogError(ex);
+            MessageBox.Show("The database could not be opened.\n\n" + ex.Message, "Offline POS", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown();
+            return;
+        }
+
+        try
+        {
+            AppHost.Backup.AutoBackupIfDue();
+        }
+        catch (Exception ex)
+        {
+            Ui.LogError(ex);
+        }
+
+        ShowLogin();
+    }
+
+    public void ShowLogin()
+    {
+        var login = new LoginWindow();
+        MainWindow = login;
+        if (login.ShowDialog() != true || AppHost.Session.User == null)
+        {
+            Shutdown();
+            return;
+        }
+        AppHost.Session.RefreshShift();
+        var main = new MainWindow();
+        MainWindow = main;
+        main.Show();
+    }
+
+    /// <summary>Sign out: closes the main window and shows the login again.</summary>
+    public void SignOut()
+    {
+        var old = MainWindow;
+        if (old is MainWindow mw) mw.SigningOut = true;
+        AppHost.Session.User = null;
+        old?.Hide();
+        ShowLogin();
+        old?.Close();
+    }
+
+    /// <summary>Restarts the program (used after restoring a backup).</summary>
+    public void Restart()
+    {
+        _restarting = true;
+        if (MainWindow is MainWindow mw) mw.SigningOut = true;
+        _singleInstance?.ReleaseMutex();
+        _singleInstance?.Dispose();
+        _singleInstance = null;
+        var exe = Environment.ProcessPath;
+        if (exe != null) System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = true });
+        Shutdown();
+    }
+
+    private bool _restarting;
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        try
+        {
+            if (AppHost.Db != null && !_restarting) AppHost.Backup.BackupNow("exit");
+        }
+        catch (Exception ex)
+        {
+            Ui.LogError(ex);
+        }
+        _singleInstance?.Dispose();
+        base.OnExit(e);
+    }
+
+    private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Ui.LogError(e.Exception);
+        e.Handled = true;
+        try
+        {
+            Dialogs.Exception(e.Exception);
+        }
+        catch
+        {
+            MessageBox.Show(e.Exception.Message, "Offline POS", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+}

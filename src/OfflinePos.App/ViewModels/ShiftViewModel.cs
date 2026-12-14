@@ -1,0 +1,134 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using OfflinePos.App.Infrastructure;
+using OfflinePos.App.Views;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Domain;
+using OfflinePos.Core.Reports;
+using OfflinePos.Core.Services;
+
+namespace OfflinePos.App.ViewModels;
+
+public sealed record SummaryLine(string Label, decimal Amount, bool Strong = false);
+
+public sealed partial class ShiftViewModel : ViewModelBase
+{
+    [ObservableProperty] private bool _isOpen;
+    [ObservableProperty] private string _countedText = "";
+    [ObservableProperty] private string _notes = "";
+    [ObservableProperty] private decimal _systemCash;
+    [ObservableProperty] private decimal _expectedCash;
+    [ObservableProperty] private string _headline = "";
+    [ObservableProperty] private string _differenceText = "";
+    [ObservableProperty] private bool _differenceNegative;
+
+    public ObservableCollection<SummaryLine> Lines { get; } = new();
+    public ObservableCollection<Shift> Recent { get; } = new();
+    public bool CanSeeDaily => Session.Can(Permission.ViewReports);
+
+    public override void OnActivated() => Load();
+
+    partial void OnCountedTextChanged(string value) => UpdateDifference();
+
+    [RelayCommand]
+    private void Load() => Try(() =>
+    {
+        Session.RefreshShift();
+        var shift = Session.OpenShift;
+        IsOpen = shift != null;
+        Lines.Clear();
+        CountedText = "";
+        Notes = "";
+        if (shift == null)
+        {
+            SystemCash = AppHost.Shifts.SystemCash();
+            ExpectedCash = SystemCash;
+            Headline = "No shift is open. Count the cash in the drawer and open a shift to start selling.";
+        }
+        else
+        {
+            var s = AppHost.Shifts.GetSummary(shift.Id);
+            ExpectedCash = s.ExpectedCash;
+            Headline = $"Shift opened by {s.Shift.User?.FullName} at {shift.OpenedAt:hh:mm tt, dd MMM}. {s.InvoiceCount} invoice(s).";
+            Lines.Add(new SummaryLine("Opening cash", shift.OpeningCash));
+            Lines.Add(new SummaryLine("+ Cash sales", s.CashSales));
+            Lines.Add(new SummaryLine("+ Received from customers", s.CustomerReceipts));
+            Lines.Add(new SummaryLine("+ Other cash in", s.OtherCashIn));
+            Lines.Add(new SummaryLine("− Refunds", -s.CashRefunds));
+            Lines.Add(new SummaryLine("− Expenses", -s.CashExpenses));
+            Lines.Add(new SummaryLine("− Purchases & supplier payments", -s.CashPurchasesAndPayments));
+            Lines.Add(new SummaryLine("− Other cash out", -s.OtherCashOut));
+            Lines.Add(new SummaryLine("Expected cash in drawer", s.ExpectedCash, true));
+            Lines.Add(new SummaryLine("Total sales (all methods)", s.TotalSales));
+            Lines.Add(new SummaryLine("  of which card / bank", s.NonCashSales));
+            Lines.Add(new SummaryLine("  of which on credit", s.CreditSales));
+            Lines.Add(new SummaryLine("Returns", s.Returns));
+        }
+        Recent.Clear();
+        foreach (var r in AppHost.Shifts.GetShifts(DateTime.Today.AddDays(-14), DateTime.Today)) Recent.Add(r);
+        UpdateDifference();
+    });
+
+    private void UpdateDifference()
+    {
+        if (string.IsNullOrWhiteSpace(CountedText) || !Ui.TryParseDecimal(CountedText, out var c))
+        {
+            DifferenceText = "";
+            return;
+        }
+        var d = c - ExpectedCash;
+        DifferenceNegative = d < 0;
+        DifferenceText = d == 0 ? "Cash matches exactly." : d > 0 ? $"Excess {Ui.Money(d)}" : $"Short {Ui.Money(-d)}";
+    }
+
+    [RelayCommand]
+    private void Open()
+    {
+        if (string.IsNullOrWhiteSpace(CountedText))
+        {
+            Dialogs.Error("Count the cash in the drawer and enter the amount.");
+            return;
+        }
+        Try(() =>
+        {
+            var counted = Ui.ParseDecimal(CountedText, "Counted cash");
+            if (counted != SystemCash &&
+                !Dialogs.Confirm($"The books show {Ui.Money(SystemCash)} in cash but you counted {Ui.Money(counted)}. " +
+                                 $"The difference of {Ui.Money(counted - SystemCash)} will be recorded as cash short/excess. Continue?"))
+                return;
+            AppHost.Shifts.Open(Session.Actor, counted, Notes);
+            Session.RefreshShift();
+            Dialogs.Success("Shift opened. You can start selling.");
+            Load();
+        });
+    }
+
+    [RelayCommand]
+    private void Close()
+    {
+        if (string.IsNullOrWhiteSpace(CountedText))
+        {
+            Dialogs.Error("Count the cash in the drawer and enter the amount.");
+            return;
+        }
+        Try(() =>
+        {
+            var counted = Ui.ParseDecimal(CountedText, "Counted cash");
+            var diff = counted - ExpectedCash;
+            if (!Dialogs.Confirm($"Close the shift with {Ui.Money(counted)} counted?" +
+                                 (diff == 0 ? "" : $"\n{(diff > 0 ? "Excess" : "Short")} of {Ui.Money(Math.Abs(diff))} will be recorded."),
+                    "Close shift", "Close shift", "Cancel")) return;
+            var shift = AppHost.Shifts.Close(Session.Actor, counted, Notes);
+            Session.RefreshShift();
+            try { AppHost.Backup.BackupNow("shift-close"); } catch (Exception ex) { Ui.LogError(ex); }
+            Load();
+            if (CanSeeDaily && Dialogs.Confirm("Shift closed. Open today's Daily Report?", "Shift closed", "Open report", "Not now"))
+                ReportWindow.Show(new ReportParameters { Kind = ReportKind.DailyReport, From = shift.OpenedAt.Date, To = shift.OpenedAt.Date });
+        });
+    }
+
+    [RelayCommand]
+    private void DailyReport() =>
+        ReportWindow.Show(new ReportParameters { Kind = ReportKind.DailyReport, From = DateTime.Today, To = DateTime.Today });
+}

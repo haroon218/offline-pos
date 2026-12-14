@@ -1,0 +1,157 @@
+using System.Windows;
+using System.Windows.Controls;
+using OfflinePos.App.Infrastructure;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Domain;
+using OfflinePos.Core.Services;
+
+namespace OfflinePos.App.Views;
+
+public partial class ItemEditorWindow : Window
+{
+    private Item? _item;
+
+    public ItemEditorWindow(int? itemId)
+    {
+        InitializeComponent();
+        CategoryBox.ItemsSource = AppHost.Catalog.GetCategories();
+        UnitBox.ItemsSource = AppHost.Catalog.GetUnits();
+        if (itemId != null) _item = AppHost.Catalog.GetItem(itemId.Value);
+        bool showCost = AppHost.Session.Can(Permission.ViewCostAndProfit);
+        if (!showCost) CostBox.IsEnabled = false;
+        LoadForm();
+        Loaded += (_, _) => NameBox.Focus();
+    }
+
+    private void LoadForm()
+    {
+        if (_item == null)
+        {
+            Title = TitleText.Text = "New item";
+            CodeBox.Text = AppHost.Catalog.SuggestCode();
+            BarcodeBox.Text = NameBox.Text = NotesBox.Text = "";
+            PriceBox.Text = CostBox.Text = DiscValueBox.Text = ReorderBox.Text = OpeningBox.Text = "";
+            DiscTypeBox.SelectedIndex = 0;
+            ActiveCheck.IsChecked = true;
+            if (CategoryBox.SelectedIndex < 0) CategoryBox.SelectedIndex = 0;
+            if (UnitBox.SelectedIndex < 0) UnitBox.SelectedIndex = 0;
+            OpeningPanel.Visibility = Visibility.Visible;
+            StockBadge.Visibility = Visibility.Collapsed;
+            AddAnotherCheck.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            Title = TitleText.Text = "Edit item";
+            CodeBox.Text = _item.Code;
+            BarcodeBox.Text = _item.Barcode ?? "";
+            NameBox.Text = _item.Name;
+            NotesBox.Text = _item.Notes ?? "";
+            CategoryBox.SelectedItem = ((IEnumerable<Category>)CategoryBox.ItemsSource).FirstOrDefault(c => c.Id == _item.CategoryId);
+            UnitBox.SelectedItem = ((IEnumerable<Unit>)UnitBox.ItemsSource).FirstOrDefault(u => u.Id == _item.UnitId);
+            PriceBox.Text = _item.SalePrice.ToString("0.##");
+            CostBox.Text = _item.AverageCost.ToString("0.####");
+            DiscTypeBox.SelectedIndex = (int)_item.MaxDiscountType;
+            DiscValueBox.Text = _item.MaxDiscountValue == 0 ? "" : _item.MaxDiscountValue.ToString("0.##");
+            ReorderBox.Text = _item.ReorderLevel == 0 ? "" : _item.ReorderLevel.ToString("0.###");
+            ActiveCheck.IsChecked = _item.IsActive;
+            OpeningPanel.Visibility = Visibility.Collapsed;
+            AddAnotherCheck.Visibility = Visibility.Collapsed;
+            StockBadge.Visibility = Visibility.Visible;
+            StockText.Text = $"{Ui.Qty(_item.StockQty)} {_item.Unit?.Symbol}";
+            if (_item.StockQty > 0)
+            {
+                // Cost comes from purchases once there is stock.
+                CostBox.IsEnabled = false;
+                CostLabel.Text = "AVERAGE COST (from purchases)";
+            }
+        }
+        UpdatePricing();
+    }
+
+    private void Generate_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            BarcodeBox.Text = AppHost.Catalog.GenerateBarcode();
+        }
+        catch (Exception ex)
+        {
+            Dialogs.Exception(ex);
+        }
+    }
+
+    private void Pricing_Changed(object sender, TextChangedEventArgs e) => UpdatePricing();
+    private void DiscType_Changed(object sender, SelectionChangedEventArgs e) => UpdatePricing();
+
+    private void UpdatePricing()
+    {
+        if (MinPriceText == null || DiscTypeBox == null) return;
+        DiscValueBox.IsEnabled = DiscTypeBox.SelectedIndex > 0;
+        Ui.TryParseDecimal(PriceBox.Text, out var price);
+        Ui.TryParseDecimal(CostBox.Text, out var cost);
+        Ui.TryParseDecimal(DiscValueBox.Text, out var dv);
+        var type = (DiscountType)Math.Max(0, DiscTypeBox.SelectedIndex);
+        var max = Pricing.MaxDiscountPerUnit(price, type, dv);
+        var min = price - max;
+        MinPriceText.Text = type == DiscountType.None || dv == 0
+            ? "Cashiers cannot give any discount on this item."
+            : $"Cashiers can sell down to {Ui.Money(min)} (max {max:N2} off per unit).";
+        if (cost > 0 && price > 0 && AppHost.Session.Can(Permission.ViewCostAndProfit))
+        {
+            var marginAtMin = min - cost;
+            MarginText.Text = $"Profit at full price: {price - cost:N2} ({(price - cost) / price * 100:0.#}%)  ·  at minimum price: {marginAtMin:N2}";
+            MarginText.Foreground = (System.Windows.Media.Brush)FindResource(marginAtMin < 0 ? "Brush.Danger" : "Brush.TextMuted");
+        }
+        else MarginText.Text = "";
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        ErrorText.Visibility = Visibility.Collapsed;
+        try
+        {
+            var input = new ItemInput
+            {
+                Id = _item?.Id ?? 0,
+                Code = CodeBox.Text,
+                Barcode = BarcodeBox.Text,
+                Name = NameBox.Text,
+                CategoryId = (CategoryBox.SelectedItem as Category)?.Id ?? 0,
+                UnitId = (UnitBox.SelectedItem as Unit)?.Id ?? 0,
+                SalePrice = Ui.ParseDecimal(PriceBox.Text, "Sale price"),
+                CostPrice = Ui.ParseDecimal(CostBox.Text, "Cost price"),
+                MaxDiscountType = (DiscountType)Math.Max(0, DiscTypeBox.SelectedIndex),
+                MaxDiscountValue = Ui.ParseDecimal(DiscValueBox.Text, "Maximum discount"),
+                ReorderLevel = Ui.ParseDecimal(ReorderBox.Text, "Reorder level"),
+                OpeningQty = _item == null ? Ui.ParseDecimal(OpeningBox.Text, "Opening stock") : 0,
+                IsActive = ActiveCheck.IsChecked == true,
+                Notes = NotesBox.Text
+            };
+            if (input.SalePrice > 0 && input.CostPrice > input.SalePrice &&
+                !Dialogs.Confirm("The cost price is higher than the sale price. Save anyway?")) return;
+            if (input.OpeningQty > 0 && input.CostPrice == 0 &&
+                !Dialogs.Confirm("Opening stock has no cost price, so its value and profit will be wrong. Save anyway?")) return;
+            AppHost.Catalog.SaveItem(AppHost.Session.Actor, input);
+            if (_item == null && AddAnotherCheck.IsChecked == true)
+            {
+                var keepCat = CategoryBox.SelectedItem;
+                var keepUnit = UnitBox.SelectedItem;
+                LoadForm();
+                CategoryBox.SelectedItem = keepCat;
+                UnitBox.SelectedItem = keepUnit;
+                NameBox.Focus();
+                return;
+            }
+            DialogResult = true;
+        }
+        catch (BusinessException ex)
+        {
+            ErrorText.Text = ex.Message;
+            ErrorText.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            Dialogs.Exception(ex);
+        }
+    }
+}

@@ -1,0 +1,126 @@
+<UserControl x:Class="OfflinePos.App.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:OfflinePos.App.Views">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="Grouped" Source="{Binding Catalog}">
+            <CollectionViewSource.GroupDescriptions><PropertyGroupDescription PropertyName="Group" /></CollectionViewSource.GroupDescriptions>
+        </CollectionViewSource>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="300" /><ColumnDefinition /></Grid.ColumnDefinitions>
+
+        <!-- Catalog -->
+        <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="22,26,22,12">
+                    <TextBlock Text="Reports" Style="{StaticResource Text.H1}" />
+                    <TextBlock Text="Accurate to the paisa, straight from the ledgers." Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding Source={StaticResource Grouped}}" SelectedItem="{Binding Selected}" BorderThickness="0" Background="Transparent"
+                         Margin="10,0,10,10" ItemContainerStyle="{StaticResource ListItem.Card}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate><TextBlock Text="{Binding Name}" Style="{StaticResource Text.Overline}" Margin="12,14,0,4" /></DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Muted}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Parameters + result -->
+        <DockPanel Grid.Column="1" Margin="28,26">
+            <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="16" Margin="0,0,0,16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <Button Style="{StaticResource Btn.Primary}" Command="{Binding RunCommand}" Height="40" MinWidth="120">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE768;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="Show report" Margin="8,0,0,0" /></StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Selected.Name}" Style="{StaticResource Text.H3}" />
+                        <WrapPanel Margin="0,10,0,0">
+                            <!-- Dates -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,16,8" Visibility="{Binding Selected.UsesDateRange, Converter={StaticResource BoolToVis}}">
+                                <TextBlock VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Muted}">
+                                            <Setter Property="Text" Value="From" />
+                                            <Style.Triggers><DataTrigger Binding="{Binding Selected.SingleDate}" Value="True"><Setter Property="Text" Value="Date" /></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <DatePicker SelectedDate="{Binding From}" Width="140" />
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding Selected.SingleDate, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
+                                    <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="12,0,8,0" />
+                                    <DatePicker SelectedDate="{Binding To}" Width="140" />
+                                    <ComboBox Width="130" Margin="10,0,0,0" SelectedIndex="0" SelectionChanged="Preset_Changed">
+                                        <ComboBoxItem Tag="">Quick range…</ComboBoxItem>
+                                        <ComboBoxItem Tag="today">Today</ComboBoxItem>
+                                        <ComboBoxItem Tag="yesterday">Yesterday</ComboBoxItem>
+                                        <ComboBoxItem Tag="week">This week</ComboBoxItem>
+                                        <ComboBoxItem Tag="month">This month</ComboBoxItem>
+                                        <ComboBoxItem Tag="lastmonth">Last month</ComboBoxItem>
+                                        <ComboBoxItem Tag="year">This year</ComboBoxItem>
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Name" Width="190" Margin="0,0,16,8"
+                                      Visibility="{Binding Selected.UsesCategory, Converter={StaticResource BoolToVis}}" />
+                            <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" DisplayMemberPath="Name" Width="190" Margin="0,0,16,8"
+                                      Visibility="{Binding Selected.NeedsAccount, Converter={StaticResource BoolToVis}}" />
+                            <Button Style="{StaticResource Btn}" Content="{Binding ItemText}" Command="{Binding ChooseItemCommand}" Margin="0,0,16,8"
+                                    Visibility="{Binding Selected.NeedsItem, Converter={StaticResource BoolToVis}}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,16,8" Visibility="{Binding Selected.NeedsParty, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding PartyText}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0" />
+                                <Button Style="{StaticResource Btn}" Content="Customer…" Command="{Binding ChoosePartyCommand}" CommandParameter="customer" Margin="0,0,6,0" />
+                                <Button Style="{StaticResource Btn}" Content="Supplier…" Command="{Binding ChoosePartyCommand}" CommandParameter="supplier" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,16,8" Visibility="{Binding Selected.NeedsDays, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="No sale in last" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="0,0,8,0" />
+                                <TextBox Text="{Binding Days}" Style="{StaticResource Input.Number}" Width="70" />
+                                <TextBlock Text="days" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="8,0,0,0" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,8"
+                        Visibility="{Binding Result, Converter={StaticResource HasValueToVis}}">
+                <Button Style="{StaticResource Btn}" Command="{Binding PopOutCommand}" Margin="0,0,8,0" Content="Open in window" />
+                <Button Style="{StaticResource Btn}" Command="{Binding ExportCommand}" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9F9;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Export Excel" Margin="8,0,0,0" /></StackPanel>
+                </Button>
+                <Button Style="{StaticResource Btn.Dark}" Command="{Binding PrintCommand}">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print" Margin="8,0,0,0" /></StackPanel>
+                </Button>
+            </StackPanel>
+
+            <Grid>
+                <v:ReportViewer Report="{Binding Result}" />
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="{Binding Result, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
+                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Text.Icon}" FontSize="44" Foreground="{StaticResource Brush.TextFaint}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Choose a report and press Show report" Style="{StaticResource Text.Muted}" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+                <Border Background="#B3FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <ProgressBar IsIndeterminate="True" Width="220" Height="4" Foreground="{StaticResource Brush.Accent}" BorderThickness="0" />
+                        <TextBlock Text="Calculating…" Style="{StaticResource Text.Muted}" Margin="0,10,0,0" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</UserControl>

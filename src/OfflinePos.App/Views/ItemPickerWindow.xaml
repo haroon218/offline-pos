@@ -1,0 +1,38 @@
+<Window x:Class="OfflinePos.App.Views.ItemPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Find item" Width="860" Height="600" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
+    <DockPanel Margin="22">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <ComboBox x:Name="CategoryBox" DockPanel.Dock="Right" Width="200" Margin="10,0,0,0" DisplayMemberPath="Name" SelectionChanged="Filter_Changed" />
+            <TextBox x:Name="SearchBox" Style="{StaticResource Input.Search}" Tag="Search by name, code or barcode" FontSize="15" MinHeight="42"
+                     TextChanged="Search_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown" />
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <TextBlock x:Name="CountText" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                <Button Content="Select  ⏎" Style="{StaticResource Btn.Primary}" MinWidth="110" Click="Select_Click" />
+            </StackPanel>
+        </DockPanel>
+        <DataGrid x:Name="Grid" MouseDoubleClick="Grid_MouseDoubleClick" PreviewKeyDown="Grid_PreviewKeyDown">
+            <DataGrid.RowStyle>
+                <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsLowStock}" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="CODE" Binding="{Binding Code}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="STOCK" Binding="{Binding StockQty, StringFormat='0.###'}" Width="80" ElementStyle="{StaticResource Cell.Right}" />
+                <DataGridTextColumn Header="UNIT" Binding="{Binding Unit.Symbol}" Width="60" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

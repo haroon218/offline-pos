@@ -1,0 +1,94 @@
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using OfflinePos.App.Infrastructure;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Domain;
+using OfflinePos.Core.Services;
+
+namespace OfflinePos.App.Views;
+
+public sealed partial class PurchaseReturnRow : ObservableObject
+{
+    public required PurchaseLine Line { get; init; }
+    [ObservableProperty] private string _qtyText = "";
+    [ObservableProperty] private string _priceText = "";
+    public decimal Remaining => Line.Qty - Line.ReturnedQty;
+    public bool CanReturn => Remaining > 0;
+}
+
+public partial class PurchaseDetailWindow : Window
+{
+    private readonly Purchase _purchase;
+    private readonly List<PurchaseReturnRow> _rows;
+
+    public PurchaseDetailWindow(int purchaseId)
+    {
+        InitializeComponent();
+        _purchase = AppHost.Purchases.GetPurchase(purchaseId) ?? throw new BusinessException("Purchase not found.");
+        var p = _purchase;
+        Title = p.PurchaseNo;
+        Heading.Text = $"{p.PurchaseNo}  ·  {p.Supplier?.Name ?? "No supplier"}";
+        SubHeading.Text = $"{p.Date:dd MMM yyyy hh:mm tt} · by {p.User?.FullName}" +
+                          (string.IsNullOrWhiteSpace(p.SupplierInvoiceNo) ? "" : $" · bill {p.SupplierInvoiceNo}") +
+                          $" · items {p.SubTotal:N2} − discount {p.Discount:N2} + charges {p.OtherCharges:N2}" +
+                          (string.IsNullOrWhiteSpace(p.Notes) ? "" : $" · {p.Notes}");
+        TotalText.Text = Ui.Money(p.Total);
+        PayText.Text = $"Paid {p.PaidAmount:N2}{(p.PaidAccount != null ? " from " + p.PaidAccount.Name : "")} · credit {p.CreditAmount:N2}";
+
+        _rows = p.Lines.Select(l => new PurchaseReturnRow { Line = l, PriceText = l.LandedUnitCost.ToString("0.####") }).ToList();
+        foreach (var r in _rows) r.PropertyChanged += (_, _) => UpdateReturn();
+        Grid.ItemsSource = _rows;
+
+        var accounts = AppHost.Accounts.GetAccounts();
+        AccountBox.ItemsSource = accounts;
+        AccountBox.SelectedItem = accounts.FirstOrDefault(a => a.Id == p.PaidAccountId) ?? accounts.FirstOrDefault(a => a.IsSystem);
+        if (!_rows.Any(r => r.CanReturn) || !AppHost.Session.Can(Permission.ManagePurchases))
+            ReturnButton.IsEnabled = RefundBox.IsEnabled = AccountBox.IsEnabled = false;
+        UpdateReturn();
+    }
+
+    private decimal ReturnTotal => _rows.Sum(r =>
+        Ui.TryParseDecimal(r.QtyText, out var q) && Ui.TryParseDecimal(r.PriceText, out var pr) ? Money.Round(q * pr) : 0);
+
+    private void UpdateReturn()
+    {
+        ReturnTotalText.Text = Ui.Money(ReturnTotal);
+        if (_purchase.SupplierId == null) RefundBox.Text = ReturnTotal.ToString("0.##");
+    }
+
+    private void Return_Click(object sender, RoutedEventArgs e)
+    {
+        Ui.CommitEdits();
+        try
+        {
+            var lines = new List<PurchaseReturnLineRequest>();
+            foreach (var r in _rows.Where(r => !string.IsNullOrWhiteSpace(r.QtyText)))
+            {
+                var q = Ui.ParseDecimal(r.QtyText, r.Line.ItemName + " qty");
+                if (q == 0) continue;
+                if (q < 0 || q > r.Remaining) throw new BusinessException($"\"{r.Line.ItemName}\": return between 0 and {Ui.Qty(r.Remaining)}.");
+                lines.Add(new PurchaseReturnLineRequest
+                {
+                    PurchaseLineId = r.Line.Id, ItemId = r.Line.ItemId, Qty = q,
+                    UnitPrice = Ui.ParseDecimal(r.PriceText, r.Line.ItemName + " price")
+                });
+            }
+            if (lines.Count == 0) throw new BusinessException("Enter the quantity to return in the RETURN QTY column.");
+            var refund = Ui.ParseDecimal(RefundBox.Text, "Received back");
+            if (!Dialogs.Confirm($"Return {lines.Count} item(s) worth {Ui.Money(ReturnTotal)} to the supplier?" +
+                                 (refund > 0 ? $"\n{Ui.Money(refund)} received back." : "") +
+                                 (ReturnTotal - refund > 0 ? $"\n{Ui.Money(ReturnTotal - refund)} deducted from the supplier's balance." : ""))) return;
+            var ret = AppHost.Purchases.ReturnPurchase(AppHost.Session.Actor, new PurchaseReturnRequest
+            {
+                PurchaseId = _purchase.Id, Lines = lines, RefundAmount = refund,
+                RefundAccountId = (AccountBox.SelectedItem as PaymentAccount)?.Id
+            });
+            Dialogs.Success($"{ret.ReturnNo} saved. Stock reduced.");
+            DialogResult = true;
+        }
+        catch (Exception ex)
+        {
+            Dialogs.Exception(ex);
+        }
+    }
+}

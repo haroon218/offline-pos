@@ -1,0 +1,207 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using CommunityToolkit.Mvvm.ComponentModel;
+using OfflinePos.App.Infrastructure;
+using OfflinePos.Core.Common;
+using OfflinePos.Core.Domain;
+using OfflinePos.Core.Services;
+
+namespace OfflinePos.App.Views;
+
+public sealed partial class PurchaseEntryLine : ObservableObject
+{
+    public required Item Item { get; init; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(LineTotal))] private string _qtyText = "1";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(LineTotal), nameof(MarginText))] private string _costText = "0";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(MarginText))] private string _salePriceText = "0";
+
+    public decimal Qty => Ui.TryParseDecimal(QtyText, out var v) ? v : 0;
+    public decimal Cost => Ui.TryParseDecimal(CostText, out var v) ? v : 0;
+    public decimal SalePrice => Ui.TryParseDecimal(SalePriceText, out var v) ? v : 0;
+    public decimal LineTotal => Money.Round(Qty * Cost);
+    public string MarginText => SalePrice > 0 ? $"{(SalePrice - Cost) / SalePrice * 100:0.#}%" : "";
+}
+
+public partial class PurchaseEntryWindow : Window
+{
+    private readonly ObservableCollection<PurchaseEntryLine> _lines = new();
+    private Party? _supplier;
+
+    public PurchaseEntryWindow()
+    {
+        InitializeComponent();
+        Grid.ItemsSource = _lines;
+        _lines.CollectionChanged += (_, _) => UpdateTotals();
+        var accounts = AppHost.Accounts.GetAccounts();
+        AccountBox.ItemsSource = accounts;
+        AccountBox.SelectedItem = accounts.FirstOrDefault(a => a.IsSystem) ?? accounts.FirstOrDefault();
+        PreviewKeyDown += Window_PreviewKeyDown;
+        Closing += (_, e) =>
+        {
+            if (DialogResult != true && _lines.Count > 0 && !Dialogs.Confirm("Discard this purchase?", "Close", "Discard", "Keep editing"))
+                e.Cancel = true;
+        };
+        UpdateTotals();
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.F3: Find_Click(this, e); e.Handled = true; break;
+            case Key.F4: Supplier_Click(this, e); e.Handled = true; break;
+            case Key.F12: Save_Click(this, e); e.Handled = true; break;
+        }
+    }
+
+    private void ScanBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        var text = ScanBox.Text.Trim();
+        if (text.Length == 0) return;
+        var item = AppHost.Catalog.FindByScan(text);
+        if (item == null)
+        {
+            var w = new ItemPickerWindow(text);
+            if (Dialogs.ShowDialog(w) != true || w.Selected == null) return;
+            item = AppHost.Catalog.GetItem(w.Selected.Id);
+        }
+        if (item != null) AddItem(item);
+        ScanBox.Clear();
+        ScanBox.Focus();
+    }
+
+    private void Find_Click(object sender, RoutedEventArgs e)
+    {
+        var w = new ItemPickerWindow(ScanBox.Text.Trim());
+        if (Dialogs.ShowDialog(w) == true && w.Selected != null)
+        {
+            var item = AppHost.Catalog.GetItem(w.Selected.Id);
+            if (item != null) AddItem(item);
+        }
+        ScanBox.Clear();
+        ScanBox.Focus();
+    }
+
+    private void AddItem(Item item)
+    {
+        if (!item.IsActive)
+        {
+            Dialogs.Warning($"\"{item.Name}\" is inactive. Activate it in Items first.");
+            return;
+        }
+        var existing = _lines.FirstOrDefault(l => l.Item.Id == item.Id);
+        if (existing != null)
+        {
+            existing.QtyText = Ui.Qty(existing.Qty + 1);
+            Grid.SelectedItem = existing;
+            Grid.ScrollIntoView(existing);
+            return;
+        }
+        var line = new PurchaseEntryLine
+        {
+            Item = item,
+            CostText = item.LastPurchaseCost.ToString("0.####"),
+            SalePriceText = item.SalePrice.ToString("0.##")
+        };
+        line.PropertyChanged += (_, _) => UpdateTotals();
+        _lines.Add(line);
+        Grid.SelectedItem = line;
+        Grid.ScrollIntoView(line);
+    }
+
+    private void Remove_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is PurchaseEntryLine l) _lines.Remove(l);
+    }
+
+    private void Grid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Delete && Grid.SelectedItem is PurchaseEntryLine l && Keyboard.FocusedElement is not TextBox)
+        {
+            _lines.Remove(l);
+            e.Handled = true;
+        }
+    }
+
+    private void Supplier_Click(object sender, RoutedEventArgs e)
+    {
+        var w = new PartyPickerWindow(PartyType.Supplier);
+        if (Dialogs.ShowDialog(w) != true || w.Selected == null) return;
+        _supplier = w.Selected;
+        SupplierText.Text = $"{_supplier.Name}  ·  balance {_supplier.Balance:N2}";
+        ClearSupplier.Visibility = Visibility.Visible;
+        UpdateTotals();
+    }
+
+    private void ClearSupplier_Click(object sender, RoutedEventArgs e)
+    {
+        _supplier = null;
+        SupplierText.Text = "Choose supplier (F4)";
+        ClearSupplier.Visibility = Visibility.Collapsed;
+        UpdateTotals();
+    }
+
+    private decimal SubTotal => _lines.Sum(l => l.LineTotal);
+    private decimal Discount => Ui.TryParseDecimal(DiscountBox.Text, out var v) ? Money.Round(v) : 0;
+    private decimal Charges => Ui.TryParseDecimal(ChargesBox.Text, out var v) ? Money.Round(v) : 0;
+    private decimal Total => SubTotal - Discount + Charges;
+    private decimal Paid => Ui.TryParseDecimal(PaidBox.Text, out var v) ? Money.Round(v) : 0;
+
+    private void Totals_Changed(object sender, TextChangedEventArgs e) => UpdateTotals();
+
+    private void UpdateTotals()
+    {
+        if (CreditText == null || SubTotalText == null) return;
+        SubTotalText.Text = SubTotal.ToString("N2");
+        TotalText.Text = Ui.Money(Total);
+        var credit = Total - Paid;
+        CreditText.Text = credit.ToString("N2");
+        CreditText.Foreground = (System.Windows.Media.Brush)FindResource(credit > 0 && _supplier == null ? "Brush.Danger" : "Brush.Text");
+    }
+
+    private void PayFull_Click(object sender, RoutedEventArgs e) => PaidBox.Text = Total.ToString("0.##");
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        Ui.CommitEdits();
+        try
+        {
+            if (_lines.Count == 0) throw new BusinessException("Add at least one item.");
+            foreach (var l in _lines)
+            {
+                if (!Ui.TryParseDecimal(l.QtyText, out var q) || q <= 0) throw new BusinessException($"\"{l.Item.Name}\": enter a quantity greater than zero.");
+                if (!Ui.TryParseDecimal(l.CostText, out var c) || c < 0) throw new BusinessException($"\"{l.Item.Name}\": enter a valid cost.");
+                if (!Ui.TryParseDecimal(l.SalePriceText, out var sp) || sp < 0) throw new BusinessException($"\"{l.Item.Name}\": enter a valid sale price.");
+                if (sp > 0 && sp < c &&
+                    !Dialogs.Confirm($"\"{l.Item.Name}\" sale price {sp:N2} is below its cost {c:N2}. Continue anyway?")) return;
+            }
+            var req = new PurchaseRequest
+            {
+                SupplierId = _supplier?.Id,
+                SupplierInvoiceNo = BillBox.Text.Trim(),
+                Discount = Ui.ParseDecimal(DiscountBox.Text, "Discount"),
+                OtherCharges = Ui.ParseDecimal(ChargesBox.Text, "Charges"),
+                PaidAmount = Ui.ParseDecimal(PaidBox.Text, "Paid"),
+                PaidAccountId = (AccountBox.SelectedItem as PaymentAccount)?.Id,
+                Notes = NotesBox.Text.Trim(),
+                Lines = _lines.Select(l => new PurchaseLineRequest
+                {
+                    ItemId = l.Item.Id, Qty = l.Qty, UnitCost = l.Cost,
+                    NewSalePrice = l.SalePrice != l.Item.SalePrice ? l.SalePrice : null
+                }).ToList()
+            };
+            var p = AppHost.Purchases.CreatePurchase(AppHost.Session.Actor, req);
+            Dialogs.Success($"{p.PurchaseNo} saved. {p.Lines.Count} item(s), total {Ui.Money(p.Total)}." +
+                            (p.CreditAmount > 0 ? $"\n{Ui.Money(p.CreditAmount)} added to the supplier's balance." : ""));
+            DialogResult = true;
+        }
+        catch (Exception ex)
+        {
+            Dialogs.Exception(ex);
+        }
+    }
+}

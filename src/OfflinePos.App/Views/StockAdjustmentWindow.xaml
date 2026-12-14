@@ -1,0 +1,37 @@
+<Window x:Class="OfflinePos.App.Views.StockAdjustmentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
+        Title="Adjust stock" Width="520" Style="{StaticResource Window.Dialog}">
+    <StackPanel Margin="26">
+        <TextBlock Text="Adjust stock" Style="{StaticResource Text.H2}" />
+        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,6,0,18" Text="Record damaged, lost or expired stock, or correct the quantity after a physical count. Adjustments are valued at average cost and appear in Profit &amp; Loss." />
+        <TextBlock Text="ITEM" Style="{StaticResource Text.Label}" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Content="Choose…" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Choose_Click" />
+            <TextBox x:Name="ItemText" IsReadOnly="True" Tag="No item selected" />
+        </DockPanel>
+        <TextBlock x:Name="StockInfo" Style="{StaticResource Text.Muted}" Margin="0,6,0,0" />
+
+        <TextBlock Text="REASON" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
+        <ComboBox x:Name="ReasonBox" SelectionChanged="Reason_Changed" />
+
+        <Border Background="{StaticResource Brush.Bg}" CornerRadius="8" Padding="3" Margin="0,14,0,0" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="ModeRemove" Style="{StaticResource Segment}" Content="Remove quantity" GroupName="Mode" IsChecked="True" Checked="Mode_Changed" />
+                <RadioButton x:Name="ModeAdd" Style="{StaticResource Segment}" Content="Add quantity" GroupName="Mode" Checked="Mode_Changed" />
+                <RadioButton x:Name="ModeCount" Style="{StaticResource Segment}" Content="Set counted quantity" GroupName="Mode" Checked="Mode_Changed" />
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="QtyLabel" Text="QUANTITY TO REMOVE" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
+        <TextBox x:Name="QtyBox" Style="{StaticResource Input.Number}" FontSize="18" MinHeight="44" inf:FocusBehavior.SelectAll="True" TextChanged="Qty_Changed" />
+        <TextBlock x:Name="ResultText" Margin="0,8,0,0" FontWeight="SemiBold" />
+
+        <TextBlock Text="NOTES" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
+        <TextBox x:Name="NotesBox" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Cancel" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+            <Button Content="Save adjustment" Style="{StaticResource Btn.Primary}" IsDefault="True" Click="Save_Click" />
+        </StackPanel>
+    </StackPanel>
+</Window>

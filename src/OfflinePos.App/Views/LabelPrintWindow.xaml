@@ -1,0 +1,52 @@
+<Window x:Class="OfflinePos.App.Views.LabelPrintWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Print barcode labels" Width="900" Height="620" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
+    <DockPanel Margin="24">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <TextBlock DockPanel.Dock="Right" x:Name="SizeText" Style="{StaticResource Text.Muted}" VerticalAlignment="Bottom" />
+            <StackPanel>
+                <TextBlock Text="Print barcode labels" Style="{StaticResource Text.H2}" />
+                <TextBlock Text="Set how many labels to print for each item. Label size and printer are set in Settings." Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DockPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <CheckBox x:Name="PriceCheck" Content="Show price" IsChecked="True" Checked="Options_Changed" Unchecked="Options_Changed" />
+                <CheckBox x:Name="ShopCheck" Content="Show shop name" IsChecked="True" Margin="16,0,0,0" Checked="Options_Changed" Unchecked="Options_Changed" />
+                <Button Content="Copies = stock qty" Style="{StaticResource Btn.Ghost}" Margin="16,0,0,0" Click="CopiesFromStock_Click" />
+                <Button Content="All = 1" Style="{StaticResource Btn.Ghost}" Click="CopiesOne_Click" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock x:Name="TotalText" VerticalAlignment="Center" Margin="0,0,16,0" FontWeight="SemiBold" />
+                <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                <Button Content="Print labels" Style="{StaticResource Btn.Primary}" MinWidth="130" Click="Print_Click" />
+            </StackPanel>
+        </DockPanel>
+        <Border DockPanel.Dock="Right" Width="260" Margin="16,0,0,0" Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="PREVIEW" Style="{StaticResource Text.Overline}" Margin="0,0,0,12" />
+                <Border Background="{StaticResource Brush.Bg}" CornerRadius="8" Padding="16" HorizontalAlignment="Center">
+                    <Viewbox Width="200" Stretch="Uniform">
+                        <Border x:Name="PreviewHost" BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1" Background="White" />
+                    </Viewbox>
+                </Border>
+            </StackPanel>
+        </Border>
+        <DataGrid x:Name="Grid" IsReadOnly="False" SelectionChanged="Grid_SelectionChanged">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="CODE" Binding="{Binding Item.Code}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="BARCODE" Binding="{Binding Item.Barcode, TargetNullValue='(uses code)'}" Width="130" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="70" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
+                <DataGridTemplateColumn Header="COPIES" Width="90">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding CopiesText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" TextChanged="Copies_Changed" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

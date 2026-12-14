@@ -239,7 +239,7 @@ public sealed class BackupService
     private readonly Database _db;
     private readonly SettingsService _settings;
     private readonly IClock _clock;
-    public const int KeepCount = 30;
+    public const int KeepCount = 60;
 
     public BackupService(Database db, SettingsService settings, IClock clock)
     {

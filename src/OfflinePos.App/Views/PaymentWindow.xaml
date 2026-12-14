@@ -1,0 +1,74 @@
+<Window x:Class="OfflinePos.App.Views.PaymentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
+        Title="Payment" Width="520" Style="{StaticResource Window.Dialog}">
+    <StackPanel>
+        <!-- Header -->
+        <Border Background="{StaticResource Brush.Sidebar}" Padding="26,20">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                    <TextBlock Text="AMOUNT DUE" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" HorizontalAlignment="Right" />
+                    <TextBlock x:Name="DueText" FontFamily="{StaticResource Font.Display}" FontSize="34" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Right" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Payment" Foreground="White" FontSize="20" FontWeight="SemiBold" />
+                    <TextBlock x:Name="CustomerText" Foreground="{StaticResource Brush.SidebarText}" Margin="0,4,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel Margin="26,20,26,22">
+            <TextBlock Text="CASH RECEIVED" Style="{StaticResource Text.Label}" />
+            <TextBox x:Name="CashBox" Style="{StaticResource Input.Number}" FontSize="24" MinHeight="54" FontWeight="SemiBold"
+                     inf:FocusBehavior.SelectAll="True" TextChanged="Amounts_Changed" />
+            <WrapPanel x:Name="QuickCash" Margin="0,8,0,0" />
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="CARD / BANK / WALLET" Style="{StaticResource Text.Label}" />
+                    <ComboBox x:Name="OtherAccount" DisplayMemberPath="Name" SelectionChanged="OtherAccount_SelectionChanged" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="AMOUNT" Style="{StaticResource Text.Label}" />
+                    <TextBox x:Name="OtherBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" TextChanged="Amounts_Changed" />
+                </StackPanel>
+            </Grid>
+            <Button x:Name="AllOtherButton" Content="Pay full amount by card / bank" Style="{StaticResource Btn.Ghost}" HorizontalAlignment="Left"
+                    Margin="-10,4,0,0" Foreground="{StaticResource Brush.Info}" Click="AllOther_Click" />
+
+            <Border Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="10" Padding="16,12" Margin="0,14,0,0">
+                <StackPanel>
+                    <DockPanel Margin="0,2">
+                        <TextBlock x:Name="PaidText" DockPanel.Dock="Right" FontWeight="SemiBold" />
+                        <TextBlock Text="Total received" Style="{StaticResource Text.Muted}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,2" x:Name="CreditRow">
+                        <TextBlock x:Name="CreditText" DockPanel.Dock="Right" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}" />
+                        <TextBlock x:Name="CreditLabel" Text="On customer's account (credit)" Style="{StaticResource Text.Muted}" />
+                    </DockPanel>
+                    <DockPanel Margin="0,6,0,0">
+                        <TextBlock x:Name="ChangeText" DockPanel.Dock="Right" FontSize="26" FontWeight="Bold" Foreground="{StaticResource Brush.Success}" />
+                        <TextBlock Text="CHANGE TO GIVE" Style="{StaticResource Text.Overline}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="ErrorText" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed" FontWeight="SemiBold" />
+
+            <DockPanel Margin="0,20,0,0">
+                <CheckBox x:Name="PrintCheck" Content="Print receipt" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel  Esc" Style="{StaticResource Btn}" IsCancel="True" MinWidth="110" Height="46" Margin="0,0,8,0" />
+                    <Button x:Name="CompleteButton" Content="Complete sale  ⏎" Style="{StaticResource Btn.Primary}" IsDefault="True" MinWidth="180" Height="46"
+                            FontSize="15" Click="Complete_Click" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -685,3 +685,33 @@ public class AdminTests
         Assert.Equal(5m, s.Item(a.Id).StockQty);
     }
 }
+
+public class BarcodeTests
+{
+    [Fact]
+    public void Pattern_table_is_well_formed()
+    {
+        var p = Code128.Patterns;
+        Assert.Equal(107, p.Length);
+        for (int i = 0; i < 106; i++) Assert.Equal(11, p[i].Sum(c => c - '0'));
+        Assert.Equal(13, p[106].Sum(c => c - '0'));
+        Assert.Equal(p.Length, p.Distinct().Count());
+    }
+
+    [Fact]
+    public void Encodes_text_and_digits()
+    {
+        // "PJJ123C" — classic example: Start B, P J J 1 2 3 C, check, stop.
+        var v = Code128.EncodeValues("PJJ123C");
+        Assert.Equal(104, v[0]);
+        Assert.Equal(106, v[^1]);
+        int sum = v[0];
+        for (int k = 1; k < v.Count - 2; k++) sum += v[k] * k;
+        Assert.Equal(sum % 103, v[^2]);
+
+        var ean = Code128.EncodeValues("2000000000015");
+        Assert.Equal(105, ean[0]);            // start C
+        Assert.Contains(100, ean);            // switches to B for the last digit
+        Assert.Equal(new[] { 105, 20, 0, 0, 0, 0, 1, 100, 21 }, ean.Take(9).ToArray());
+    }
+}
