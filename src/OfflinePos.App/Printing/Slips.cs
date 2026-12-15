@@ -44,12 +44,9 @@ public static class SlipModels
 {
     private static string L(string en) => Loc.T(en);
 
-    private static string Method(string account, AccountType type) => type switch
-    {
-        AccountType.Cash => L("Cash"),
-        AccountType.Bank => $"{L("Bank / card")} · {account}",
-        _ => $"{L("Wallet")} · {account}"
-    };
+    /// <summary>"Cash", or the account's own name ("Meezan card machine", "JazzCash").</summary>
+    private static string Method(string account, AccountType type) =>
+        type == AccountType.Cash || string.IsNullOrWhiteSpace(account) ? L(type == AccountType.Cash ? "Cash" : type == AccountType.Bank ? "Bank / card" : "Wallet") : account;
 
     public static SlipModel FromVoucher(Voucher v)
     {
