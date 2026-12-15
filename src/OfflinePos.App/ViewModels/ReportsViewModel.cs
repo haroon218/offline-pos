@@ -116,6 +116,12 @@ public sealed partial class ReportsViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void Pdf()
+    {
+        if (Result != null) ReportActions.Pdf(Result);
+    }
+
+    [RelayCommand]
     private void Export()
     {
         if (Result != null) ReportActions.Export(Result);

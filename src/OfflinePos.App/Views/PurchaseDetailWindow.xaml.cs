@@ -1,3 +1,4 @@
+using OfflinePos.App.Printing;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using OfflinePos.App.Infrastructure;
@@ -83,12 +84,19 @@ public partial class PurchaseDetailWindow : Window
                 PurchaseId = _purchase.Id, Lines = lines, RefundAmount = refund,
                 RefundAccountId = (AccountBox.SelectedItem as PaymentAccount)?.Id
             });
-            Dialogs.Success($"{ret.ReturnNo} saved. Stock reduced.");
             DialogResult = true;
+            var full = AppHost.Purchases.GetPurchaseReturn(ret.Id);
+            if (full != null) DocumentPreview.Show(SlipModels.FromPurchaseReturn(full));
         }
         catch (Exception ex)
         {
             Dialogs.Exception(ex);
         }
+    }
+
+    private void View_Click(object sender, RoutedEventArgs e)
+    {
+        try { DocumentPreview.Show(SlipModels.FromPurchase(_purchase)); }
+        catch (Exception ex) { Dialogs.Exception(ex); }
     }
 }

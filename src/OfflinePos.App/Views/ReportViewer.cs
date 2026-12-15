@@ -13,6 +13,8 @@ namespace OfflinePos.App.Views;
 public sealed class ReportRowView
 {
     public required string[] Cells { get; init; }
+    /// <summary>Cells holding a document number that can be opened (invoice, return, purchase, payment slip).</summary>
+    public bool[] Links { get; init; } = Array.Empty<bool>();
     public RowStyle Style { get; init; }
 }
 
@@ -137,8 +139,9 @@ public sealed class ReportViewer : ContentControl
 
         var rows = new List<ReportRowView>(s.Rows.Count + 1);
         for (int i = 0; i < s.Rows.Count; i++)
-            rows.Add(new ReportRowView { Cells = Format(s, s.Rows[i]), Style = s.Styles[i] });
-        if (s.HasTotals) rows.Add(new ReportRowView { Cells = Format(s, s.TotalsRow()), Style = RowStyle.Bold });
+            rows.Add(new ReportRowView { Cells = Format(s, s.Rows[i]), Links = LinksOf(s, s.Rows[i]), Style = s.Styles[i] });
+        if (s.HasTotals) rows.Add(new ReportRowView { Cells = Format(s, s.TotalsRow()), Links = new bool[s.Columns.Count], Style = RowStyle.Bold });
+        var linkCols = Enumerable.Range(0, s.Columns.Count).Where(c => rows.Any(r => r.Links[c])).ToHashSet();
 
         if (rows.Count == 0)
         {
@@ -183,10 +186,36 @@ public sealed class ReportViewer : ContentControl
         Trigger(RowStyle.Negative, Control.FontWeightProperty, FontWeights.Bold);
         grid.RowStyle = rowStyle;
 
+        if (linkCols.Count > 0)
+        {
+            // Document numbers are links: click one to open the invoice / slip. Double-click a row opens its first one.
+            grid.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, new RoutedEventHandler((_, e) =>
+            {
+                if (e.OriginalSource is Button { Tag: string no } && DocumentOpener.CanOpen(no)) { e.Handled = true; DocumentOpener.Open(no); }
+            }));
+            grid.MouseDoubleClick += (_, e) =>
+            {
+                if (grid.SelectedItem is ReportRowView rv)
+                {
+                    var c = Array.IndexOf(rv.Links, true);
+                    if (c >= 0) DocumentOpener.Open(rv.Cells[c]);
+                }
+            };
+        }
+
         for (int c = 0; c < s.Columns.Count; c++)
         {
             var col = s.Columns[c];
             bool num = PrintService.IsNumeric(col.Kind);
+            if (linkCols.Contains(c))
+            {
+                grid.Columns.Add(new DataGridTemplateColumn
+                {
+                    Header = col.Header.ToUpperInvariant(), CellTemplate = LinkTemplate(c),
+                    Width = new DataGridLength(1, DataGridLengthUnitType.Auto), MinWidth = 120
+                });
+                continue;
+            }
             grid.Columns.Add(new DataGridTextColumn
             {
                 Header = col.Header.ToUpperInvariant(),
@@ -216,6 +245,55 @@ public sealed class ReportViewer : ContentControl
         public object Convert(object value, Type t, object p, System.Globalization.CultureInfo c) =>
             value is string s && (s.StartsWith('-') || s.StartsWith('−'));
         public object ConvertBack(object value, Type t, object p, System.Globalization.CultureInfo c) => throw new NotSupportedException();
+    }
+
+    private static bool[] LinksOf(ReportSection s, object?[] row)
+    {
+        var links = new bool[s.Columns.Count];
+        for (int c = 0; c < links.Length; c++)
+            links[c] = s.Columns[c].Kind == ColKind.Text && row[c] is string str && DocumentOpener.CanOpen(str);
+        return links;
+    }
+
+    private static readonly Dictionary<int, DataTemplate> LinkTemplates = new();
+
+    /// <summary>A cell that shows a document number as a link (or plain text when the cell has no document).</summary>
+    private static DataTemplate LinkTemplate(int c)
+    {
+        if (LinkTemplates.TryGetValue(c, out var t)) return t;
+        var xaml = """
+            <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+              <Grid>
+                <Grid.Resources><BooleanToVisibilityConverter x:Key="b2v" /></Grid.Resources>
+                <TextBlock Text="{Binding Cells[@C@]}" Margin="10,0" VerticalAlignment="Center">
+                  <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                      <Style.Triggers><DataTrigger Binding="{Binding Links[@C@]}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
+                <Button Tag="{Binding Cells[@C@]}" Visibility="{Binding Links[@C@], Converter={StaticResource b2v}}" Cursor="Hand"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Margin="6,0" ToolTip="Open" Focusable="False">
+                  <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                      <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="5,2">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="{Binding Cells[@C@]}" Foreground="{DynamicResource Brush.Info}" FontWeight="SemiBold" TextDecorations="Underline" />
+                          <TextBlock Text="&#xE8A7;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="6,1,0,0" Foreground="{DynamicResource Brush.Info}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Brush.AccentSoft}" /></Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Button.Template>
+                </Button>
+              </Grid>
+            </DataTemplate>
+            """.Replace("@C@", c.ToString());
+        t = (DataTemplate)System.Windows.Markup.XamlReader.Parse(xaml);
+        LinkTemplates[c] = t;
+        return t;
     }
 
     private static string[] Format(ReportSection s, object?[] row)

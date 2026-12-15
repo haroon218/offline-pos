@@ -1176,3 +1176,50 @@ SLIP / REF NO. (OPTIONAL)	سلپ / ریفرنس نمبر (اختیاری)
 Card machine slip number, bank transfer or JazzCash / Easypaisa transaction ID. Never the card number.	کارڈ مشین سلپ نمبر، بینک ٹرانسفر یا جاز کیش / ایزی پیسہ ٹرانزیکشن آئی ڈی۔ کارڈ نمبر کبھی نہ لکھیں۔
 Ref	ریف
 That looks like a card number. Enter the slip or transaction number instead, never the card number.	یہ کارڈ نمبر لگتا ہے۔ کارڈ نمبر کی بجائے سلپ یا ٹرانزیکشن نمبر لکھیں۔
+A4	اے فور
+ADJUSTED IN ACCOUNT	کھاتے میں ایڈجسٹ
+AMOUNT PAID	ادا شدہ رقم
+AMOUNT RECEIVED	وصول شدہ رقم
+AMOUNT REFUNDED	واپس کی گئی رقم
+Adjusted in supplier account	سپلائر کھاتے میں ایڈجسٹ
+Against invoice	بمقابلہ انوائس
+Against purchase	بمقابلہ خریداری
+Balance still owed	باقی واجب الادا
+Balance still payable	باقی قابل ادائیگی
+Bank / card	بینک / کارڈ
+By	بذریعہ
+Deducted from customer balance	گاہک کے بیلنس سے کاٹا گیا
+EXPENSE VOUCHER	خرچ واؤچر
+MONEY PAID	رقم ادا کی گئی
+MONEY RECEIVED	رقم وصول ہوئی
+No invoice	بغیر انوائس
+OTHER INCOME	دیگر آمدنی
+OWNER DEPOSIT	مالک کی جمع رقم
+OWNER WITHDRAWAL	مالک کی نکالی گئی رقم
+On supplier account (credit)	سپلائر کھاتے میں (ادھار)
+Open it now?	ابھی کھولیں؟
+Other charges	دیگر اخراجات
+PAYMENT RECEIPT	وصولی رسید
+PAYMENT VOUCHER	ادائیگی واؤچر
+PDF saved	پی ڈی ایف محفوظ ہو گئی
+PURCHASE RETURN	خریداری واپسی
+Paid by	ادا کنندہ
+Paid now	ابھی ادا کیا
+Paid to	ادا کیا گیا
+Payment method	ادائیگی کا طریقہ
+Print / PDF	پرنٹ / پی ڈی ایف
+RETURN RECEIPT	واپسی رسید
+Receipt (thermal)	رسید (تھرمل)
+Received by	وصول کنندہ
+Received from	وصول کیا از
+Received now	ابھی وصول کیا
+Return total	واپسی کل
+Save PDF	پی ڈی ایف محفوظ کریں
+Saved to	یہاں محفوظ ہوئی
+Slip / ref no. or note	سلپ / ریفرنس نمبر یا نوٹ
+Supplier bill no.	سپلائر بل نمبر
+Supplier signature	سپلائر کے دستخط
+TRANSFER VOUCHER	ٹرانسفر واؤچر
+Wallet	والٹ
+was not found.	نہیں ملا۔
+View invoice / PDF	انوائس دیکھیں / پی ڈی ایف

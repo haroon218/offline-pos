@@ -34,6 +34,7 @@ public partial class ReportWindow : Window
 
     private void Print_Click(object sender, RoutedEventArgs e) => ReportActions.Print(_report);
     private void Excel_Click(object sender, RoutedEventArgs e) => ReportActions.Export(_report);
+    private void Pdf_Click(object sender, RoutedEventArgs e) => ReportActions.Pdf(_report);
 }
 
 public static class ReportActions
@@ -41,6 +42,12 @@ public static class ReportActions
     public static void Print(ReportResult report)
     {
         try { PrintService.PrintReport(report); }
+        catch (Exception ex) { Dialogs.Exception(ex); }
+    }
+
+    public static void Pdf(ReportResult report)
+    {
+        try { PrintService.SavePdfAs(new ReportDoc(report), a4: true); }
         catch (Exception ex) { Dialogs.Exception(ex); }
     }
 

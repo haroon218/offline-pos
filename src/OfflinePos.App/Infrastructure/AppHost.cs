@@ -35,6 +35,7 @@ public static class AppHost
     public static BackupService Backup { get; private set; } = null!;
     public static AuditService Audit { get; private set; } = null!;
     public static ImportService Import { get; private set; } = null!;
+    public static DocumentService Documents { get; private set; } = null!;
     public static Session Session { get; } = new();
 
     public static void Initialize(string? dataFolder = null)
@@ -57,6 +58,7 @@ public static class AppHost
         Backup = new BackupService(Db, Settings, Clock);
         Audit = new AuditService(Db, Clock);
         Import = new ImportService(Db, Catalog, Parties);
+        Documents = new DocumentService(Db);
         Session.RefreshSettings();
     }
 }

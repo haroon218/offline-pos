@@ -17,6 +17,9 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource Btn}" Click="View_Click" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print / PDF" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
                     <Button x:Name="ReturnButton" Content="Return to supplier" Style="{StaticResource Btn.Danger}" Click="Return_Click" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">

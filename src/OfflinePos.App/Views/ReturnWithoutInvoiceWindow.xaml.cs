@@ -53,8 +53,8 @@ public partial class ReturnWithoutInvoiceWindow : Window
             if (!Dialogs.Confirm($"Return {Ui.Qty(qty)} × {_item.Name} for {Ui.Money(Core.Domain.Money.Round(qty * price))}?")) return;
             var ret = AppHost.Sales.ReturnSale(AppHost.Session.Actor, req);
             CashDrawer.ForCash(ret.RefundAccountId, ret.RefundAmount);
-            Dialogs.Success($"Return {ret.ReturnNo} saved.");
             DialogResult = true;
+            SaleDetailWindow.ShowReturnSlip(ret.Id);
         }
         catch (Exception ex)
         {

@@ -52,6 +52,14 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 
 More in [docs/screenshots](docs/screenshots).
 
+## Invoices, receipts and PDF
+
+- **Every document number opens its document.** In reports, customer/supplier statements, the cash and bank book, Sales, Purchases and Expenses, the numbers (INV-, SR-, PUR-, PR-, RCV-, PAY-, EXP-, DEP-, WDL-, INC-, TRF-) are links. Click one, or double-click the row.
+- **Payment receipts.** Receiving money from a customer (or paying a supplier) opens a slip showing the amount, how it was paid (cash / bank / wallet) with the slip or ref no., and the balance before and after. Print it or save it as PDF to send on WhatsApp. It can be reprinted any time from the statement.
+- **Return slips** after every sale return (amount refunded and how), and **purchase / purchase return** slips from the purchase screen.
+- **Thermal and A4.** Every invoice and slip previews on the receipt roll or on A4. 80 mm paper prints in the 72 mm a thermal printer can reach (58 mm paper prints in 48 mm), centred to the driver's printable area so nothing is cut off.
+- **Save PDF** from every preview and every report (Reports page and report windows), alongside Excel export.
+
 ## Card, bank and wallet payments
 
 Add each card machine, bank account or wallet (JazzCash, Easypaisa) in **Cash & Bank → New account**. They all appear in the payment window. Type the machine's **slip / ref no.** or the transaction ID in the optional box. It is printed on the receipt and invoice, shown in that account's book, and you can type it in the Sales search to find the invoice. Card numbers are refused and never stored.

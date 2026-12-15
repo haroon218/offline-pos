@@ -408,9 +408,9 @@ public sealed class SalesService
     public SaleReturn? GetReturn(int id)
     {
         using var db = _db.Create();
-        return db.SaleReturns.AsNoTracking().Include(r => r.Lines).Include(r => r.Sale)
+        return db.SaleReturns.AsNoTracking().Include(r => r.Lines).ThenInclude(l => l.Item).ThenInclude(i => i!.Unit).Include(r => r.Sale)
             .Include(r => r.Customer).Include(r => r.RefundAccount).Include(r => r.User)
-            .FirstOrDefault(r => r.Id == id);
+            .AsSplitQuery().FirstOrDefault(r => r.Id == id);
     }
 
     public List<SaleReturn> SearchReturns(DateTime from, DateTime to)

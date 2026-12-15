@@ -102,6 +102,9 @@
                 <Button Style="{StaticResource Btn}" Command="{Binding ExportCommand}" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9F9;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Export Excel" Margin="8,0,0,0" /></StackPanel>
                 </Button>
+                <Button Style="{StaticResource Btn}" Command="{Binding PdfCommand}" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xEA90;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Save PDF" Margin="8,0,0,0" /></StackPanel>
+                </Button>
                 <Button Style="{StaticResource Btn.Dark}" Command="{Binding PrintCommand}">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print" Margin="8,0,0,0" /></StackPanel>
                 </Button>

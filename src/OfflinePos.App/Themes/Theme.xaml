@@ -360,6 +360,31 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+    <!-- A document number that opens the document (invoice, return, purchase, payment slip) -->
+    <Style x:Key="Btn.DocLink" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="6,0" />
+        <Setter Property="ToolTip" Value="Open" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="5,2">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{StaticResource Brush.Info}" FontWeight="SemiBold" TextDecorations="Underline" />
+                            <TextBlock Text="&#xE8A7;" FontFamily="{StaticResource Font.Icon}" FontSize="10" Margin="6,1,0,0" Foreground="{StaticResource Brush.Info}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{StaticResource Brush.AccentSoft}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Sidebar navigation (RadioButton so exactly one is checked) -->
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Brush.SidebarText}" />

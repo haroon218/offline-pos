@@ -258,6 +258,14 @@ public sealed class PurchaseService
         });
     }
 
+    public PurchaseReturn? GetPurchaseReturn(int id)
+    {
+        using var db = _db.Create();
+        return db.PurchaseReturns.AsNoTracking().Include(r => r.Lines).ThenInclude(l => l.Item).ThenInclude(i => i!.Unit)
+            .Include(r => r.Supplier).Include(r => r.Purchase).Include(r => r.RefundAccount).Include(r => r.User)
+            .AsSplitQuery().FirstOrDefault(r => r.Id == id);
+    }
+
     public Purchase? GetPurchase(int id)
     {
         using var db = _db.Create();

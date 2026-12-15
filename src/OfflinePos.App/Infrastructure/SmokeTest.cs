@@ -355,6 +355,78 @@ public static class SmokeTest
                     if (pages.Count > 0) SavePng(pages[0], "report-print-" + info.Name);
                 }
             }, 50);
+            // ---- Payment slips, return slips, purchase slip, PDFs, thermal width ----
+            string? rcvNo = null, retNo = null;
+            Step("payment and return documents", () =>
+            {
+                var bank = AppHost.Accounts.GetAccounts().FirstOrDefault(a => !a.IsSystem);
+                rcvNo = AppHost.Parties.ReceiveFromCustomer(actor, customerId, bank?.Id ?? cashId, 120, "Slip 55821").RefNo;
+                var full = AppHost.Sales.GetSale(saleId)!;
+                var line = full.Lines.First();
+                retNo = AppHost.Sales.ReturnSale(actor, new SaleReturnRequest
+                {
+                    SaleId = saleId, Reason = "Wrong size",
+                    Lines = { new SaleReturnLineRequest { SaleLineId = line.Id, ItemId = line.ItemId, Qty = 1 } }, RefundAccountId = cashId
+                }).ReturnNo;
+                foreach (var no in new[] { rcvNo, retNo, sale.InvoiceNo, AppHost.Purchases.GetPurchase(purchaseId)!.PurchaseNo })
+                    if (AppHost.Documents.Find(no) == null) Errors.Add($"[documents] {no} cannot be opened");
+            }, 50);
+            PrintDoc VoucherDoc() => new SlipDoc(SlipModels.FromVoucher(AppHost.Documents.GetVoucher(rcvNo!)));
+            PrintDoc ReturnDoc() => new SlipDoc(SlipModels.FromSaleReturn(AppHost.Sales.GetReturn(AppHost.Documents.Find(retNo)!.Id)!));
+            PrintDoc PurchaseDoc() => new SlipDoc(SlipModels.FromPurchase(AppHost.Purchases.GetPurchase(purchaseId)!));
+            ShowWindow("dialog payment receipt", () => DocumentPreview.Build(VoucherDoc()));
+            ShowWindow("dialog return receipt", () => DocumentPreview.Build(ReturnDoc()));
+            ShowWindow("dialog purchase print", () => DocumentPreview.Build(PurchaseDoc()));
+            ShowWindow("dialog customer statement with links", () => new ReportWindow(AppHost.Reports.Run(actor, new ReportParameters
+                { Kind = ReportKind.PartyLedger, PartyId = customerId, From = DateTime.Today.AddDays(-40), To = DateTime.Today })));
+            Step("slip images", () =>
+            {
+                foreach (var (name, doc) in new[] { ("payment-receipt", VoucherDoc()), ("return-receipt", ReturnDoc()), ("purchase", PurchaseDoc()) })
+                {
+                    var paper = new Border { Background = System.Windows.Media.Brushes.White, Padding = new Thickness(14), Child = doc.Thermal(72 * 96 / 25.4) };
+                    Measure(paper);
+                    Shot(paper, name + " 80mm");
+                    var pages = PrintService.RenderPages(doc.A4(PrintService.A4), 1.5, 2);
+                    if (pages.Count != 1) Errors.Add($"[{name}] A4 slip took {pages.Count} pages");
+                    if (pages.Count > 0) SavePng(pages[0], name + "-a4");
+                }
+            }, 50);
+            Step("thermal content fits 80 mm and 58 mm", () =>
+            {
+                foreach (var mm in new[] { 72.0, 48.0 })
+                {
+                    double w = mm * 96 / 25.4;
+                    foreach (var doc in new PrintDoc[] { new SaleDoc(sale, 100), VoucherDoc(), ReturnDoc(), PurchaseDoc() })
+                    {
+                        var el = doc.Thermal(w);
+                        el.Measure(new Size(w, double.PositiveInfinity));
+                        if (el.DesiredSize.Width > w + 0.5) Errors.Add($"[thermal {mm}mm] {doc.Name} is {el.DesiredSize.Width:0} wide, paper prints {w:0}");
+                    }
+                }
+            }, 50);
+            Step("pdf files", () =>
+            {
+                var folder = ShotsFolder ?? DataFolder!;
+                var files = new List<(string File, PrintDoc Doc, bool A4)>
+                {
+                    ("invoice-receipt.pdf", new SaleDoc(sale, 100), false),
+                    ("invoice-a4.pdf", new SaleDoc(sale, 100), true),
+                    ("payment-receipt.pdf", VoucherDoc(), false),
+                    ("payment-receipt-a4.pdf", VoucherDoc(), true),
+                    ("return-receipt.pdf", ReturnDoc(), false),
+                    ("report-sales-register.pdf", new ReportDoc(AppHost.Reports.Run(actor, new ReportParameters { Kind = ReportKind.SalesRegister, From = DateTime.Today.AddDays(-30), To = DateTime.Today })), true),
+                };
+                foreach (var (file, doc, a4) in files)
+                {
+                    var path = Path.Combine(folder, file);
+                    PrintService.SavePdf(doc, a4, path);
+                    var head = new byte[8];
+                    using (var fs = File.OpenRead(path)) fs.Read(head, 0, 8);
+                    var len = new FileInfo(path).Length;
+                    if (System.Text.Encoding.ASCII.GetString(head, 0, 5) != "%PDF-" || len < 2000) Errors.Add($"[pdf] {file} is not a valid PDF ({len} bytes)");
+                }
+            }, 50);
+
             ShowWindow("dialog import", () =>
             {
                 var file = Path.Combine(DataFolder!, "import-sample.xlsx");

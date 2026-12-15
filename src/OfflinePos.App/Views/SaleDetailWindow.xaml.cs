@@ -135,12 +135,19 @@ public partial class SaleDetailWindow : Window
         {
             var ret = AppHost.Sales.ReturnSale(AppHost.Session.Actor, req);
             CashDrawer.ForCash(ret.RefundAccountId, ret.RefundAmount);
-            Dialogs.Success($"Return {ret.ReturnNo} saved. " + (ret.RefundAmount > 0 ? $"Give back {Ui.Money(ret.RefundAmount)}." : $"{Ui.Money(ret.CreditAmount)} deducted from the customer's balance."));
             DialogResult = true;
+            ShowReturnSlip(ret.Id);
         }
         catch (Exception ex)
         {
             Dialogs.Exception(ex);
         }
+    }
+
+    /// <summary>The return slip (amount to give back, how) to print for the customer or save as PDF.</summary>
+    public static void ShowReturnSlip(int returnId)
+    {
+        var full = AppHost.Sales.GetReturn(returnId);
+        if (full != null) DocumentPreview.Show(SlipModels.FromSaleReturn(full));
     }
 }

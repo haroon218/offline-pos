@@ -13,7 +13,7 @@ using OfflinePos.Core.Reports;
 namespace OfflinePos.App.Printing;
 
 /// <summary>Receipts, barcode labels and A4 reports. Works with any installed Windows printer.</summary>
-public static class PrintService
+public static partial class PrintService
 {
     private const double MmToDip = 96.0 / 25.4;
 
@@ -53,7 +53,10 @@ public static class PrintService
     }
 
     /// <summary>Prints a single visual as one page exactly as tall as the content (for roll paper).</summary>
-    private static void PrintVisualPage(FrameworkElement content, double widthDip, string? printer, string jobName)
+    private static void PrintVisualPage(FrameworkElement content, double widthDip, string? printer, string jobName) =>
+        PrintVisualPage(content, widthDip, CreateDialog(printer), jobName);
+
+    private static void PrintVisualPage(FrameworkElement content, double widthDip, PrintDialog dlg, string jobName)
     {
         content.Width = widthDip;
         content.Measure(new Size(widthDip, double.PositiveInfinity));
@@ -68,23 +71,14 @@ public static class PrintService
         var doc = new FixedDocument();
         doc.DocumentPaginator.PageSize = new Size(widthDip, height);
         doc.Pages.Add(pc);
-
-        var dlg = CreateDialog(printer);
         dlg.PrintDocument(doc.DocumentPaginator, jobName);
     }
 
     // =====================================================================
     // Receipt
     // =====================================================================
-    public static void PrintReceipt(Sale sale, decimal? previousBalance = null, bool copy = false)
-    {
-        var s = AppHost.Session;
-        var widthMm = decimal.TryParse(s.Setting(SettingKeys.ReceiptWidthMm), out var w) && w >= 40 ? (double)w : 80;
-        var printable = (widthMm - 8) * MmToDip; // ~4 mm margin each side
-        var content = BuildReceipt(sale, printable, previousBalance, copy);
-        var outer = new Border { Padding = new Thickness(4 * MmToDip, 2 * MmToDip, 4 * MmToDip, 8 * MmToDip), Child = content, Background = Brushes.White };
-        PrintVisualPage(outer, widthMm * MmToDip, s.Setting(SettingKeys.ReceiptPrinter), "Receipt " + sale.InvoiceNo);
-    }
+    public static void PrintReceipt(Sale sale, decimal? previousBalance = null, bool copy = false) =>
+        PrintThermal(new SaleDoc(sale, previousBalance, copy));
 
     public static FrameworkElement BuildReceipt(Sale sale, double width, decimal? previousBalance, bool copy)
     {
@@ -223,7 +217,7 @@ public static class PrintService
 
         var footer = s.Setting(SettingKeys.ReceiptFooter);
         if (!string.IsNullOrWhiteSpace(footer)) panel.Children.Add(T(footer, small, FontWeights.SemiBold, TextAlignment.Center));
-        panel.Children.Add(T($"{L("Printed")} {DateTime.Now:dd-MMM-yyyy hh:mm tt}", small - 1.5, null, TextAlignment.Center, Brushes.DimGray));
+        panel.Children.Add(T($"{L("Printed")} {DateTime.Now:dd-MMM-yyyy hh:mm tt}", small - 1.5, null, TextAlignment.Center));
         return panel;
     }
 
@@ -345,20 +339,7 @@ public static class PrintService
     // =====================================================================
     // Reports (A4 via FlowDocument)
     // =====================================================================
-    public static void PrintReport(ReportResult report)
-    {
-        var dlg = new PrintDialog();
-        if (dlg.ShowDialog() != true) return;
-        bool landscape = report.Sections.Any(s => s.Columns.Count > 7);
-        var size = new Size(dlg.PrintableAreaWidth, dlg.PrintableAreaHeight);
-        if (landscape && size.Width < size.Height)
-        {
-            dlg.PrintTicket.PageOrientation = PageOrientation.Landscape;
-            size = new Size(size.Height, size.Width);
-        }
-        var doc = BuildReportDocument(report, size);
-        dlg.PrintDocument(ReportPaginator(doc, report), Loc.T(report.Title));
-    }
+    public static void PrintReport(ReportResult report) => PrintA4(new ReportDoc(report), ask: true);
 
     /// <summary>Pages of a report with the shop name and title at the top and "Page x of y" at the bottom.</summary>
     public static DocumentPaginator ReportPaginator(FlowDocument doc, ReportResult report) =>
@@ -549,13 +530,8 @@ public static class PrintService
         else PrintReceipt(sale, previousBalance, copy);
     }
 
-    public static void PrintInvoiceA4(Sale sale, decimal? previousBalance = null, bool copy = false)
-    {
-        var dlg = CreateDialog(null); // Windows default printer (normally the A4 printer)
-        var size = new Size(dlg.PrintableAreaWidth > 0 ? dlg.PrintableAreaWidth : 793.7, dlg.PrintableAreaHeight > 0 ? dlg.PrintableAreaHeight : 1122.5);
-        var doc = BuildInvoiceA4(sale, size, previousBalance, copy);
-        dlg.PrintDocument(InvoicePaginator(doc, sale), "Invoice " + sale.InvoiceNo);
-    }
+    public static void PrintInvoiceA4(Sale sale, decimal? previousBalance = null, bool copy = false) =>
+        PrintA4(new SaleDoc(sale, previousBalance, copy)); // Windows default printer (normally the A4 printer)
 
     public static DocumentPaginator InvoicePaginator(FlowDocument doc, Sale sale) =>
         new BrandedPaginator(((IDocumentPaginatorSource)doc).DocumentPaginator, AppHost.Session.ShopName, Loc.T("Invoice") + " " + sale.InvoiceNo,

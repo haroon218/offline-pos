@@ -94,8 +94,9 @@ public sealed partial class PartiesViewModel : ViewModelBase
             saveText: IsCustomer ? "Receive" : "Pay");
         var amount = f.Number("Amount", p.Balance > 0 ? p.Balance : null, big: true);
         var account = f.Combo(IsCustomer ? "Received into" : "Paid from", accounts, a => $"{a.Name}  ({a.Balance:N2})", accounts.FirstOrDefault(a => a.IsSystem));
-        var note = f.Text("Note");
+        var note = f.Text("Slip / ref no. or note");
         f.Note(IsCustomer ? "An amount larger than the balance is kept as an advance." : "An amount larger than the balance is recorded as an advance to the supplier.");
+        string? slipNo = null;
         if (f.Show(() =>
             {
                 var amt = Ui.ParseDecimal(amount.Text, "Amount");
@@ -104,9 +105,13 @@ public sealed partial class PartiesViewModel : ViewModelBase
                     ? AppHost.Parties.ReceiveFromCustomer(Session.Actor, p.Id, acc.Id, amt, note.Text)
                     : AppHost.Parties.PaySupplier(Session.Actor, p.Id, acc.Id, amt, note.Text);
                 CashDrawer.ForCash(acc.Id, amt);
-                Dialogs.Success($"{t.RefNo}: {Ui.Money(amt)} {(IsCustomer ? "received from" : "paid to")} {p.Name}.");
+                slipNo = t.RefNo;
             }))
+        {
             Load();
+            // The payment slip: print it for the customer, or save as PDF and send it.
+            if (slipNo != null) DocumentOpener.ShowVoucher(slipNo);
+        }
     }
 
     [RelayCommand]
