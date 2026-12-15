@@ -14,23 +14,30 @@ public static class PdfWriter
 {
     private const double MmToPt = 72.0 / 25.4;
 
-    public static void Save(string path, IReadOnlyList<PdfPage> pages, string title)
+    public static void Save(string path, IReadOnlyList<PdfPage> pages, string title) => Save(path, pages.Count, i => pages[i], title);
+
+    /// <summary>Writes the file page by page (only one page picture is in memory at a time), then replaces the target.</summary>
+    public static void Save(string path, int pageCount, Func<int, PdfPage> page, string title)
     {
         var dir = Path.GetDirectoryName(Path.GetFullPath(path));
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
         var temp = path + ".tmp";
-        using (var fs = File.Create(temp)) Write(fs, pages, title);
-        File.Move(temp, path, overwrite: true);
+        try
+        {
+            using (var fs = File.Create(temp)) Write(fs, pageCount, page, title);
+            File.Move(temp, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temp)) File.Delete(temp);
+        }
     }
 
-    public static void Write(Stream output, IReadOnlyList<PdfPage> pages, string title)
+    public static void Write(Stream output, IReadOnlyList<PdfPage> pages, string title) => Write(output, pages.Count, i => pages[i], title);
+
+    public static void Write(Stream output, int pageCount, Func<int, PdfPage> getPage, string title)
     {
-        if (pages.Count == 0) throw new BusinessException("Nothing to save.");
-        foreach (var p in pages)
-        {
-            if (p.PixelWidth <= 0 || p.PixelHeight <= 0 || p.Rgb.Length != p.PixelWidth * p.PixelHeight * 3)
-                throw new ArgumentException("Page picture size does not match its pixels.");
-        }
+        if (pageCount <= 0) throw new BusinessException("Nothing to save.");
 
         var offsets = new List<long>();
         var pos = new CountingStream(output);
@@ -44,13 +51,15 @@ public static class PdfWriter
         int PageId(int i) => 4 + i * 3;
         Begin(1); Raw("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
         Begin(2);
-        Raw("<< /Type /Pages /Count " + pages.Count + " /Kids [" + string.Join(" ", pages.Select((_, i) => $"{PageId(i)} 0 R")) + "] >>\nendobj\n");
+        Raw("<< /Type /Pages /Count " + pageCount + " /Kids [" + string.Join(" ", Enumerable.Range(0, pageCount).Select(i => $"{PageId(i)} 0 R")) + "] >>\nendobj\n");
         Begin(3);
         Raw($"<< /Title {PdfString(title)} /Producer (CH Aslam Autos POS) /CreationDate (D:{DateTime.Now:yyyyMMddHHmmss}) >>\nendobj\n");
 
-        for (int i = 0; i < pages.Count; i++)
+        for (int i = 0; i < pageCount; i++)
         {
-            var p = pages[i];
+            var p = getPage(i);
+            if (p.PixelWidth <= 0 || p.PixelHeight <= 0 || p.Rgb.Length != p.PixelWidth * p.PixelHeight * 3)
+                throw new ArgumentException("Page picture size does not match its pixels.");
             double w = Math.Round(p.WidthMm * MmToPt, 2), h = Math.Round(p.HeightMm * MmToPt, 2);
             int pageId = PageId(i), contentId = pageId + 1, imageId = pageId + 2;
             string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);

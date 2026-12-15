@@ -542,7 +542,13 @@ public static partial class PrintService
     {
         var list = new List<System.Windows.Media.Imaging.BitmapSource>();
         paginator.ComputePageCount();
-        for (int i = 0; i < Math.Min(paginator.PageCount, maxPages); i++)
+        for (int i = 0; i < Math.Min(paginator.PageCount, maxPages); i++) list.Add(RenderPage(paginator, i, scale));
+        return list;
+    }
+
+    /// <summary>One page as a picture.</summary>
+    public static System.Windows.Media.Imaging.BitmapSource RenderPage(DocumentPaginator paginator, int i, double scale)
+    {
         {
             var page = paginator.GetPage(i);
             var size = page.Size;
@@ -557,9 +563,8 @@ public static partial class PrintService
             var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap((int)(size.Width * scale), (int)(size.Height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
             bmp.Render(host);
             bmp.Freeze();
-            list.Add(bmp);
+            return bmp;
         }
-        return list;
     }
 
     public static readonly Size A4 = new(793.7, 1122.5);

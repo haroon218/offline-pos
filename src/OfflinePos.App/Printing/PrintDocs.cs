@@ -127,20 +127,29 @@ public static partial class PrintService
     // =====================================================================
     // PDF
     // =====================================================================
-    private const double PdfDpi = 200;
-
-    /// <summary>Pages of the document as pictures for a PDF: A4 pages, or one roll-paper page as long as the slip.</summary>
-    public static List<PdfPage> PdfPages(PrintDoc doc, bool a4)
+    /// <summary>
+    /// Pages of the document as pictures for a PDF: A4 pages, or one roll-paper page as long as the slip.
+    /// Pages are drawn one at a time while the file is written, so long reports do not fill the memory.
+    /// </summary>
+    public static (int Count, Func<int, PdfPage> Page) PdfPages(PrintDoc doc, bool a4)
     {
-        var list = new List<PdfPage>();
-        double scale = PdfDpi / 96.0;
         if (a4 || !doc.HasThermal)
         {
             var size = doc.Landscape ? new Size(A4.Height, A4.Width) : A4;
-            foreach (var bmp in RenderPages(doc.A4(size), scale, 500))
-                list.Add(ToPdfPage(bmp, size.Width / MmToDip, size.Height / MmToDip));
-            return list;
+            var pag = doc.A4(size);
+            pag.ComputePageCount();
+            int count = pag.PageCount;
+            double scale = (count > 6 ? 150 : 200) / 96.0; // sharp invoices; lighter files for long reports
+            return (count, i => ToPdfPage(RenderPage(pag, i, scale), size.Width / MmToDip, size.Height / MmToDip));
         }
+        var page = ThermalPdfPage(doc);
+        return (1, _ => page);
+    }
+
+    private static PdfPage ThermalPdfPage(PrintDoc doc)
+    {
+        const double PdfDpi = 203; // thermal printer resolution
+        double scale = PdfDpi / 96.0;
 
         var (paperMm, printableMm) = ThermalPaper();
         double paper = paperMm * MmToDip, content = printableMm * MmToDip;
@@ -155,8 +164,7 @@ public static partial class PrintService
         using (var dc = dv.RenderOpen()) dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, paper, height));
         rtb.Render(dv);
         rtb.Render(outer);
-        list.Add(ToPdfPage(rtb, paperMm, height / MmToDip));
-        return list;
+        return ToPdfPage(rtb, paperMm, height / MmToDip);
     }
 
     private static PdfPage ToPdfPage(BitmapSource bmp, double widthMm, double heightMm)
@@ -168,7 +176,11 @@ public static partial class PrintService
         return new PdfPage(w, h, pixels, widthMm, heightMm);
     }
 
-    public static void SavePdf(PrintDoc doc, bool a4, string path) => PdfWriter.Save(path, PdfPages(doc, a4), doc.Name);
+    public static void SavePdf(PrintDoc doc, bool a4, string path)
+    {
+        var (count, page) = PdfPages(doc, a4);
+        PdfWriter.Save(path, count, page, doc.Name);
+    }
 
     /// <summary>Asks where to save, writes the PDF and offers to open it.</summary>
     public static void SavePdfAs(PrintDoc doc, bool a4)
