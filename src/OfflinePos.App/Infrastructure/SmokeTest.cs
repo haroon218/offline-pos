@@ -210,7 +210,7 @@ public static class SmokeTest
             var need = GridBehavior.HeaderWidth(g, h) + 20;
             if (col.ActualWidth + 0.5 < need)
                 Errors.Add($"[{where}] heading \"{h}\" is cut off ({col.ActualWidth:0} px, needs {need:0})");
-            if (GridBehavior.IsRightAligned(col))
+            if (GridBehavior.IsRightAligned(col, g))
             {
                 var align = HorizontalAlignment.Left;
                 for (var st = col.HeaderStyle; st != null; st = st.BasedOn)

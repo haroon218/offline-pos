@@ -30,18 +30,31 @@ public static class GridBehavior
         if (d is not DataGrid g || e.NewValue is not true) return;
         g.Loaded += (_, _) => Schedule(g);
         g.Columns.CollectionChanged += (_, _) => Schedule(g);
+        // Template columns are judged from their first real cell, so look again when rows arrive.
+        ((System.Collections.Specialized.INotifyCollectionChanged)g.Items).CollectionChanged += (_, _) => Schedule(g);
     }
 
-    private static void Schedule(DataGrid g) =>
+    private static readonly HashSet<DataGrid> Pending = new();
+
+    private static void Schedule(DataGrid g)
+    {
+        if (!Pending.Add(g)) return; // already queued: one tidy per batch of changes
         // After the language pass has translated the headings.
-        g.Dispatcher.BeginInvoke(DispatcherPriority.Background, () => Tidy(g));
+        g.Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            Pending.Remove(g);
+            Tidy(g);
+        });
+    }
 
     public static void Tidy(DataGrid g)
     {
         foreach (var col in g.Columns)
         {
             if (col.Visibility != Visibility.Visible) continue;
-            if (IsRightAligned(col) && col.HeaderStyle == null)
+            // HeaderStyle reads back the grid's shared style when the column has none of its own.
+            bool ownStyle = col.ReadLocalValue(DataGridColumn.HeaderStyleProperty) != DependencyProperty.UnsetValue;
+            if (!ownStyle && IsRightAligned(col, g))
             {
                 var st = new Style(typeof(System.Windows.Controls.Primitives.DataGridColumnHeader), g.ColumnHeaderStyle);
                 st.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
@@ -58,22 +71,19 @@ public static class GridBehavior
     }
 
     /// <summary>True when the column shows its values on the right (numbers, amounts).</summary>
-    public static bool IsRightAligned(DataGridColumn col)
+    public static bool IsRightAligned(DataGridColumn col, DataGrid g)
     {
         if (col is DataGridBoundColumn bc && bc.ElementStyle is { } es) return StyleIsRight(es);
-        if (col is DataGridTemplateColumn tc && tc.CellTemplate != null)
+        if (col is DataGridTemplateColumn && g.Items.Count > 0)
         {
-            try
+            // Look at the first real cell (loading the template on its own would break its bindings).
+            if (col.GetCellContent(g.Items[0]) is not ContentPresenter cp || VisualTreeHelper.GetChildrenCount(cp) == 0) return false;
+            return VisualTreeHelper.GetChild(cp, 0) switch
             {
-                var root = tc.CellTemplate.LoadContent();
-                return root switch
-                {
-                    TextBlock tb => tb.TextAlignment == TextAlignment.Right || tb.HorizontalAlignment == HorizontalAlignment.Right,
-                    FrameworkElement fe => fe.HorizontalAlignment == HorizontalAlignment.Right,
-                    _ => false
-                };
-            }
-            catch { return false; }
+                TextBlock tb => tb.TextAlignment == TextAlignment.Right || tb.HorizontalAlignment == HorizontalAlignment.Right,
+                FrameworkElement fe => fe.HorizontalAlignment == HorizontalAlignment.Right,
+                _ => false
+            };
         }
         return false;
     }
