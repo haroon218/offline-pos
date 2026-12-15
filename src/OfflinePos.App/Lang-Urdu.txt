@@ -1366,3 +1366,4 @@ Choose a supplier to buy on credit, or pay the full amount.	ادھار خرید�
 Scan or search the items you received above. For a part that is not in the list yet, press New item.	موصول شدہ آئٹم اوپر اسکین یا تلاش کریں۔ جو پرزہ فہرست میں نہیں، اس کے لیے نیا آئٹم دبائیں۔
 Cut the paper after each receipt	ہر رسید کے بعد کاغذ کاٹیں
 For printers with a cutter. If the printer driver already cuts, or cuts twice, turn this off.	کٹر والے پرنٹرز کے لیے۔ اگر پرنٹر ڈرائیور پہلے سے کاٹتا ہے یا دو بار کاٹتا ہے تو اسے بند کریں۔
+Save purchase	خریداری محفوظ کریں
