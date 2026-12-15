@@ -41,6 +41,7 @@ public partial class SaleDetailWindow : Window
         bool canReturn = AppHost.Session.Can(Permission.SaleReturn) && _rows.Any(r => r.CanReturn);
         if (!canReturn)
         {
+            ReturnAllButton.Visibility = Visibility.Collapsed;
             ReturnPanel.Visibility = Visibility.Collapsed;
             ReturnColumn.Visibility = Visibility.Collapsed;
             ReturnHint.Visibility = Visibility.Collapsed;
@@ -74,7 +75,7 @@ public partial class SaleDetailWindow : Window
 
     private void UpdateTotal()
     {
-        if (ReturnTotalText != null) ReturnTotalText.Text = "Refund: " + Ui.Money(EstimatedTotal());
+        if (ReturnTotalText != null) ReturnTotalText.Text = Loc.T("Refund") + ": " + Ui.Money(EstimatedTotal());
     }
 
     private void Reprint_Click(object sender, RoutedEventArgs e)
@@ -87,6 +88,19 @@ public partial class SaleDetailWindow : Window
         {
             Dialogs.Exception(ex);
         }
+    }
+
+    private void ViewReceipt_Click(object sender, RoutedEventArgs e)
+    {
+        try { ReceiptPreviewWindow.Show(_sale, null, copy: true); }
+        catch (Exception ex) { Dialogs.Exception(ex); }
+    }
+
+    /// <summary>Fills every line with the quantity still returnable.</summary>
+    private void ReturnAll_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var r in _rows.Where(r => r.CanReturn)) r.ReturnQtyText = Ui.Qty(r.Remaining);
+        UpdateTotal();
     }
 
     private void Return_Click(object sender, RoutedEventArgs e)
@@ -105,7 +119,7 @@ public partial class SaleDetailWindow : Window
         }
         if (req.Lines.Count == 0)
         {
-            Dialogs.Info("Enter the quantity to return in the RETURN column.");
+            Dialogs.Info("Enter the quantity to return in the RETURN QTY column.");
             return;
         }
         var total = EstimatedTotal();

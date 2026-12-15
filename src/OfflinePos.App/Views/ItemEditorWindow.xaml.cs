@@ -127,6 +127,19 @@ public partial class ItemEditorWindow : Window
                 IsActive = ActiveCheck.IsChecked == true,
                 Notes = NotesBox.Text
             };
+            // Changing the unit of an item that already has stock or history: ask how to convert the stock.
+            if (_item != null && input.UnitId != _item.UnitId && UnitBox.SelectedItem is Unit newUnit && AppHost.Catalog.HasHistory(_item.Id))
+            {
+                var oldSym = _item.Unit?.Symbol ?? "";
+                var f = Dialogs.PromptNumber("Change unit",
+                    $"1 {oldSym} = how many {newUnit.Symbol}?", 1,
+                    $"Current stock {Ui.Qty(_item.StockQty)} {oldSym} will be converted. Enter 1 if you are only correcting a wrong unit. " +
+                    "Remember to set the sale price and reorder level for the new unit. Old invoices keep their unit and can still be returned.");
+                if (f == null) return;
+                input.UnitFactor = f.Value;
+                if (f.Value != 1 && input.SalePrice == _item.SalePrice &&
+                    !Dialogs.Confirm($"The sale price is still {input.SalePrice:N2} per {newUnit.Symbol}. Is that correct for the new unit?", "Check the price", "Yes, save", "No, let me fix it")) return;
+            }
             if (input.SalePrice > 0 && input.CostPrice > input.SalePrice &&
                 !Dialogs.Confirm("The cost price is higher than the sale price. Save anyway?")) return;
             if (input.OpeningQty > 0 && input.CostPrice == 0 &&

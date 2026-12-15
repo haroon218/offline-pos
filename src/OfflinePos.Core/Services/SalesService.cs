@@ -230,6 +230,7 @@ public sealed class SalesService
                 Reason = req.Reason
             };
 
+            var stockFactor = new Dictionary<int, decimal>(); // return line index → unit factor
             foreach (var l in lines)
             {
                 if (sale != null)
@@ -237,7 +238,15 @@ public sealed class SalesService
                     var sl = sale.Lines.FirstOrDefault(x => x.Id == l.SaleLineId)
                              ?? throw new BusinessException("Invoice line not found.");
                     var item = items.TryGetValue(sl.ItemId, out var it) ? it : throw new BusinessException("Item not found.");
-                    Ledger.ValidateQty(item, item.Unit, l.Qty);
+                    // The invoice may be in an older unit (e.g. sold per box, now stocked per piece).
+                    var factor = Ledger.UnitFactorSince(db, item.Id, sale.Date, sl.UnitSymbol);
+                    if (factor == 1) Ledger.ValidateQty(item, item.Unit, l.Qty);
+                    else
+                    {
+                        if (l.Qty <= 0 || Money.RoundQty(l.Qty) != l.Qty) throw new BusinessException($"Enter a valid quantity for \"{sl.ItemName}\".");
+                        Ledger.ValidateQty(item, item.Unit, Money.RoundQty(l.Qty * factor));
+                    }
+                    stockFactor[ret.Lines.Count] = factor;
                     var remaining = sl.Qty - sl.ReturnedQty;
                     if (l.Qty > remaining)
                         throw new BusinessException($"\"{sl.ItemName}\": only {remaining:0.###} can be returned.");
@@ -298,8 +307,12 @@ public sealed class SalesService
             db.SaleReturns.Add(ret);
             db.SaveChanges();
 
-            foreach (var rl in ret.Lines)
-                Ledger.StockIn(db, items[rl.ItemId], rl.Qty, rl.CostTotal, StockMovementType.SaleReturn, ret.Id, ret.ReturnNo, now, actor.UserId);
+            for (int i = 0; i < ret.Lines.Count; i++)
+            {
+                var rl = ret.Lines[i];
+                var stockQty = stockFactor.TryGetValue(i, out var f) ? Money.RoundQty(rl.Qty * f) : rl.Qty;
+                Ledger.StockIn(db, items[rl.ItemId], stockQty, rl.CostTotal, StockMovementType.SaleReturn, ret.Id, ret.ReturnNo, now, actor.UserId);
+            }
 
             if (refundAccount != null)
                 Ledger.MoneyEntry(db, refundAccount, 0, refund, MoneyTxnType.SaleReturn, now, actor.UserId, ret.Id, ret.ReturnNo,
@@ -356,6 +369,17 @@ public sealed class SalesService
             q = q.Where(s => EF.Functions.Like(s.InvoiceNo, t) || (s.Customer != null && EF.Functions.Like(s.Customer.Name, t)));
         }
         return q.OrderByDescending(s => s.Id).ToList();
+    }
+
+    /// <summary>Invoices that contain an item (newest first). Used when a customer brings an item back and you scan it.</summary>
+    public List<Sale> SearchByItem(int itemId, DateTime? from = null, DateTime? to = null, int max = 300)
+    {
+        using var db = _db.Create();
+        var q = db.Sales.AsNoTracking().Include(s => s.Customer).Include(s => s.User)
+            .Where(s => s.Lines.Any(l => l.ItemId == itemId));
+        if (from != null) { var start = DateRange.From(from.Value); q = q.Where(s => s.Date >= start); }
+        if (to != null) { var end = DateRange.ToExclusive(to.Value); q = q.Where(s => s.Date < end); }
+        return q.OrderByDescending(s => s.Id).Take(max).ToList();
     }
 
     public SaleReturn? GetReturn(int id)

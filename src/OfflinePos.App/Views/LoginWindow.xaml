@@ -13,13 +13,11 @@
         <Border Background="{StaticResource Brush.Sidebar}">
             <Grid Margin="40">
                 <StackPanel VerticalAlignment="Top">
-                    <Border Width="52" Height="52" CornerRadius="14" Background="{StaticResource Brush.Accent}" HorizontalAlignment="Left">
-                        <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="24" Foreground="{StaticResource Brush.Sidebar}"
-                                   HorizontalAlignment="Center" />
-                    </Border>
-                    <TextBlock x:Name="ShopNameText" Text="My Shop" Foreground="White" FontSize="28" FontWeight="SemiBold"
-                               FontFamily="{StaticResource Font.Display}" Margin="0,28,0,0" TextWrapping="Wrap" />
-                    <TextBlock Text="Point of sale · Inventory · Accounts" Foreground="{StaticResource Brush.SidebarText}" Margin="0,8,0,0" />
+                    <Image x:Name="LogoImage" Source="{StaticResource Logo.Round}" Width="112" Height="112" HorizontalAlignment="Left" Margin="-8,0,0,0" />
+                    <TextBlock x:Name="ShopNameText" Text="Jutt Workshop" Foreground="White" FontSize="30" FontWeight="Bold"
+                               FontFamily="{StaticResource Font.Display}" Margin="0,18,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="TaglineText" Text="Tractor &amp; Auto Parts" Foreground="{StaticResource Brush.Accent}" FontWeight="SemiBold" Margin="0,4,0,0" />
+                    <TextBlock Text="Point of sale · Inventory · Accounts" Foreground="{StaticResource Brush.SidebarText}" Margin="0,10,0,0" />
                 </StackPanel>
                 <StackPanel VerticalAlignment="Bottom">
                     <Border Height="3" Width="40" Background="{StaticResource Brush.Accent}" HorizontalAlignment="Left" CornerRadius="2" />
@@ -50,7 +48,14 @@
                 <TextBlock x:Name="FirstRunHint" Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,14,0,0" Visibility="Collapsed"
                            Text="First time? Sign in with username admin and password admin, then set a new password." />
             </StackPanel>
-            <TextBlock Text="v1.0" Foreground="{StaticResource Brush.TextFaint}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" FontSize="11" />
+            <TextBlock Text="v1.1" Foreground="{StaticResource Brush.TextFaint}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="16" FontSize="11" />
+            <Button x:Name="LanguageButton" Style="{StaticResource Btn.Ghost}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10"
+                    Click="Language_Click" ToolTip="Change language / زبان تبدیل کریں">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE774;" Style="{StaticResource Text.Icon}" FontSize="13" />
+                    <TextBlock x:Name="LanguageText" Text="اردو" Margin="8,0,0,0" />
+                </StackPanel>
+            </Button>
         </Grid>
     </Grid>
 </Window>

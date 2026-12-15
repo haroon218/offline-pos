@@ -90,7 +90,7 @@ public sealed class PurchaseService
                 if (l.NewSalePrice is < 0) throw new BusinessException($"Sale price of \"{item.Name}\" cannot be negative.");
                 p.Lines.Add(new PurchaseLine
                 {
-                    ItemId = item.Id, ItemName = item.Name, Qty = l.Qty, UnitCost = Money.RoundCost(l.UnitCost),
+                    ItemId = item.Id, ItemName = item.Name, UnitSymbol = item.Unit?.Symbol ?? "", Qty = l.Qty, UnitCost = Money.RoundCost(l.UnitCost),
                     LineTotal = Money.Round(l.Qty * l.UnitCost)
                 });
             }
@@ -186,6 +186,7 @@ public sealed class PurchaseService
                 Date = now, PurchaseId = purchase?.Id, SupplierId = supplier?.Id, UserId = actor.UserId, Notes = req.Notes
             };
 
+            var stockFactor = new Dictionary<int, decimal>();
             foreach (var l in lines)
             {
                 PurchaseLine? pl = null;
@@ -201,7 +202,15 @@ public sealed class PurchaseService
                     pl.ReturnedQty += l.Qty;
                 }
                 if (!items.TryGetValue(itemId, out var item)) throw new BusinessException("Item not found.");
-                Ledger.ValidateQty(item, item.Unit, l.Qty);
+                // The purchase may be in an older unit of the item.
+                var factor = purchase != null ? Ledger.UnitFactorSince(db, item.Id, purchase.Date, pl?.UnitSymbol) : 1;
+                if (factor == 1) Ledger.ValidateQty(item, item.Unit, l.Qty);
+                else
+                {
+                    if (l.Qty <= 0 || Money.RoundQty(l.Qty) != l.Qty) throw new BusinessException($"Enter a valid quantity for \"{item.Name}\".");
+                    Ledger.ValidateQty(item, item.Unit, Money.RoundQty(l.Qty * factor));
+                }
+                stockFactor[ret.Lines.Count] = factor;
                 if (l.UnitPrice < 0) throw new BusinessException("Return price cannot be negative.");
                 ret.Lines.Add(new PurchaseReturnLine
                 {
@@ -226,8 +235,12 @@ public sealed class PurchaseService
             db.PurchaseReturns.Add(ret);
             db.SaveChanges();
 
-            foreach (var rl in ret.Lines)
-                rl.CostTotal = Ledger.StockOut(db, items[rl.ItemId], rl.Qty, StockMovementType.PurchaseReturn, ret.Id, ret.ReturnNo, now, actor.UserId);
+            for (int i = 0; i < ret.Lines.Count; i++)
+            {
+                var rl = ret.Lines[i];
+                var stockQty = stockFactor.TryGetValue(i, out var f) ? Money.RoundQty(rl.Qty * f) : rl.Qty;
+                rl.CostTotal = Ledger.StockOut(db, items[rl.ItemId], stockQty, StockMovementType.PurchaseReturn, ret.Id, ret.ReturnNo, now, actor.UserId);
+            }
             ret.CostTotal = ret.Lines.Sum(x => x.CostTotal);
 
             if (account != null)

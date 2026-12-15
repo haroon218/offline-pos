@@ -5,6 +5,8 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using OfflinePos.App.Printing;
 using OfflinePos.App.ViewModels;
@@ -32,6 +34,10 @@ public static class SmokeTest
     private static DispatcherTimer? _driver;
 
     public static string? DataFolder { get; private set; }
+    /// <summary>Language to test ("en" or "ur"), from --lang.</summary>
+    public static string? Language { get; private set; }
+    /// <summary>Folder for screenshots of every screen and dialog, from --shots.</summary>
+    public static string? ShotsFolder { get; private set; }
 
     /// <summary>Parses the command line. Returns true when the program should run in self-test mode.</summary>
     public static bool Setup(string[] args)
@@ -48,6 +54,10 @@ public static class SmokeTest
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
             Thread.CurrentThread.CurrentCulture = Thread.CurrentThread.CurrentUICulture = culture;
         }
+        var l = Array.IndexOf(args, "--lang");
+        if (l >= 0 && l + 1 < args.Length) Language = args[l + 1];
+        var sh = Array.IndexOf(args, "--shots");
+        if (sh >= 0 && sh + 1 < args.Length) { ShotsFolder = Path.GetFullPath(args[sh + 1]); Directory.CreateDirectory(ShotsFolder); }
         DataFolder = Path.Combine(Path.GetTempPath(), "OfflinePOS-smoke-" + Guid.NewGuid().ToString("N")[..8]);
         Line($"Smoke test {DateTime.Now:yyyy-MM-dd HH:mm:ss}  culture={CultureInfo.CurrentCulture.Name}  os={Environment.OSVersion}  data={DataFolder}");
 
@@ -93,6 +103,7 @@ public static class SmokeTest
                 case 0 when Find<LoginWindow>() is { } login:
                     _step = "login";
                     Line("STEP login window shown");
+                    Shot(login, "login");
                     login.UsernameBox.Text = "admin";
                     login.PasswordBox.Password = "admin";
                     _state = 1;
@@ -161,6 +172,7 @@ public static class SmokeTest
         w.Owner = Application.Current.MainWindow;
         w.Show();
         Pump(500);
+        Shot(w, name);
         test?.Invoke(w);
         w.Close();
     });
@@ -213,7 +225,7 @@ public static class SmokeTest
 
             var main = MainViewModel.Instance!;
             foreach (var nav in main.Items.ToList())
-                Step($"page {nav.Key}", () => main.Navigate(nav.Key), 1500);
+                Step($"page {nav.Key}", () => { main.Navigate(nav.Key); Pump(1200); Shot(Application.Current.MainWindow, "page " + nav.Key); }, 300);
             // Second visit re-runs OnActivated with data present.
             foreach (var nav in main.Items.ToList())
                 Step($"page {nav.Key} (again)", () => main.Navigate(nav.Key), 800);
@@ -276,6 +288,20 @@ public static class SmokeTest
                     ExcelExporter.Export(AppHost.Reports.Run(actor, p), "Smoke", Path.Combine(DataFolder!, $"{info.Kind}.xlsx")), 10);
             }
 
+            ShowWindow("dialog receipt preview", () => ReceiptPreviewWindow.Build(sale, 100, false));
+            Step("receipt image", () =>
+            {
+                var r = PrintService.BuildReceipt(sale, 72 * 96 / 25.4, 100, false);
+                var paper = new Border { Background = System.Windows.Media.Brushes.White, Padding = new Thickness(14), Child = r };
+                Measure(paper);
+                Shot(paper, "receipt 80mm");
+            }, 50);
+            Step("scan receipt finds invoice", () =>
+            {
+                var s = AppHost.Sales.FindByInvoiceNo(sale.InvoiceNo);
+                if (s?.Id != sale.Id) Errors.Add("[scan] invoice number lookup failed");
+                if (AppHost.Sales.SearchByItem(itemId).All(x => x.Id != sale.Id)) Errors.Add("[scan] item search did not list the invoice");
+            }, 10);
             Step("receipt layout 80mm", () => Measure(PrintService.BuildReceipt(sale, 80 * 96 / 25.4, 100, false)), 50);
             Step("receipt layout 58mm", () => Measure(PrintService.BuildReceipt(sale, 58 * 96 / 25.4, null, true)), 50);
             Step("label layout", () => Measure(PrintService.BuildLabel(item, 38, 25, true, true)), 50);
@@ -309,6 +335,27 @@ public static class SmokeTest
         Finish();
         if (Application.Current.MainWindow is MainWindow mw) mw.SigningOut = true;
         Application.Current.Shutdown(Errors.Count == 0 ? 0 : 1);
+    }
+
+    /// <summary>Saves a PNG of a window or element when --shots was given.</summary>
+    private static void Shot(Visual? v, string name)
+    {
+        if (ShotsFolder == null || v is not FrameworkElement el) return;
+        try
+        {
+            el.UpdateLayout();
+            int w = (int)Math.Ceiling(el.ActualWidth), h = (int)Math.Ceiling(el.ActualHeight);
+            if (w < 2 || h < 2) { w = (int)Math.Ceiling(el.DesiredSize.Width); h = (int)Math.Ceiling(el.DesiredSize.Height); }
+            if (w < 2 || h < 2) return;
+            var bmp = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render(el);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            var file = string.Concat(name.Select(c => char.IsLetterOrDigit(c) ? c : '-')) + ".png";
+            using var fs = File.Create(Path.Combine(ShotsFolder, file));
+            enc.Save(fs);
+        }
+        catch (Exception ex) { Line($"   shot failed {name}: {ex.Message}"); }
     }
 
     private static void Measure(FrameworkElement el)

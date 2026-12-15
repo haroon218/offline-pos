@@ -237,6 +237,8 @@ public class PurchaseLine
     public int ItemId { get; set; }
     public Item? Item { get; set; }
     public string ItemName { get; set; } = "";
+    /// <summary>Unit of the item when it was bought (items can change unit later).</summary>
+    public string UnitSymbol { get; set; } = "";
     public decimal Qty { get; set; }
     public decimal UnitCost { get; set; }
     public decimal LineTotal { get; set; }
@@ -402,6 +404,21 @@ public class AuditLog
     public int? UserId { get; set; }
     public string Action { get; set; } = "";
     public string? Details { get; set; }
+}
+
+/// <summary>History of an item's unit changes, so old invoices can still be returned in their own unit.</summary>
+public class ItemUnitChange
+{
+    public int Id { get; set; }
+    public int ItemId { get; set; }
+    public DateTime Date { get; set; }
+    public string FromUnit { get; set; } = "";
+    public string ToUnit { get; set; } = "";
+    /// <summary>How many new units one old unit equals (1 box = 12 pcs → 12).</summary>
+    public decimal Factor { get; set; } = 1;
+    public decimal StockBefore { get; set; }
+    public decimal StockAfter { get; set; }
+    public int UserId { get; set; }
 }
 
 public class Setting

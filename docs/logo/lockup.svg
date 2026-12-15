@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 140" width="940" height="280">
+<rect width="470" height="140" fill="#ffffff"/>
+<g transform="translate(10,10)">  <rect x="0" y="0" width="120" height="120" rx="26" fill="#14161C"/>
+  <circle cx="60" cy="60" r="50" fill="#F5A524"/>
+  <!-- ground line -->
+  <rect x="16" y="92" width="88" height="3" rx="1.5" fill="#14161C" opacity="0.35"/>
+  <!-- exhaust -->
+  <path d="M76,26 L80,26 L80,46 L76,46 Z" fill="#14161C"/>
+  <path d="M75,24 L81,24 L81,27 L75,27 Z" fill="#14161C"/>
+  <!-- cab -->
+  <path d="M30,28 L58,28 L58,32 L56,32 L58,58 L28,58 L33,32 L30,32 Z" fill="#14161C"/>
+  <path d="M36.5,33 L52.5,33 L54,50 L34,50 Z" fill="#F5A524"/>
+  <!-- hood -->
+  <path d="M56,46 L90,46 Q95,46 95,51 L95,66 L56,66 Z" fill="#14161C"/>
+  <path d="M60,50 L86,50 L86,53 L60,53 Z" fill="#F5A524"/>
+  <path d="M90,52 L92,52 L92,62 L90,62 Z" fill="#F5A524"/>
+  <!-- rear wheel -->
+  <circle cx="40" cy="70" r="21" fill="#14161C"/>
+  <circle cx="40" cy="70" r="12.5" fill="#F5A524"/>
+  <circle cx="40" cy="70" r="6" fill="#14161C"/>
+  <!-- front wheel -->
+  <circle cx="84" cy="80" r="12" fill="#14161C"/>
+  <circle cx="84" cy="80" r="6" fill="#F5A524"/>
+  <circle cx="84" cy="80" r="2.6" fill="#14161C"/>
+</g>
+<text x="148" y="80" font-family="DejaVu Sans" font-weight="bold" font-size="60" fill="#14161C" letter-spacing="3">JUTT</text>
+<text x="150" y="114" font-family="DejaVu Sans" font-weight="bold" font-size="25" fill="#DD9015" letter-spacing="9">WORKSHOP</text>
+</svg>

@@ -90,77 +90,157 @@ public static class PrintService
     {
         var s = AppHost.Session;
         var font = new FontFamily("Segoe UI");
-        var panel = new StackPanel { Width = width };
-        TextBlock T(string text, double size = 11, FontWeight? weight = null, TextAlignment align = TextAlignment.Left) =>
-            new() { Text = text, FontSize = size, FontFamily = font, FontWeight = weight ?? FontWeights.Normal, TextAlignment = align, TextWrapping = TextWrapping.Wrap, Foreground = Brushes.Black };
-        Grid Row(string left, string right, bool bold = false, double size = 11)
+        bool rtl = Loc.IsRtl;
+        var panel = new StackPanel { Width = width, FlowDirection = rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
+        double small = width < 200 ? 9 : 10;   // 58 mm paper gets slightly smaller text
+        TextBlock T(string text, double size, FontWeight? weight = null, TextAlignment align = TextAlignment.Left, Brush? fg = null) =>
+            new() { Text = text, FontSize = size, FontFamily = font, FontWeight = weight ?? FontWeights.Normal, TextAlignment = align, TextWrapping = TextWrapping.Wrap, Foreground = fg ?? Brushes.Black };
+        string L(string en) => Loc.T(en);
+        Grid Row(string left, string right, bool bold = false, double? size = null)
         {
-            var g = new Grid();
+            var g = new Grid { Margin = new Thickness(0, 1, 0, 1) };
             g.ColumnDefinitions.Add(new ColumnDefinition());
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var l = T(left, size, bold ? FontWeights.Bold : FontWeights.Normal);
-            var r = T(right, size, bold ? FontWeights.Bold : FontWeights.Normal, TextAlignment.Right);
+            var w = bold ? FontWeights.Bold : FontWeights.Normal;
+            g.Children.Add(T(left, size ?? small + 1, w));
+            var r = T(right, size ?? small + 1, w, TextAlignment.Right);
             Grid.SetColumn(r, 1);
-            g.Children.Add(l);
             g.Children.Add(r);
             return g;
         }
-        UIElement Line() => new Rectangle { Height = 1, Fill = Brushes.Black, Margin = new Thickness(0, 4, 0, 4), SnapsToDevicePixels = true };
-
-        panel.Children.Add(T(s.ShopName, 16, FontWeights.Bold, TextAlignment.Center));
+        UIElement Line(bool dashed = true, double thick = 1) => new Rectangle
+        {
+            Height = thick, Margin = new Thickness(0, 5, 0, 5), SnapsToDevicePixels = true,
+            Stroke = Brushes.Black, StrokeThickness = thick, StrokeDashArray = dashed ? new DoubleCollection { 3, 2 } : null
+        };
+        // ---------- Header: logo, shop, contact ----------
+        var logo = Branding.ReceiptLogo();
+        if (logo != null)
+            panel.Children.Add(new Image { Source = logo, Width = Math.Min(70, width * 0.3), Height = Math.Min(70, width * 0.3), Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 0, 4), HorizontalAlignment = HorizontalAlignment.Center });
+        panel.Children.Add(T(s.ShopName.ToUpperInvariant(), width < 200 ? 15 : 18, FontWeights.Black, TextAlignment.Center));
+        if (!string.IsNullOrWhiteSpace(s.Tagline)) panel.Children.Add(T(s.Tagline, small + 0.5, FontWeights.SemiBold, TextAlignment.Center));
         var addr = s.Setting(SettingKeys.ShopAddress);
-        if (!string.IsNullOrWhiteSpace(addr)) panel.Children.Add(T(addr, 10, null, TextAlignment.Center));
+        if (!string.IsNullOrWhiteSpace(addr)) panel.Children.Add(T(addr, small, null, TextAlignment.Center));
         var phone = s.Setting(SettingKeys.ShopPhone);
-        if (!string.IsNullOrWhiteSpace(phone)) panel.Children.Add(T("Ph: " + phone, 10, null, TextAlignment.Center));
-        if (copy) panel.Children.Add(T("*** DUPLICATE COPY ***", 10, FontWeights.Bold, TextAlignment.Center));
-        panel.Children.Add(Line());
-        panel.Children.Add(Row("Invoice: " + sale.InvoiceNo, sale.Date.ToString("dd-MMM-yy hh:mm tt"), true, 10));
-        panel.Children.Add(Row("Cashier: " + (sale.User?.FullName ?? ""), "", false, 10));
-        if (sale.Customer != null) panel.Children.Add(Row("Customer: " + sale.Customer.Name, sale.Customer.Phone ?? "", false, 10));
-        panel.Children.Add(Line());
+        if (!string.IsNullOrWhiteSpace(phone)) panel.Children.Add(T(L("Phone") + ": " + phone, small, null, TextAlignment.Center));
 
-        // Items
-        panel.Children.Add(Row("Item", "Amount", true, 9));
+        // Title band
+        var title = copy ? L("DUPLICATE COPY") : (sale.CreditAmount > 0 ? L("CREDIT INVOICE") : L("SALE RECEIPT"));
+        panel.Children.Add(new Border
+        {
+            Background = Brushes.Black, Margin = new Thickness(0, 8, 0, 6), Padding = new Thickness(0, 3, 0, 3),
+            Child = T(title, small + 1, FontWeights.Bold, TextAlignment.Center, Brushes.White)
+        });
+        panel.Children.Add(Row(L("Invoice") + ": " + sale.InvoiceNo, sale.Date.ToString("dd-MMM-yyyy"), true, small + 0.5));
+        panel.Children.Add(Row(L("Cashier") + ": " + (sale.User?.FullName ?? ""), sale.Date.ToString("hh:mm tt"), false, small));
+        if (sale.Customer != null)
+        {
+            panel.Children.Add(Row(L("Customer") + ": " + sale.Customer.Name, "", true, small));
+            if (!string.IsNullOrWhiteSpace(sale.Customer.Phone)) panel.Children.Add(Row(L("Phone") + ": " + sale.Customer.Phone, "", false, small));
+        }
+        panel.Children.Add(Line(false));
+
+        // ---------- Items ----------
+        var head = new Grid();
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.25, GridUnitType.Star) });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.25, GridUnitType.Star) });
+        void H(string text, int col, TextAlignment a) { var t = T(text, small - 0.5, FontWeights.Bold, a); Grid.SetColumn(t, col); head.Children.Add(t); }
+        H(L("Qty"), 0, TextAlignment.Left); H(L("Rate"), 1, TextAlignment.Right); H(L("Amount"), 2, TextAlignment.Right);
+        panel.Children.Add(T(L("Item"), small - 0.5, FontWeights.Bold));
+        panel.Children.Add(head);
+        panel.Children.Add(Line(true));
+        int n = 0;
         foreach (var l in sale.Lines)
         {
-            panel.Children.Add(T(l.ItemName, 10.5, FontWeights.SemiBold));
-            var g = new Grid();
-            g.ColumnDefinitions.Add(new ColumnDefinition());
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var disc = l.DiscountPerUnit > 0 || l.BillDiscountShare > 0 ? $"  (−{(l.GrossAmount - l.LineTotal):N2})" : "";
-            g.Children.Add(T($"  {Ui.Qty(l.Qty)} {l.UnitSymbol} × {l.UnitPrice:N2}{disc}", 10));
-            var amt = T(l.LineTotal.ToString("N2"), 10.5, null, TextAlignment.Right);
-            Grid.SetColumn(amt, 1);
-            g.Children.Add(amt);
+            n++;
+            panel.Children.Add(T($"{n}. {l.ItemName}", small + 1, FontWeights.SemiBold));
+            var g = new Grid { Margin = new Thickness(0, 0, 0, 1) };
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.25, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.25, GridUnitType.Star) });
+            var q = T($"{Ui.Qty(l.Qty)} {l.UnitSymbol}", small + 0.5);
+            var r = T(l.UnitPrice.ToString("N2"), small + 0.5, null, TextAlignment.Right); Grid.SetColumn(r, 1);
+            var a = T(l.GrossAmount.ToString("N2"), small + 0.5, FontWeights.SemiBold, TextAlignment.Right); Grid.SetColumn(a, 2);
+            g.Children.Add(q); g.Children.Add(r); g.Children.Add(a);
             panel.Children.Add(g);
+            var lineDisc = l.GrossAmount - l.LineTotal;
+            if (lineDisc > 0)
+                panel.Children.Add(Row("   " + L("Discount") + (l.DiscountPerUnit > 0 ? $" ({l.DiscountPerUnit:N2} × {Ui.Qty(l.Qty)})" : ""), "−" + lineDisc.ToString("N2"), false, small));
+            if (l.ReturnedQty > 0)
+                panel.Children.Add(Row("   " + L("Returned") + $": {Ui.Qty(l.ReturnedQty)} {l.UnitSymbol}", "−" + l.ReturnedAmount.ToString("N2"), false, small));
         }
-        panel.Children.Add(Line());
-        panel.Children.Add(Row($"Items: {sale.Lines.Count}   Qty: {Ui.Qty(sale.Lines.Sum(l => l.Qty))}", "", false, 10));
-        panel.Children.Add(Row("Sub-total", sale.GrossAmount.ToString("N2")));
-        if (sale.TotalDiscount > 0) panel.Children.Add(Row("Discount", "−" + sale.TotalDiscount.ToString("N2")));
-        panel.Children.Add(Row("TOTAL", $"{s.Currency} {sale.Total:N2}", true, 15));
-        panel.Children.Add(Line());
+        panel.Children.Add(Line(true));
+
+        // ---------- Totals ----------
+        panel.Children.Add(Row($"{L("Items")}: {sale.Lines.Count}    {L("Qty")}: {Ui.Qty(sale.Lines.Sum(l => l.Qty))}", "", false, small));
+        panel.Children.Add(Row(L("Sub-total"), sale.GrossAmount.ToString("N2")));
+        if (sale.LineDiscount > 0) panel.Children.Add(Row(L("Item discounts"), "−" + sale.LineDiscount.ToString("N2")));
+        if (sale.BillDiscount > 0) panel.Children.Add(Row(L("Bill discount"), "−" + sale.BillDiscount.ToString("N2")));
+        var totalRow = Row(L("TOTAL"), $"{s.Currency} {sale.Total:N2}", true, width < 200 ? 14 : 16);
+        foreach (var tb in totalRow.Children.OfType<TextBlock>()) tb.Foreground = Brushes.White;
+        panel.Children.Add(new Border { Background = Brushes.Black, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 5, 0, 5), Child = totalRow });
+
         foreach (var p in sale.Payments)
-            panel.Children.Add(Row($"Paid ({p.Account?.Name})", p.Amount.ToString("N2")));
+            panel.Children.Add(Row($"{L("Paid")} ({p.Account?.Name})", p.Amount.ToString("N2")));
         if (sale.Change > 0)
         {
-            panel.Children.Add(Row("Cash tendered", (sale.Payments.Where(p => p.Account?.IsSystem == true).Sum(p => p.Amount) + sale.Change).ToString("N2")));
-            panel.Children.Add(Row("Change", sale.Change.ToString("N2"), true));
+            panel.Children.Add(Row(L("Cash received"), (sale.Payments.Where(p => p.Account?.IsSystem == true).Sum(p => p.Amount) + sale.Change).ToString("N2")));
+            panel.Children.Add(Row(L("Change returned"), sale.Change.ToString("N2"), true));
         }
-        if (sale.CreditAmount > 0) panel.Children.Add(Row("On account (credit)", sale.CreditAmount.ToString("N2"), true));
+        if (sale.CreditAmount > 0) panel.Children.Add(Row(L("On account (credit)"), sale.CreditAmount.ToString("N2"), true));
         if (sale.Customer != null && previousBalance != null)
         {
-            panel.Children.Add(Row("Previous balance", previousBalance.Value.ToString("N2")));
-            panel.Children.Add(Row("Current balance", (previousBalance.Value + sale.CreditAmount).ToString("N2"), true));
+            panel.Children.Add(Line(true));
+            panel.Children.Add(Row(L("Previous balance"), previousBalance.Value.ToString("N2")));
+            panel.Children.Add(Row(L("This invoice (credit)"), sale.CreditAmount.ToString("N2")));
+            panel.Children.Add(Row(L("Balance now"), (previousBalance.Value + sale.CreditAmount).ToString("N2"), true));
         }
-        panel.Children.Add(Line());
-        var footer = s.Setting(SettingKeys.ReceiptFooter);
-        if (!string.IsNullOrWhiteSpace(footer)) panel.Children.Add(T(footer, 10, null, TextAlignment.Center));
+        if (sale.ReturnedAmount > 0)
+        {
+            panel.Children.Add(Row(L("Returned"), "−" + sale.ReturnedAmount.ToString("N2"), true));
+            panel.Children.Add(Row(L("Net after returns"), (sale.Total - sale.ReturnedAmount).ToString("N2"), true));
+        }
+        if (sale.TotalDiscount > 0)
+            panel.Children.Add(T($"{L("You saved")} {s.Currency} {sale.TotalDiscount:N2}", small + 0.5, FontWeights.SemiBold, TextAlignment.Center));
+        panel.Children.Add(Line(false));
 
-        // Invoice barcode for quick returns.
-        panel.Children.Add(new Border { Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, Child = BarcodeVisual(sale.InvoiceNo, Math.Min(width * 0.8, 200), 28) });
-        panel.Children.Add(T(sale.InvoiceNo, 8, null, TextAlignment.Center));
+        // ---------- Return code: QR + barcode of the invoice number ----------
+        double qr = Math.Min(92, width * 0.36);
+        var codeRow = new Grid { Margin = new Thickness(0, 2, 0, 2) };
+        codeRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        codeRow.ColumnDefinitions.Add(new ColumnDefinition());
+        codeRow.Children.Add(QrVisual(sale.InvoiceNo, qr));
+        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        info.Children.Add(T(L("Returns & exchange"), small + 0.5, FontWeights.Bold));
+        info.Children.Add(T(L("Bring this receipt. We scan this code to find your invoice."), small - 0.5));
+        info.Children.Add(T(sale.InvoiceNo, small + 1.5, FontWeights.Bold));
+        Grid.SetColumn(info, 1);
+        codeRow.Children.Add(info);
+        panel.Children.Add(codeRow);
+        var bar = new Border { Margin = new Thickness(0, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, Child = BarcodeVisual(sale.InvoiceNo, Math.Min(width * 0.9, 240), 34) };
+        panel.Children.Add(bar);
+
+        var footer = s.Setting(SettingKeys.ReceiptFooter);
+        if (!string.IsNullOrWhiteSpace(footer)) panel.Children.Add(T(footer, small, FontWeights.SemiBold, TextAlignment.Center));
+        panel.Children.Add(T($"{L("Printed")} {DateTime.Now:dd-MMM-yyyy hh:mm tt}", small - 1.5, null, TextAlignment.Center, Brushes.DimGray));
         return panel;
+    }
+
+    /// <summary>QR code drawn as vector squares (prints sharp on any printer).</summary>
+    public static FrameworkElement QrVisual(string text, double size)
+    {
+        using var gen = new QRCoder.QRCodeGenerator();
+        using var data = gen.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.M);
+        var m = data.ModuleMatrix;
+        int count = m.Count;
+        double cell = size / count;
+        var geo = new GeometryGroup { FillRule = FillRule.Nonzero };
+        for (int y = 0; y < count; y++)
+            for (int x = 0; x < count; x++)
+                if (m[y][x]) geo.Children.Add(new RectangleGeometry(new Rect(x * cell, y * cell, cell + 0.02, cell + 0.02)));
+        geo.Freeze();
+        return new Canvas { Width = size, Height = size, Background = Brushes.White, FlowDirection = FlowDirection.LeftToRight, Children = { new Path { Data = geo, Fill = Brushes.Black } } };
     }
 
     // =====================================================================
@@ -286,10 +366,11 @@ public static class PrintService
         var doc = new FlowDocument
         {
             PageWidth = pageSize.Width, PageHeight = pageSize.Height, ColumnWidth = pageSize.Width,
-            PagePadding = new Thickness(36), FontFamily = new FontFamily("Segoe UI"), FontSize = 10, Foreground = Brushes.Black
+            PagePadding = new Thickness(36), FontFamily = new FontFamily("Segoe UI"), FontSize = 10, Foreground = Brushes.Black,
+            FlowDirection = Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight
         };
         doc.Blocks.Add(new Paragraph(new Run(s.ShopName)) { FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(0) });
-        doc.Blocks.Add(new Paragraph(new Run(report.Title)) { FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) });
+        doc.Blocks.Add(new Paragraph(new Run(Loc.T(report.Title))) { FontSize = 14, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) });
         doc.Blocks.Add(new Paragraph(new Run($"{report.Period}    ·    Printed {report.GeneratedAt:dd MMM yyyy HH:mm} by {s.User?.FullName}"))
         { Foreground = Brushes.DimGray, Margin = new Thickness(0, 2, 0, 10) });
 
@@ -302,7 +383,7 @@ public static class PrintService
             var values = new TableRow();
             foreach (var k in report.Kpis)
             {
-                labels.Cells.Add(new TableCell(new Paragraph(new Run(k.Label)) { Foreground = Brushes.DimGray, FontSize = 9 }) { Padding = new Thickness(6, 4, 6, 0), Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6)) });
+                labels.Cells.Add(new TableCell(new Paragraph(new Run(Loc.T(k.Label))) { Foreground = Brushes.DimGray, FontSize = 9 }) { Padding = new Thickness(6, 4, 6, 0), Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6)) });
                 values.Cells.Add(new TableCell(new Paragraph(new Run(FormatValue(k.Value, k.Kind))) { FontSize = 13, FontWeight = FontWeights.Bold }) { Padding = new Thickness(6, 0, 6, 4), Background = new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6)) });
             }
             g.Rows.Add(labels);
@@ -313,13 +394,13 @@ public static class PrintService
 
         foreach (var sec in report.Sections)
         {
-            doc.Blocks.Add(new Paragraph(new Run(sec.Title)) { FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 10, 0, 4) });
+            doc.Blocks.Add(new Paragraph(new Run(Loc.T(sec.Title))) { FontSize = 12, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 10, 0, 4) });
             var table = new Table { CellSpacing = 0, BorderBrush = Brushes.Gray, BorderThickness = new Thickness(0, 0, 0, 0.5) };
             foreach (var c in sec.Columns) table.Columns.Add(new TableColumn { Width = new GridLength(c.Width, GridUnitType.Star) });
             var group = new TableRowGroup();
             var head = new TableRow { Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xEB, 0xF0)) };
             foreach (var c in sec.Columns)
-                head.Cells.Add(Cell(c.Header, IsNumeric(c.Kind), true));
+                head.Cells.Add(Cell(Loc.T(c.Header), IsNumeric(c.Kind), true));
             group.Rows.Add(head);
             for (int r = 0; r < sec.Rows.Count; r++)
             {
@@ -330,7 +411,7 @@ public static class PrintService
                 bool bold = style is RowStyle.Bold or RowStyle.Heading or RowStyle.Positive or RowStyle.Negative;
                 for (int c = 0; c < sec.Columns.Count; c++)
                 {
-                    var cell = Cell(FormatValue(sec.Rows[r][c], sec.Columns[c].Kind), IsNumeric(sec.Columns[c].Kind), bold);
+                    var cell = Cell(sec.Rows[r][c] is string cs ? Loc.T(cs) : FormatValue(sec.Rows[r][c], sec.Columns[c].Kind), IsNumeric(sec.Columns[c].Kind), bold);
                     if (style == RowStyle.Negative) cell.Foreground = Brushes.DarkRed;
                     row.Cells.Add(cell);
                 }
@@ -347,7 +428,7 @@ public static class PrintService
             doc.Blocks.Add(table);
         }
         foreach (var n in report.Notes)
-            doc.Blocks.Add(new Paragraph(new Run(n)) { FontStyle = FontStyles.Italic, Foreground = Brushes.DimGray, Margin = new Thickness(0, 8, 0, 0) });
+            doc.Blocks.Add(new Paragraph(new Run(Loc.T(n))) { FontStyle = FontStyles.Italic, Foreground = Brushes.DimGray, Margin = new Thickness(0, 8, 0, 0) });
         return doc;
     }
 

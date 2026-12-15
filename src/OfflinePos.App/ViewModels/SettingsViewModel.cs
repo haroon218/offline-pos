@@ -29,6 +29,17 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _requireShift;
     [ObservableProperty] private BackupRow? _selectedBackup;
     [ObservableProperty] private string _integrityText = "";
+    [ObservableProperty] private string _tagline = "";
+    [ObservableProperty] private string _logoMode = LogoBuiltIn;
+    [ObservableProperty] private string _language = LangEnglish;
+
+    public const string LogoBuiltIn = "Jutt Workshop tractor (built-in)";
+    public const string LogoCustom = "My own picture";
+    public const string LogoNone = "No logo";
+    public const string LangEnglish = "English";
+    public const string LangUrdu = "اردو (Urdu)";
+    public ObservableCollection<string> LogoModes { get; } = new() { LogoBuiltIn, LogoCustom, LogoNone };
+    public ObservableCollection<string> Languages { get; } = new() { LangEnglish, LangUrdu };
 
     public ObservableCollection<string> Printers { get; } = new();
     public ObservableCollection<string> ReceiptWidths { get; } = new() { "58", "80" };
@@ -48,6 +59,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ShopAddress = G(SettingKeys.ShopAddress);
         ShopPhone = G(SettingKeys.ShopPhone);
         ReceiptFooter = G(SettingKeys.ReceiptFooter);
+        Tagline = G(SettingKeys.ShopTagline);
+        LogoMode = G(SettingKeys.ShopLogo) switch { "custom" => LogoCustom, "none" => LogoNone, _ => LogoBuiltIn };
+        Language = G(SettingKeys.Language) == "ur" ? LangUrdu : LangEnglish;
         CurrencySymbol = G(SettingKeys.CurrencySymbol);
         ReceiptWidth = G(SettingKeys.ReceiptWidthMm) == "58" ? "58" : "80";
         AutoPrintReceipt = G(SettingKeys.AutoPrintReceipt) == "true";
@@ -90,9 +104,16 @@ public sealed partial class SettingsViewModel : ViewModelBase
             if (!int.TryParse(LabelHeight, out var lh) || lh < 10 || lh > 100) throw new BusinessException("Label height must be between 10 and 100 mm.");
             foreach (var folder in new[] { BackupFolder, ExtraBackupFolder }.Where(f => !string.IsNullOrWhiteSpace(f)))
                 if (!Path.IsPathRooted(folder)) throw new BusinessException($"\"{folder}\" is not a full folder path (for example D:\\POS Backups).");
+            if (LogoMode == LogoCustom && !File.Exists(Branding.CustomLogoFile))
+                throw new BusinessException("Choose a picture for the logo first, or pick another logo option.");
+            var newLang = Language == LangUrdu ? "ur" : "en";
+            bool langChanged = newLang != Session.Setting(SettingKeys.Language);
             AppHost.Settings.Save(Session.Actor, new Dictionary<string, string>
             {
                 [SettingKeys.ShopName] = ShopName.Trim(),
+                [SettingKeys.ShopTagline] = Tagline.Trim(),
+                [SettingKeys.ShopLogo] = LogoMode == LogoCustom ? "custom" : LogoMode == LogoNone ? "none" : "builtin",
+                [SettingKeys.Language] = newLang,
                 [SettingKeys.ShopAddress] = ShopAddress.Trim(),
                 [SettingKeys.ShopPhone] = ShopPhone.Trim(),
                 [SettingKeys.ReceiptFooter] = ReceiptFooter.Trim(),
@@ -108,6 +129,13 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 [SettingKeys.RequireShiftForSales] = RequireShift ? "true" : "false",
             });
             Session.RefreshSettings();
+            if (langChanged)
+            {
+                Loc.Load(newLang);
+                Dialogs.Success("Settings saved. The app will now restart in the new language.");
+                ((App)System.Windows.Application.Current).Restart();
+                return;
+            }
             Dialogs.Success("Settings saved.");
         });
     }
@@ -125,17 +153,45 @@ public sealed partial class SettingsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void TestReceipt() => Try(() =>
+    private void ChooseLogo() => Try(() =>
     {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Choose logo picture", Filter = "Pictures|*.png;*.jpg;*.jpeg;*.bmp" };
+        if (dlg.ShowDialog(Ui.ActiveWindow) != true) return;
+        Branding.SetCustomLogo(dlg.FileName);
+        LogoMode = LogoCustom;
+        AppHost.Settings.Save(Session.Actor, new Dictionary<string, string> { [SettingKeys.ShopLogo] = "custom" });
+        Session.RefreshSettings();
+    });
+
+    /// <summary>A sample sale used to preview and test the receipt layout.</summary>
+    public static Core.Domain.Sale SampleSale()
+    {
+        var cash = new Core.Domain.PaymentAccount { Name = "Cash", IsSystem = true };
         var sale = new Core.Domain.Sale
         {
-            InvoiceNo = "TEST-000000", Date = DateTime.Now, GrossAmount = 100, Total = 100,
-            PaidAmount = 100, Tendered = 100, User = Session.User,
-            Lines = { new Core.Domain.SaleLine { ItemName = "Test item", UnitSymbol = "pc", Qty = 1, UnitPrice = 100, LineTotal = 100 } },
-            Payments = { new Core.Domain.SalePayment { Amount = 100, Account = new Core.Domain.PaymentAccount { Name = "Cash" } } }
+            InvoiceNo = "INV-000123", Date = DateTime.Now, User = AppHost.Session.User,
+            Lines =
+            {
+                new Core.Domain.SaleLine { ItemName = "Engine Oil 20W-50", UnitSymbol = "ltr", Qty = 7.5m, UnitPrice = 1150, LineTotal = 8625 },
+                new Core.Domain.SaleLine { ItemName = "Oil Filter (MF-240)", UnitSymbol = "pcs", Qty = 1, UnitPrice = 850, DiscountPerUnit = 50, LineTotal = 800 },
+                new Core.Domain.SaleLine { ItemName = "Clutch Plate 11 inch", UnitSymbol = "pcs", Qty = 2, UnitPrice = 7200, DiscountPerUnit = 250, LineTotal = 13900 },
+            },
         };
-        PrintService.PrintReceipt(sale);
-    });
+        sale.GrossAmount = sale.Lines.Sum(l => l.GrossAmount);
+        sale.LineDiscount = sale.GrossAmount - sale.Lines.Sum(l => l.LineTotal);
+        sale.Total = sale.Lines.Sum(l => l.LineTotal);
+        sale.PaidAmount = sale.Total;
+        sale.Tendered = 25000;
+        sale.Change = sale.Tendered - sale.Total;
+        sale.Payments.Add(new Core.Domain.SalePayment { Amount = sale.Total, Account = cash });
+        return sale;
+    }
+
+    [RelayCommand]
+    private void PreviewReceipt() => Try(() => Views.ReceiptPreviewWindow.Show(SampleSale(), null, false));
+
+    [RelayCommand]
+    private void TestReceipt() => Try(() => PrintService.PrintReceipt(SampleSale()));
 
     [RelayCommand]
     private void BackupNow()
@@ -189,18 +245,18 @@ public sealed partial class SettingsViewModel : ViewModelBase
             var issues = AppHost.Integrity.Check();
             if (issues.Count == 0)
             {
-                IntegrityText = $"Checked {DateTime.Now:hh:mm tt}: all stock, account and party balances match their ledgers.";
+                IntegrityText = Loc.T($"Checked {DateTime.Now:hh:mm tt}: all stock, account and party balances match their ledgers.");
                 Dialogs.Success("Everything matches. Stock, cash/bank and customer/supplier balances agree with their ledgers.");
                 return;
             }
             var list = string.Join("\n", issues.Take(15).Select(i => $"• {i.Area} – {i.Name}: expected {i.Expected:N3}, found {i.Found:N3}"));
-            IntegrityText = $"{issues.Count} difference(s) found.";
+            IntegrityText = Loc.T($"{issues.Count} difference(s) found.");
             if (Dialogs.Confirm($"{issues.Count} cached balance(s) differ from the ledger:\n\n{list}\n\nRepair now? Cached balances will be rebuilt from the ledgers (a backup is made first).",
                     "Integrity check", "Repair", "Not now"))
             {
                 AppHost.Backup.BackupNow("before-repair");
                 var fixedIssues = AppHost.Integrity.Repair(Session.Actor);
-                IntegrityText = $"Repaired {fixedIssues.Count} balance(s) at {DateTime.Now:hh:mm tt}.";
+                IntegrityText = Loc.T($"Repaired {fixedIssues.Count} balance(s) at {DateTime.Now:hh:mm tt}.");
                 Dialogs.Success(IntegrityText);
             }
         });

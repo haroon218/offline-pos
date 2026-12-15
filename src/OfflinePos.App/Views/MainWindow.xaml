@@ -30,12 +30,15 @@
         <Border Background="{StaticResource Brush.Sidebar}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,16,22">
-                    <Border Width="36" Height="36" CornerRadius="10" Background="{StaticResource Brush.Accent}">
-                        <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="17" Foreground="{StaticResource Brush.Sidebar}" HorizontalAlignment="Center" />
-                    </Border>
+                    <Grid Width="44" Height="44">
+                        <Border CornerRadius="12" Background="{StaticResource Brush.Accent}" Visibility="{Binding S.Logo, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
+                            <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="19" Foreground="{StaticResource Brush.Sidebar}" HorizontalAlignment="Center" />
+                        </Border>
+                        <Image Source="{Binding S.Logo}" Stretch="Uniform" />
+                    </Grid>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="150">
-                        <TextBlock Text="{Binding S.ShopName}" Foreground="White" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="Offline POS" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" />
+                        <TextBlock Text="{Binding S.ShopName}" Foreground="White" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding S.Tagline}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </StackPanel>
 

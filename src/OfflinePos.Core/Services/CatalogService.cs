@@ -22,6 +22,11 @@ public sealed class ItemInput
     public string? Notes { get; set; }
     /// <summary>Only used when creating an item.</summary>
     public decimal OpeningQty { get; set; }
+    /// <summary>
+    /// When the unit of an item that already has stock or history is changed: how many NEW units one OLD unit equals
+    /// (e.g. box → pcs with 12 per box = 12). Stock is converted, its value stays the same. Use 1 to just correct a wrong unit.
+    /// </summary>
+    public decimal UnitFactor { get; set; } = 1;
 }
 
 public sealed class CatalogService
@@ -207,9 +212,9 @@ public sealed class CatalogService
             }
             else
             {
-                item = db.Items.Find(input.Id) ?? throw new BusinessException("Item not found.");
-                if (item.UnitId != input.UnitId && !unit.AllowDecimal && item.StockQty != decimal.Truncate(item.StockQty))
-                    throw new BusinessException("This item has fractional stock; choose a unit that allows decimals.");
+                item = db.Items.Include(i => i.Unit).FirstOrDefault(i => i.Id == input.Id) ?? throw new BusinessException("Item not found.");
+                if (item.UnitId != input.UnitId)
+                    ConvertUnit(db, actor, item, unit, input.UnitFactor, now);
                 if (item.SalePrice != Money.Round(input.SalePrice))
                     Ledger.Audit(db, actor.UserId, "PriceChange", $"{item.Code} {item.Name}: {item.SalePrice:N2} → {input.SalePrice:N2}", now);
             }
@@ -225,7 +230,8 @@ public sealed class CatalogService
             item.IsActive = input.IsActive;
             item.Notes = input.Notes?.Trim();
             item.UpdatedAt = now;
-            if (isNew || item.StockQty == 0) item.LastPurchaseCost = Money.RoundCost(input.CostPrice);
+            if (isNew || item.StockQty == 0 && !_converted) item.LastPurchaseCost = Money.RoundCost(input.CostPrice);
+            _converted = false;
             db.SaveChanges();
 
             if (isNew && input.OpeningQty > 0)
@@ -237,6 +243,57 @@ public sealed class CatalogService
             }
             return item;
         });
+    }
+
+    [ThreadStatic] private static bool _converted;
+
+    /// <summary>
+    /// Changes an item's unit. Stock already on hand is re-counted in the new unit (qty × factor) at the same total value,
+    /// so stock value and profit stay correct. Old invoices keep their own unit; returns against them are converted.
+    /// </summary>
+    private static void ConvertUnit(PosDbContext db, Actor actor, Item item, Unit newUnit, decimal factor, DateTime now)
+    {
+        var oldSymbol = item.Unit?.Symbol ?? "";
+        bool hasHistory = item.StockQty != 0 || db.StockMovements.Any(m => m.ItemId == item.Id);
+        if (!hasHistory) return; // brand-new item without stock: nothing to convert
+        if (factor <= 0) throw new BusinessException("Enter how many new units make one old unit (for example 12 when 1 box = 12 pcs).");
+        if (Money.RoundQty(factor) != factor) throw new BusinessException("The unit conversion can have at most 3 decimal places.");
+        var before = item.StockQty;
+        var after = Money.RoundQty(before * factor);
+        if (!newUnit.AllowDecimal && after != decimal.Truncate(after))
+            throw new BusinessException($"Stock {before:0.###} {oldSymbol} × {factor:0.###} = {after:0.###} {newUnit.Symbol}, which is not a whole number. Choose a unit that allows decimals or adjust the stock first.");
+        var change = new ItemUnitChange
+        {
+            ItemId = item.Id, Date = now, FromUnit = oldSymbol, ToUnit = newUnit.Symbol, Factor = factor,
+            StockBefore = before, StockAfter = after, UserId = actor.UserId
+        };
+        db.ItemUnitChanges.Add(change);
+        db.SaveChanges();
+        if (before > 0 && factor != 1)
+        {
+            var value = item.StockValue;
+            Ledger.StockOut(db, item, before, StockMovementType.UnitConversion, change.Id, "UNIT", now, actor.UserId);
+            Ledger.StockIn(db, item, after, value, StockMovementType.UnitConversion, change.Id, "UNIT", now, actor.UserId);
+        }
+        if (factor != 1)
+        {
+            item.LastPurchaseCost = Money.RoundCost(item.LastPurchaseCost / factor);
+            _converted = true;
+        }
+        Ledger.Audit(db, actor.UserId, "UnitChange", $"{item.Code} {item.Name}: 1 {oldSymbol} = {factor:0.###} {newUnit.Symbol}; stock {before:0.###} → {after:0.###}", now);
+    }
+
+    /// <summary>Unit changes of an item, oldest first.</summary>
+    public List<ItemUnitChange> GetUnitChanges(int itemId)
+    {
+        using var db = _db.Create();
+        return db.ItemUnitChanges.AsNoTracking().Where(c => c.ItemId == itemId).OrderBy(c => c.Id).ToList();
+    }
+
+    public bool HasHistory(int itemId)
+    {
+        using var db = _db.Create();
+        return db.StockMovements.Any(m => m.ItemId == itemId);
     }
 
     // ---------------- Stock adjustments ----------------

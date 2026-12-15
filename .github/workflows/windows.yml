@@ -38,7 +38,7 @@ jobs:
       - name: Self-test (en-US)
         shell: pwsh
         run: |
-          $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-en-US.txt" -PassThru -Wait
+          $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-en-US.txt", '--shots', "$pwd\results\shots-en" -PassThru -Wait
           "exit=$($p.ExitCode)" | Add-Content results/smoke-en-US.txt
 
       - name: Self-test (ur-PK)
@@ -46,6 +46,12 @@ jobs:
         run: |
           $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-ur-PK.txt", '--culture', 'ur-PK' -PassThru -Wait
           "exit=$($p.ExitCode)" | Add-Content results/smoke-ur-PK.txt
+
+      - name: Self-test (Urdu language)
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-urdu.txt", '--lang', 'ur', '--shots', "$pwd\results\shots-ur" -PassThru -Wait
+          "exit=$($p.ExitCode)" | Add-Content results/smoke-urdu.txt
 
       - name: Package
         if: always()

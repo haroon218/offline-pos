@@ -257,7 +257,7 @@ public sealed class ReportService
         st.Add("Add: sales returns", today.Where(m => m.Type == StockMovementType.SaleReturn).Sum(m => m.ValueIn));
         st.Add("Less: cost of goods sold", -today.Where(m => m.Type == StockMovementType.Sale).Sum(m => m.ValueOut));
         st.Add("Less: purchase returns", -today.Where(m => m.Type == StockMovementType.PurchaseReturn).Sum(m => m.ValueOut));
-        st.Add("Adjustments", today.Where(m => m.Type is StockMovementType.AdjustmentIn or StockMovementType.AdjustmentOut).Sum(m => m.ValueIn - m.ValueOut));
+        st.Add("Adjustments", today.Where(m => m.Type is StockMovementType.AdjustmentIn or StockMovementType.AdjustmentOut or StockMovementType.UnitConversion).Sum(m => m.ValueIn - m.ValueOut));
         st.AddStyled(RowStyle.Bold, "Closing stock value", openingValue + today.Sum(m => m.ValueIn - m.ValueOut));
         r.Sections.Add(st);
 
@@ -528,7 +528,7 @@ public sealed class ReportService
             var sold = cur.Where(m => m.Type == StockMovementType.Sale).Sum(m => m.QtyOut);
             var sret = cur.Where(m => m.Type == StockMovementType.SaleReturn).Sum(m => m.QtyIn);
             var pret = cur.Where(m => m.Type == StockMovementType.PurchaseReturn).Sum(m => m.QtyOut);
-            var adj = cur.Where(m => m.Type is StockMovementType.AdjustmentIn or StockMovementType.AdjustmentOut).Sum(m => m.QtyIn - m.QtyOut);
+            var adj = cur.Where(m => m.Type is StockMovementType.AdjustmentIn or StockMovementType.AdjustmentOut or StockMovementType.UnitConversion).Sum(m => m.QtyIn - m.QtyOut);
             var cq = oq + cur.Sum(m => m.QtyIn - m.QtyOut);
             var cv = ov + cur.Sum(m => m.ValueIn - m.ValueOut);
             if (!it.IsActive && oq == 0 && cq == 0 && cur.Count == 0) continue;
@@ -909,6 +909,7 @@ public sealed class ReportService
         StockMovementType.SaleReturn => "Sale return",
         StockMovementType.AdjustmentIn => "Adjustment (+)",
         StockMovementType.AdjustmentOut => "Adjustment (−)",
+        StockMovementType.UnitConversion => "Unit change",
         _ => t.ToString()
     };
 

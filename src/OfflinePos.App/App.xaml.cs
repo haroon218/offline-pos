@@ -12,6 +12,7 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        WindowBehavior.RegisterGlobalHandlers();
         DispatcherUnhandledException += OnUnhandled;
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
@@ -37,6 +38,7 @@ public partial class App : Application
         try
         {
             AppHost.Initialize(SmokeTest.DataFolder);
+            Loc.Load(SmokeTest.Language ?? AppHost.Session.Setting(OfflinePos.Core.Data.SettingKeys.Language));
         }
         catch (Exception ex)
         {

@@ -44,13 +44,13 @@ public sealed partial class ShiftViewModel : ViewModelBase
         {
             SystemCash = AppHost.Shifts.SystemCash();
             ExpectedCash = SystemCash;
-            Headline = "No shift is open. Count the cash in the drawer and open a shift to start selling.";
+            Headline = Loc.T("No shift is open. Count the cash in the drawer and open a shift to start selling.");
         }
         else
         {
             var s = AppHost.Shifts.GetSummary(shift.Id);
             ExpectedCash = s.ExpectedCash;
-            Headline = $"Shift opened by {s.Shift.User?.FullName} at {shift.OpenedAt:hh:mm tt, dd MMM}. {s.InvoiceCount} invoice(s).";
+            Headline = Loc.T($"Shift opened by {s.Shift.User?.FullName} at {shift.OpenedAt:hh:mm tt, dd MMM}. {s.InvoiceCount} invoice(s).");
             Lines.Add(new SummaryLine("Opening cash", shift.OpeningCash));
             Lines.Add(new SummaryLine("+ Cash sales", s.CashSales));
             Lines.Add(new SummaryLine("+ Received from customers", s.CustomerReceipts));

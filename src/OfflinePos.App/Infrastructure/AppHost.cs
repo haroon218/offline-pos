@@ -59,6 +59,9 @@ public sealed partial class Session : ObservableObject
     [ObservableProperty] private Shift? _openShift;
     [ObservableProperty] private string _shopName = "";
     [ObservableProperty] private string _currency = "Rs";
+    [ObservableProperty] private string _tagline = "";
+    /// <summary>Colour logo for screens (null when the shop chose no logo).</summary>
+    [ObservableProperty] private System.Windows.Media.ImageSource? _logo;
 
     public Dictionary<string, string> Settings { get; private set; } = new();
 
@@ -77,6 +80,8 @@ public sealed partial class Session : ObservableObject
         Settings = AppHost.Settings.GetAll();
         ShopName = Setting(SettingKeys.ShopName);
         Currency = Setting(SettingKeys.CurrencySymbol);
+        Tagline = Setting(SettingKeys.ShopTagline);
+        Logo = Branding.ScreenLogo();
     }
 
     public void RefreshShift() => OpenShift = AppHost.Shifts.GetOpenShift();

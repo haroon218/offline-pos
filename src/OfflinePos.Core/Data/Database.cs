@@ -168,13 +168,21 @@ public static class SettingKeys
     public const string ExtraBackupFolder = "ExtraBackupFolder";
     public const string LastAutoBackup = "LastAutoBackup";
     public const string RequireShiftForSales = "RequireShiftForSales";
+    /// <summary>"builtin" (Jutt Workshop tractor), "custom" (logo.png in the data folder) or "none".</summary>
+    public const string ShopLogo = "ShopLogo";
+    public const string ShopTagline = "ShopTagline";
+    /// <summary>"en" or "ur".</summary>
+    public const string Language = "Language";
 
     public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
     {
-        [ShopName] = "My Shop",
+        [ShopName] = "Jutt Workshop",
+        [ShopTagline] = "Tractor & Auto Parts",
+        [ShopLogo] = "builtin",
+        [Language] = "en",
         [ShopAddress] = "",
         [ShopPhone] = "",
-        [ReceiptFooter] = "Thank you for shopping with us!",
+        [ReceiptFooter] = "Thank you for your business! Keep this receipt for returns.",
         [CurrencySymbol] = "Rs",
         [ReceiptPrinter] = "",
         [ReceiptWidthMm] = "80",

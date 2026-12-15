@@ -11,6 +11,10 @@ public partial class LoginWindow : Window
     {
         InitializeComponent();
         ShopNameText.Text = AppHost.Session.ShopName;
+        TaglineText.Text = AppHost.Session.Tagline;
+        LanguageText.Text = Loc.IsUrdu ? "English" : "اردو";
+        LogoImage.Source = AppHost.Session.Logo;
+        LogoImage.Visibility = AppHost.Session.Logo == null ? Visibility.Collapsed : Visibility.Visible;
         try
         {
             var users = AppHost.Users.GetUsers();
@@ -61,5 +65,20 @@ public partial class LoginWindow : Window
     {
         ErrorText.Text = message;
         ErrorBox.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Switches between English and Urdu and restarts the program.</summary>
+    private void Language_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var lang = Loc.IsUrdu ? "en" : "ur";
+            AppHost.Settings.Save(null, new Dictionary<string, string> { [OfflinePos.Core.Data.SettingKeys.Language] = lang });
+            ((App)Application.Current).Restart();
+        }
+        catch (Exception ex)
+        {
+            Dialogs.Exception(ex);
+        }
     }
 }

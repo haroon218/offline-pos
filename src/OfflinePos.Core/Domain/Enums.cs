@@ -38,7 +38,9 @@ public enum StockMovementType
     Sale = 4,
     SaleReturn = 5,
     AdjustmentIn = 6,
-    AdjustmentOut = 7
+    AdjustmentOut = 7,
+    /// <summary>Stock re-counted in a new unit (e.g. 5 box → 60 pcs). Value is unchanged.</summary>
+    UnitConversion = 8
 }
 
 public enum MoneyTxnType

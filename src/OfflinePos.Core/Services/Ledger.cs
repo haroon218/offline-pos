@@ -118,6 +118,30 @@ internal static class Ledger
     public static void Audit(PosDbContext db, int? userId, string action, string? details, DateTime date) =>
         db.AuditLogs.Add(new AuditLog { Date = date, UserId = userId, Action = action, Details = details });
 
+    /// <summary>
+    /// Multiplier from the unit an old document line was made in (<paramref name="lineUnit"/>) to the item's current unit.
+    /// Follows the chain of unit changes made after the document; 1 if the unit has not changed.
+    /// </summary>
+    public static decimal UnitFactorSince(PosDbContext db, int itemId, DateTime since, string? lineUnit)
+    {
+        var changes = db.ItemUnitChanges.Where(c => c.ItemId == itemId && c.Date >= since).OrderBy(c => c.Id).ToList();
+        decimal f = 1;
+        if (string.IsNullOrEmpty(lineUnit))
+        {
+            // Older lines without a unit: every change strictly after the document applies.
+            foreach (var c in changes.Where(c => c.Date > since)) f *= c.Factor;
+            return f;
+        }
+        var unit = lineUnit;
+        foreach (var c in changes)
+        {
+            if (!string.Equals(c.FromUnit, unit, StringComparison.OrdinalIgnoreCase)) continue;
+            f *= c.Factor;
+            unit = c.ToUnit;
+        }
+        return f;
+    }
+
     public static void ValidateQty(Item item, Unit? unit, decimal qty)
     {
         if (qty <= 0) throw new BusinessException($"Quantity for \"{item.Name}\" must be greater than zero.");

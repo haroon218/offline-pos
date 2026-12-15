@@ -1,3 +1,4 @@
+using OfflinePos.App.Infrastructure;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -75,7 +76,7 @@ public sealed class ReportViewer : ContentControl
         };
         if (k.Tone == Tone.Neutral && k.Kind == ColKind.Money && k.Value < 0) fg = B("Brush.Danger");
         var sp = new StackPanel();
-        sp.Children.Add(new TextBlock { Text = k.Label.ToUpperInvariant(), Style = (Style)FindResource("Text.Overline") });
+        sp.Children.Add(new TextBlock { Text = Loc.T(k.Label).ToUpperInvariant(), Style = (Style)FindResource("Text.Overline") });
         sp.Children.Add(new TextBlock
         {
             Text = PrintService.FormatValue(k.Value, k.Kind), Style = (Style)FindResource("Text.Kpi"), Foreground = fg,
@@ -160,7 +161,8 @@ public sealed class ReportViewer : ContentControl
     private static string[] Format(ReportSection s, object?[] row)
     {
         var cells = new string[s.Columns.Count];
-        for (int c = 0; c < cells.Length; c++) cells[c] = PrintService.FormatValue(row[c], s.Columns[c].Kind);
+        for (int c = 0; c < cells.Length; c++)
+            cells[c] = row[c] is string str ? Loc.T(str) : PrintService.FormatValue(row[c], s.Columns[c].Kind);
         return cells;
     }
 }

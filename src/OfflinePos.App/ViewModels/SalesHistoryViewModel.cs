@@ -19,6 +19,8 @@ public sealed partial class SalesHistoryViewModel : ViewModelBase
     [ObservableProperty] private decimal _totalSales;
     [ObservableProperty] private decimal _totalReturns;
     [ObservableProperty] private int _count;
+    /// <summary>Shown when the list is filtered by a scanned item.</summary>
+    [ObservableProperty] private string? _itemFilterText;
 
     public ObservableCollection<Sale> Sales { get; } = new();
     public ObservableCollection<SaleReturn> Returns { get; } = new();
@@ -36,7 +38,24 @@ public sealed partial class SalesHistoryViewModel : ViewModelBase
         {
             Sales.Clear();
             Returns.Clear();
-            foreach (var s in AppHost.Sales.Search(From, To, Search)) Sales.Add(s);
+            ItemFilterText = null;
+            var text = Search.Trim();
+            // Scanned receipt → open the invoice straight away.
+            if (text.Length > 0 && (text.StartsWith("INV-", StringComparison.OrdinalIgnoreCase) || text.All(char.IsDigit) && text.Length <= 7))
+            {
+                var hit = AppHost.Sales.FindByInvoiceNo(text);
+                if (hit != null)
+                {
+                    Search = "";
+                    if (!Dialogs.Headless && Dialogs.ShowDialog(new SaleDetailWindow(hit.Id)) == true) { }
+                    text = "";
+                }
+            }
+            // Scanned item → every invoice that contains it (all dates), to find the customer's order.
+            var item = text.Length > 0 ? AppHost.Catalog.FindByScan(text) : null;
+            var list = item != null ? AppHost.Sales.SearchByItem(item.Id) : AppHost.Sales.Search(From, To, text);
+            if (item != null) ItemFilterText = Loc.T($"Invoices that contain {item.Name} ({item.Code}) — all dates");
+            foreach (var s in list) Sales.Add(s);
             foreach (var r in AppHost.Sales.SearchReturns(From, To)) Returns.Add(r);
             TotalSales = Sales.Sum(s => s.Total);
             TotalReturns = Returns.Sum(r => r.Total);

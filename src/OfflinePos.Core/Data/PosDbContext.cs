@@ -32,6 +32,7 @@ public class PosDbContext : DbContext
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Setting> Settings => Set<Setting>();
+    public DbSet<ItemUnitChange> ItemUnitChanges => Set<ItemUnitChange>();
     public DbSet<DocumentSequence> DocumentSequences => Set<DocumentSequence>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -178,6 +179,12 @@ public class PosDbContext : DbContext
 
         b.Entity<AuditLog>(e => e.HasIndex(x => x.Date));
         b.Entity<Setting>(e => e.HasKey(x => x.Key));
+        b.Entity<ItemUnitChange>(e =>
+        {
+            e.HasIndex(x => new { x.ItemId, x.Date });
+            e.Property(x => x.FromUnit).HasMaxLength(10);
+            e.Property(x => x.ToUnit).HasMaxLength(10);
+        });
         b.Entity<DocumentSequence>(e => e.HasKey(x => x.Prefix));
 
         // History is never deleted through cascades.

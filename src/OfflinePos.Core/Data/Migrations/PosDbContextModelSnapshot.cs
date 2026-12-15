@@ -231,6 +231,47 @@ namespace OfflinePos.Core.Data.Migrations
                     b.ToTable("Items");
                 });
 
+            modelBuilder.Entity("OfflinePos.Core.Domain.ItemUnitChange", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Factor")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FromUnit")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("StockAfter")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("StockBefore")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ToUnit")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId", "Date");
+
+                    b.ToTable("ItemUnitChanges");
+                });
+
             modelBuilder.Entity("OfflinePos.Core.Domain.MoneyTransaction", b =>
                 {
                     b.Property<long>("Id")
@@ -490,6 +531,10 @@ namespace OfflinePos.Core.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("UnitCost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UnitSymbol")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

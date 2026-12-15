@@ -156,7 +156,7 @@ public sealed partial class PosViewModel : ViewModelBase
 
     private void ShowBanner(string? text, BannerKind kind)
     {
-        Banner = text;
+        Banner = text == null ? null : Loc.T(text);
         BannerKind = text == null ? BannerKind.None : kind;
         if (kind == BannerKind.Error) SystemSounds.Beep.Play();
     }
@@ -220,6 +220,20 @@ public sealed partial class PosViewModel : ViewModelBase
         {
             IsSearchOpen = true;
             FocusResultsRequested?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+        // A scanned receipt (QR code or barcode of the invoice number) opens that invoice for returns.
+        var sale = AppHost.Sales.FindByInvoiceNo(code);
+        if (sale != null)
+        {
+            SearchText = "";
+            if (Dialogs.Headless) return;
+            if (Dialogs.ShowDialog(new Views.SaleDetailWindow(sale.Id)) == true)
+            {
+                ReloadItems();
+                ShowBanner($"Return saved for {sale.InvoiceNo}. Stock updated.", BannerKind.Success);
+            }
+            RequestFocus();
             return;
         }
         ShowBanner($"No item found for \"{code}\".", BannerKind.Error);
@@ -329,10 +343,10 @@ public sealed partial class PosViewModel : ViewModelBase
                 l.LineTotal = r.Lines[i].LineTotal;
                 l.BillShare = r.Lines[i].BillShare;
                 var stockQty = l.Item.StockQty;
-                if (l.Qty <= 0) l.Warning = "Quantity must be more than zero";
-                else if (!l.AllowDecimal && l.Qty != decimal.Truncate(l.Qty)) l.Warning = "Whole numbers only";
-                else if (l.Qty > stockQty) l.Warning = $"Only {Ui.Qty(stockQty)} in stock";
-                else if (r.Lines[i].ExceedsLimit) l.Warning = $"Max discount {l.MaxDiscount:N2}/unit";
+                if (l.Qty <= 0) l.Warning = Loc.T("Quantity must be more than zero");
+                else if (!l.AllowDecimal && l.Qty != decimal.Truncate(l.Qty)) l.Warning = Loc.T("Whole numbers only");
+                else if (l.Qty > stockQty) l.Warning = Loc.T($"Only {Ui.Qty(stockQty)} in stock");
+                else if (r.Lines[i].ExceedsLimit) l.Warning = Loc.T($"Max discount {l.MaxDiscount:N2}/unit");
                 else l.Warning = null;
                 if (l.Warning != null && !r.Lines[i].ExceedsLimit) problems.Add($"{l.Name}: {l.Warning}");
             }

@@ -1,0 +1,1028 @@
+# Urdu translations for Offline POS. Format: English<TAB>Urdu. {0},{1}… are values filled in by the program; \n is a new line.
+Payment	ادائیگی
+AMOUNT DUE	واجب الادا رقم
+CASH RECEIVED	وصول شدہ نقد
+CARD / BANK / WALLET	کارڈ / بینک / والٹ
+AMOUNT	رقم
+Pay full amount by card / bank	پوری رقم کارڈ / بینک سے
+Total received	کل وصولی
+On customer's account (credit)	گاہک کے کھاتے میں (ادھار)
+CHANGE TO GIVE	واپس دینے والی رقم
+Print receipt	رسید پرنٹ کریں
+Cancel  Esc	منسوخ  Esc
+Complete sale  ⏎	فروخت مکمل کریں  ⏎
+Save settings	ترتیبات محفوظ کریں
+Settings	ترتیبات
+Shop details, printers, backups and data checks.	دکان کی تفصیل، پرنٹر، بیک اپ اور ڈیٹا کی جانچ۔
+Shop & receipt	دکان اور رسید
+LOGO	لوگو
+Choose picture…	تصویر منتخب کریں…
+SHOP NAME	دکان کا نام
+TAGLINE (UNDER THE NAME ON RECEIPTS)	ٹیگ لائن (رسید پر نام کے نیچے)
+ADDRESS	پتہ
+PHONE	فون
+CURRENCY	کرنسی
+RECEIPT FOOTER	رسید کے آخر میں تحریر
+LANGUAGE / زبان	زبان / LANGUAGE
+The app restarts in the chosen language after you save.	محفوظ کرنے کے بعد پروگرام منتخب زبان میں دوبارہ شروع ہوگا۔
+Printers	پرنٹر
+RECEIPT PRINTER (THERMAL)	رسید پرنٹر (تھرمل)
+PAPER WIDTH (MM)	کاغذ کی چوڑائی (ملی میٹر)
+Print receipt after every sale	ہر فروخت کے بعد رسید پرنٹ کریں
+Preview receipt	رسید کا پیش منظر
+Print test receipt	آزمائشی رسید پرنٹ کریں
+LABEL PRINTER (BARCODE STICKERS)	لیبل پرنٹر (بارکوڈ اسٹیکر)
+Leave on 'Ask' to print labels on A4 sticker sheets with any printer.	کسی بھی پرنٹر سے A4 اسٹیکر شیٹ پر لیبل کے لیے 'پوچھیں' رہنے دیں۔
+LABEL WIDTH MM	لیبل چوڑائی ملی میٹر
+LABEL HEIGHT MM	لیبل اونچائی ملی میٹر
+Sales rules	فروخت کے اصول
+A shift must be open to sell (recommended — makes cash counting exact)	فروخت کے لیے شفٹ کھلی ہونا ضروری ہے (تجویز کردہ — نقد کی گنتی درست رہتی ہے)
+Item discounts are limited per item (fixed or %). Only an administrator can override the limit at the counter, and every override is logged.	ہر آئٹم کی رعایت کی حد مقرر ہے (رقم یا فیصد)۔ کاؤنٹر پر حد سے زیادہ رعایت صرف ایڈمنسٹریٹر دے سکتا ہے اور ہر بار ریکارڈ ہوتی ہے۔
+Back up now	ابھی بیک اپ لیں
+Backups	بیک اپ
+A backup is made automatically every day, at every shift close and when the program closes. The last 60 are kept.	بیک اپ روزانہ، ہر شفٹ بند ہونے پر اور پروگرام بند ہونے پر خود بنتا ہے۔ آخری 60 محفوظ رہتے ہیں۔
+BACKUP FOLDER (EMPTY = DEFAULT)	بیک اپ فولڈر (خالی = ڈیفالٹ)
+Browse…	تلاش کریں…
+EXTRA COPY TO (USB DRIVE / SECOND DISK)	اضافی کاپی (یو ایس بی / دوسری ڈسک)
+BACKUP	بیک اپ
+DATE	تاریخ
+SIZE	سائز
+Restore selected	منتخب بحال کریں
+Restore from file…	فائل سے بحال کریں…
+Open backup folder	بیک اپ فولڈر کھولیں
+Data check	ڈیٹا کی جانچ
+Run data check	ڈیٹا کی جانچ کریں
+Database:	ڈیٹا بیس:
+New purchase (stock in)	نئی خریداری (اسٹاک آمد)
+Purchases	خریداری
+Receive stock from suppliers. Cost is averaged automatically; returns go back against the purchase.	سپلائر سے مال وصول کریں۔ لاگت کا اوسط خود نکلتا ہے؛ واپسی متعلقہ خریداری کے خلاف ہوتی ہے۔
+Returns to supplier	سپلائر کو واپسی
+From	سے
+To	تک
+Purchase no., bill no. or supplier	خریداری نمبر، بل نمبر یا سپلائر
+Search	تلاش
+On credit	ادھار
+Returned	واپس شدہ
+PURCHASE	خریداری
+SUPPLIER	سپلائر
+BILL NO.	بل نمبر
+TOTAL	کل
+PAID	ادا شدہ
+CREDIT	ادھار
+View / return	دیکھیں / واپسی
+RETURN	واپسی
+REFUND	رقم واپسی
+ADJUSTED	ایڈجسٹ
+Return without receipt	رسید کے بغیر واپسی
+Find invoice / return	انوائس تلاش / واپسی
+Sales & Returns	فروخت اور واپسی
+Look up invoices, reprint receipts and take back returned items.	انوائس دیکھیں، رسید دوبارہ پرنٹ کریں اور واپس آیا مال لیں۔
+Invoices	انوائس
+Returns	واپسیاں
+Scan receipt or item, or type invoice / customer	رسید یا آئٹم اسکین کریں، یا انوائس / گاہک لکھیں
+Today	آج
+invoices · Sales	انوائس · فروخت
+INVOICE	انوائس
+DATE / TIME	تاریخ / وقت
+CUSTOMER	گاہک
+USER	صارف
+DISCOUNT	رعایت
+RETURNED	واپس شدہ
+Reprint receipt	رسید دوبارہ پرنٹ کریں
+REFUNDED	واپس کی گئی رقم
+TO ACCOUNT	کھاتے میں
+REASON	وجہ
+Change password	پاس ورڈ تبدیل کریں
+Choose a new password that only you know.	ایسا نیا پاس ورڈ رکھیں جو صرف آپ جانتے ہوں۔
+CURRENT PASSWORD	موجودہ پاس ورڈ
+NEW PASSWORD	نیا پاس ورڈ
+CONFIRM NEW PASSWORD	نئے پاس ورڈ کی تصدیق
+Cancel	منسوخ
+Save password	پاس ورڈ محفوظ کریں
+Total balance	کل بقایا
+Search name or phone	نام یا فون سے تلاش
+With balance only	صرف بقایا والے
+Show inactive	غیر فعال بھی دکھائیں
+NAME	نام
+CREDIT LIMIT	ادھار کی حد
+BALANCE	بقایا
+Receive / pay	وصولی / ادائیگی
+Statement / ledger	کھاتہ / لیجر
+Edit	ترمیم
+Use this only when the customer has no receipt. The item goes back into stock at its current average cost.	یہ صرف تب استعمال کریں جب گاہک کے پاس رسید نہ ہو۔ آئٹم موجودہ اوسط لاگت پر اسٹاک میں واپس جائے گا۔
+ITEM	آئٹم
+Choose…	منتخب کریں…
+No item selected	کوئی آئٹم منتخب نہیں
+QUANTITY	مقدار
+REFUND PRICE PER UNIT	فی یونٹ واپسی قیمت
+CUSTOMER (OPTIONAL)	گاہک (اختیاری)
+Walk-in customer	عام گاہک
+Pay back from account	اس کھاتے سے رقم واپس کریں
+Deduct from customer's balance	گاہک کے بقایا سے منہا کریں
+Process return	واپسی مکمل کریں
+Item	آئٹم
+IN STOCK	اسٹاک میں
+New item	نیا آئٹم
+Prices, discount limit and reorder level are used by the POS and the low-stock warnings.	قیمتیں، رعایت کی حد اور دوبارہ آرڈر کی سطح کاؤنٹر اور کم اسٹاک انتباہ میں استعمال ہوتی ہیں۔
+ITEM NAME *	آئٹم کا نام *
+CODE *  (typed at the counter)	کوڈ *  (کاؤنٹر پر لکھا جاتا ہے)
+BARCODE	بارکوڈ
+Generate	بنائیں
+Create a new barcode for items without one	جن آئٹمز کا بارکوڈ نہیں ان کے لیے نیا بارکوڈ بنائیں
+Scan the product barcode	پروڈکٹ کا بارکوڈ اسکین کریں
+CATEGORY *	کیٹیگری *
+UNIT *	یونٹ *
+NOTES	نوٹس
+Active (can be sold and purchased)	فعال (فروخت اور خریداری ہو سکتی ہے)
+SALE PRICE *	قیمت فروخت *
+COST PRICE	قیمت خرید
+MAXIMUM DISCOUNT AT THE COUNTER	کاؤنٹر پر زیادہ سے زیادہ رعایت
+No discount	کوئی رعایت نہیں
+Fixed amount / unit	مقررہ رقم / یونٹ
+Percent of price	قیمت کا فیصد
+REORDER LEVEL	دوبارہ آرڈر کی سطح
+Warn when stock falls to this quantity (0 = no warning)	اسٹاک اس مقدار تک آنے پر خبردار کریں (0 = کوئی انتباہ نہیں)
+OPENING STOCK	ابتدائی اسٹاک
+Quantity already in the shop, valued at the cost price	دکان میں پہلے سے موجود مقدار، قیمت خرید کے حساب سے
+Add another after saving	محفوظ کرنے کے بعد اور شامل کریں
+Save item	آئٹم محفوظ کریں
+Find item	آئٹم تلاش کریں
+Search by name, code or barcode	نام، کوڈ یا بارکوڈ سے تلاش
+Select  ⏎	منتخب  ⏎
+CODE	کوڈ
+CATEGORY	کیٹیگری
+STOCK	اسٹاک
+UNIT	یونٹ
+PRICE	قیمت
+Report	رپورٹ
+Export Excel	ایکسل میں محفوظ کریں
+Print	پرنٹ
+Close	بند کریں
+New user	نیا صارف
+Users	صارفین
+Who can sign in and what they can do. Every sale, return and change is recorded with the user's name.	کون سائن ان کر سکتا ہے اور کیا کر سکتا ہے۔ ہر فروخت، واپسی اور تبدیلی صارف کے نام سے ریکارڈ ہوتی ہے۔
+ROLES	کردار
+USERNAME	یوزر نیم
+FULL NAME	پورا نام
+ROLE	کردار
+ACTIVE	فعال
+CREATED	بنایا گیا
+Sign out	سائن آؤٹ
+New purchase	نئی خریداری
+SUPPLIER BILL NO.	سپلائر بل نمبر
+Choose supplier (F4)	سپلائر منتخب کریں (F4)
+Remove supplier	سپلائر ہٹائیں
+Find item (F3)	آئٹم تلاش کریں (F3)
+Scan barcode or type item code / name and press Enter	بارکوڈ اسکین کریں یا آئٹم کوڈ / نام لکھ کر Enter دبائیں
+SUMMARY	خلاصہ
+Items total	آئٹمز کا کل
+BILL DISCOUNT	بل پر رعایت
+FREIGHT / OTHER CHARGES	کرایہ / دیگر اخراجات
+Discount and charges are spread over the items to give the true landed cost.	رعایت اور اخراجات آئٹمز پر تقسیم ہو کر اصل لاگت بنتی ہے۔
+Bill total	بل کا کل
+PAID NOW	ابھی ادا
+Full	پورا
+PAID FROM	کہاں سے ادا
+Added to supplier balance	سپلائر کے بقایا میں شامل
+Save purchase (F12)	خریداری محفوظ کریں (F12)
+QTY	مقدار
+UNIT COST	فی یونٹ لاگت
+LINE TOTAL	لائن کا کل
+SALE PRICE	قیمت فروخت
+Change to update the item's selling price	آئٹم کی قیمت فروخت بدلنے کے لیے تبدیل کریں
+MARGIN	منافع کی شرح
+Remove line	لائن ہٹائیں
+Purchase	خریداری
+Return to supplier	سپلائر کو واپسی
+Return value	واپسی کی مالیت
+Received back now	ابھی واپس وصول
+LANDED COST	اصل لاگت
+RETURN QTY	واپسی مقدار
+RETURN PRICE	واپسی قیمت
+Offline POS — Sign in	آف لائن POS — سائن ان
+Jutt Workshop	جٹ ورکشاپ
+Tractor & Auto Parts	ٹریکٹر اور آٹو پارٹس
+Point of sale · Inventory · Accounts	کاؤنٹر · اسٹاک · کھاتے
+Works fully offline. Your data stays on this computer and is backed up every day.	مکمل آف لائن کام کرتا ہے۔ آپ کا ڈیٹا اسی کمپیوٹر پر رہتا ہے اور روزانہ بیک اپ ہوتا ہے۔
+Welcome back	خوش آمدید
+Sign in to continue	جاری رکھنے کے لیے سائن ان کریں
+Enter your username	اپنا یوزر نیم لکھیں
+PASSWORD	پاس ورڈ
+Sign in	سائن ان
+First time? Sign in with username admin and password admin, then set a new password.	پہلی بار؟ یوزر نیم admin اور پاس ورڈ admin سے سائن ان کریں، پھر نیا پاس ورڈ رکھیں۔
+Refresh	تازہ کریں
+New sale	نئی فروخت
+Here is how your shop is doing today.	آج آپ کی دکان کی کارکردگی۔
+TODAY'S SALES	آج کی فروخت
+TODAY'S NET PROFIT	آج کا خالص منافع
+Gross	مجموعی
+· Expenses	· اخراجات
+CASH IN DRAWER	دراز میں نقد
+THIS MONTH	اس مہینے
+Customers owe you	گاہکوں کے ذمے
+You owe suppliers	سپلائرز کا بقایا
+Sales	فروخت
+Profit	منافع
+Last 7 days	پچھلے 7 دن
+Best sellers today	آج سب سے زیادہ بکنے والے
+No sales yet today.	آج ابھی کوئی فروخت نہیں۔
+Low stock warnings	کم اسٹاک انتباہ
+All items are above their reorder level.	تمام آئٹمز دوبارہ آرڈر کی سطح سے اوپر ہیں۔
+· reorder at	· دوبارہ آرڈر
+Open items	آئٹمز کھولیں
+Customer	گاہک
+New customer	نیا گاہک
+NAME *	نام *
+CREDIT LIMIT (0 = NO LIMIT)	ادھار کی حد (0 = کوئی حد نہیں)
+OPENING BALANCE	ابتدائی بقایا
+Active	فعال
+Save	محفوظ کریں
+New adjustment	نئی ایڈجسٹمنٹ
+Stock Adjustments	اسٹاک ایڈجسٹمنٹ
+Damaged, lost, expired or counted stock. Every change is recorded with its value and reason.	خراب، گم، ایکسپائر یا گنتی والا اسٹاک۔ ہر تبدیلی مالیت اور وجہ کے ساتھ ریکارڈ ہوتی ہے۔
+Show	دکھائیں
+Stock loss	اسٹاک نقصان
+Stock gain	اسٹاک اضافہ
+NO.	نمبر
+VALUE	مالیت
+Scan barcode, or type item name / code   (e.g. 3*1001 for quantity 3)	بارکوڈ اسکین کریں یا آئٹم کا نام / کوڈ لکھیں   (مثلاً 3 عدد کے لیے 3*1001)
+Browse all items (F3)	تمام آئٹمز دیکھیں (F3)
+Browse  F3	فہرست  F3
+Stock	اسٹاک
+Open shift	شفٹ کھولیں
+DISC / UNIT	رعایت / یونٹ
+Remove (Del)	ہٹائیں (Del)
+Ready for the next customer	اگلے گاہک کے لیے تیار
+Scan a barcode or type an item name to start the bill.	بل شروع کرنے کے لیے بارکوڈ اسکین کریں یا آئٹم کا نام لکھیں۔
+Choose customer (F6)	گاہک منتخب کریں (F6)
+Pay	ادائیگی
+Hold  F7	روکیں  F7
+Recall	واپس لائیں
+Clear  F9	صاف کریں  F9
+Reprint last receipt	آخری رسید دوبارہ پرنٹ کریں
+Last sale	آخری فروخت
+BILL SUMMARY	بل کا خلاصہ
+qty	مقدار
+Items	آئٹمز
+Sub-total	ذیلی کل
+Item discounts	آئٹم رعایت
+Bill discount (F5)	بل پر رعایت (F5)
+Bill discount	بل پر رعایت
+TOTAL PAYABLE	کل قابل ادا
+New account	نیا کھاتہ
+Cash & Bank	نقد اور بینک
+Every rupee in and out is recorded against an account, so balances always match the books.	ہر روپے کی آمد و رفت کھاتے میں درج ہوتی ہے، اس لیے بیلنس ہمیشہ حساب سے ملتا ہے۔
+Total money	کل رقم
+Transfer	منتقلی
+Owner deposit	مالک کی جمع
+Owner withdrawal	مالک کی نکاسی
+Other income	دیگر آمدنی
+Inactive	غیر فعال
+Cash / bank book	نقد / بینک کھاتہ
+Today's daily report	آج کی روزانہ رپورٹ
+Shift / Day Close	شفٹ / دن بند
+EXPECTED CASH IN DRAWER	دراز میں متوقع نقد
+CASH COUNTED NOW	ابھی گنا گیا نقد
+Close shift	شفٹ بند کریں
+Recent shifts	حالیہ شفٹیں
+OPENED	کھولی
+CLOSED	بند کی
+OPENING	ابتدائی
+EXPECTED	متوقع
+COUNTED	گنا گیا
+DIFF.	فرق
+Invoice	انوائس
+INVOICE TOTAL	انوائس کا کل
+REFUND METHOD	رقم واپسی کا طریقہ
+Pay back from	یہاں سے رقم واپس کریں
+e.g. damaged, wrong item	مثلاً خراب، غلط آئٹم
+Reprint	دوبارہ پرنٹ
+View receipt	رسید دیکھیں
+Return all	سب واپس
+To return items, type the quantity in the RETURN QTY column (or press Return all), choose the refund method and press Process return.	واپسی کے لیے 'واپسی مقدار' کالم میں مقدار لکھیں (یا 'سب واپس' دبائیں)، رقم واپسی کا طریقہ چنیں اور 'واپسی مکمل کریں' دبائیں۔
+CAN RETURN	قابلِ واپسی
+Reports	رپورٹس
+Accurate to the paisa, straight from the ledgers.	پیسے پیسے کا درست حساب، سیدھا کھاتوں سے۔
+Show report	رپورٹ دکھائیں
+Customer…	گاہک…
+Supplier…	سپلائر…
+No sale in last	آخری فروخت کو
+days	دن
+Open in window	الگ ونڈو میں کھولیں
+Choose a report and press Show report	رپورٹ منتخب کریں اور 'رپورٹ دکھائیں' دبائیں
+Calculating…	حساب ہو رہا ہے…
+Print barcode labels	بارکوڈ لیبل پرنٹ کریں
+Set how many labels to print for each item. Label size and printer are set in Settings.	ہر آئٹم کے کتنے لیبل پرنٹ کرنے ہیں لکھیں۔ لیبل سائز اور پرنٹر ترتیبات میں ہیں۔
+Show price	قیمت دکھائیں
+Show shop name	دکان کا نام دکھائیں
+Copies = stock qty	کاپیاں = اسٹاک مقدار
+All = 1	سب = 1
+Print labels	لیبل پرنٹ کریں
+PREVIEW	پیش منظر
+COPIES	کاپیاں
+New category	نئی کیٹیگری
+Add expense	خرچ درج کریں
+Expenses	اخراجات
+Rent, salaries, bills and other running costs.	کرایہ، تنخواہیں، بل اور دیگر روزمرہ اخراجات۔
+BY CATEGORY	کیٹیگری کے لحاظ سے
+DESCRIPTION	تفصیل
+FROM	سے
+Delete (today only, admin)	حذف کریں (صرف آج کا، ایڈمن)
+Choose	منتخب کریں
+New	نیا
+Search by name or phone	نام یا فون سے تلاش
+LIMIT	حد
+Adjust stock	اسٹاک ایڈجسٹ کریں
+Remove quantity	مقدار کم کریں
+Add quantity	مقدار بڑھائیں
+Set counted quantity	گنی گئی مقدار درج کریں
+QUANTITY TO REMOVE	کم کرنے والی مقدار
+Save adjustment	ایڈجسٹمنٹ محفوظ کریں
+Categories	کیٹیگریز
+Units	یونٹس
+Items & Stock	آئٹمز اور اسٹاک
+items shown ·	آئٹمز دکھائے گئے ·
+low on stock	اسٹاک کم
+Print labels for list	فہرست کے لیبل پرنٹ کریں
+Search name, code or barcode	نام، کوڈ یا بارکوڈ تلاش کریں
+Low stock only	صرف کم اسٹاک
+REORDER AT	دوبارہ آرڈر
+AVG COST	اوسط لاگت
+MIN PRICE	کم از کم قیمت
+Stock ledger	اسٹاک لیجر
+Add category	کیٹیگری شامل کریں
+Group items into categories for search and reports. Deactivate a category to hide it from lists.	تلاش اور رپورٹس کے لیے آئٹمز کو کیٹیگریز میں رکھیں۔ فہرست سے چھپانے کے لیے کیٹیگری غیر فعال کریں۔
+Rename	نام بدلیں
+Activate / deactivate	فعال / غیر فعال
+Add unit	یونٹ شامل کریں
+Units such as pcs, kg, litre, meter. Turn on decimals for units sold by weight or length.	یونٹ جیسے عدد، کلو، لیٹر، میٹر۔ وزن یا لمبائی سے بکنے والے یونٹس کے لیے اعشاریہ آن کریں۔
+SYMBOL	علامت
+DECIMALS	اعشاریہ
+Select an item.	آئٹم منتخب کریں۔
+Select an account.	کھاتہ منتخب کریں۔
+Select a customer or supplier.	گاہک یا سپلائر منتخب کریں۔
+Unknown report.	نامعلوم رپورٹ۔
+Profit & Loss	نفع و نقصان
+Particulars	تفصیل
+Amount	رقم
+Revenue	آمدنی
+Sales before discount ({0} invoices)	رعایت سے پہلے فروخت ({0} انوائس)
+Less: discounts given	منفی: دی گئی رعایت
+Less: sales returns	منفی: فروخت کی واپسی
+Net sales	خالص فروخت
+Cost of goods sold	فروخت شدہ مال کی لاگت
+Add back: cost of returned goods	جمع: واپس آئے مال کی لاگت
+Gross profit ({0}% margin)	مجموعی منافع ({0}% شرح)
+Other income / (loss)	دیگر آمدنی / (نقصان)
+Purchase return difference	خریداری واپسی کا فرق
+Stock adjustments (damage, loss, count)	اسٹاک ایڈجسٹمنٹ (خرابی، نقصان، گنتی)
+Cash short / excess	نقد کم / زیادہ
+Total expenses	کل اخراجات
+NET PROFIT	خالص منافع
+NET LOSS	خالص نقصان
+Profit & Loss Statement	نفع و نقصان کا گوشوارہ
+Gross profit	مجموعی منافع
+Net profit	خالص منافع
+Cash & Bank Balances	نقد اور بینک بیلنس
+Account	کھاتہ
+Opening	ابتدائی
+Received	وصول
+Paid out	ادا کیا
+Closing	اختتامی
+Closing cash	اختتامی نقد
+Money In / Out by Type	قسم کے لحاظ سے آمد / خرچ
+Type	قسم
+In	آمد
+Out	خرچ
+Sales Summary	فروخت کا خلاصہ
+Invoices: {0}	انوائس: {0}
+Sales before discount	رعایت سے پہلے فروخت
+Discounts given	دی گئی رعایت
+Sales (net of discount)	فروخت (رعایت کے بعد)
+Received in {0}	{0} میں وصول
+On credit (customer accounts)	ادھار (گاہکوں کے کھاتے)
+Sales returns	فروخت کی واپسی
+Stock Value (at cost)	اسٹاک کی مالیت (لاگت پر)
+Opening stock value	ابتدائی اسٹاک مالیت
+Add: purchases	جمع: خریداری
+Add: opening stock entered	جمع: درج کردہ ابتدائی اسٹاک
+Add: sales returns	جمع: فروخت کی واپسی
+Less: cost of goods sold	منفی: فروخت شدہ مال کی لاگت
+Less: purchase returns	منفی: خریداری کی واپسی
+Adjustments	ایڈجسٹمنٹ
+Closing stock value	اختتامی اسٹاک مالیت
+Items Sold	فروخت شدہ آئٹمز
+Qty	مقدار
+Unit	یونٹ
+Cost	لاگت
+No.	نمبر
+Time	وقت
+Category	کیٹیگری
+Description	تفصیل
+Paid from	کہاں سے ادا
+Receivables & Payables (end of day)	وصولیاں اور ادائیگیاں (دن کے آخر میں)
+Customers owe the shop	گاہکوں کے ذمے
+Shop owes suppliers	دکان کے ذمے سپلائرز کا
+Sales Register	فروخت رجسٹر
+Date / time	تاریخ / وقت
+User	صارف
+Discount	رعایت
+Net	خالص
+Paid	ادا شدہ
+Credit	ادھار
+Walk-in	عام گاہک
+Avg. bill	اوسط بل
+Profit (before returns)	منافع (واپسی سے پہلے)
+Returned = value later returned against the invoice (on any date). Highlighted rows had a discount override by an administrator.	واپس شدہ = انوائس کے خلاف بعد میں واپس آئی مالیت (کسی بھی تاریخ کو)۔ نمایاں قطاروں پر ایڈمنسٹریٹر نے رعایت کی حد سے تجاوز کیا۔
+Item-wise Sales & Profit	آئٹم وار فروخت اور منافع
+Qty sold	فروخت مقدار
+Net qty	خالص مقدار
+Margin %	منافع %
+Items sold	فروخت شدہ آئٹمز
+Margin	منافع کی شرح
+Category-wise Sales & Profit	کیٹیگری وار فروخت اور منافع
+Share %	حصہ %
+Sales Returns	فروخت کی واپسی
+Return	واپسی
+Total	کل
+Refunded	واپس کی گئی رقم
+To account	کھاتے میں
+Reason	وجہ
+Sales by User	صارف وار فروخت
+Discount given	دی گئی رعایت
+Overrides	حد سے تجاوز
+Stock Summary	اسٹاک خلاصہ
+Opening qty	ابتدائی مقدار
+Opening value	ابتدائی مالیت
+Purchased	خریدا
+Sold	فروخت
+Sale ret.	فروخت واپسی
+Purch. ret.	خریداری واپسی
+Adjusted	ایڈجسٹ
+Closing qty	اختتامی مقدار
+Closing value	اختتامی مالیت
+Change	تبدیلی
+Purchased includes opening stock entered for new items. Values are at moving average cost.	'خریدا' میں نئے آئٹمز کا ابتدائی اسٹاک شامل ہے۔ مالیت اوسط لاگت پر ہے۔
+Current Stock & Valuation	موجودہ اسٹاک اور مالیت
+As of {0}	بتاریخ {0}
+Code	کوڈ
+Avg. cost	اوسط لاگت
+Stock value	اسٹاک مالیت
+Sale price	قیمت فروخت
+Sale value	فروخت مالیت
+Potential profit	متوقع منافع
+Stock value (cost)	اسٹاک مالیت (لاگت)
+Low stock items	کم اسٹاک آئٹمز
+Highlighted rows are at or below their reorder level.	نمایاں قطاریں دوبارہ آرڈر کی سطح پر یا اس سے کم ہیں۔
+Low Stock / Reorder	کم اسٹاک / دوبارہ آرڈر
+Items to reorder	دوبارہ منگوانے والے آئٹمز
+In stock	اسٹاک میں
+Reorder level	دوبارہ آرڈر کی سطح
+Sold (30 days)	فروخت (30 دن)
+Suggested order	تجویز کردہ آرڈر
+Last cost	آخری لاگت
+Est. cost	اندازاً لاگت
+Out of stock	اسٹاک ختم
+Suggested order = enough for twice the reorder level or the last 30 days of sales, whichever is more.	تجویز کردہ آرڈر = دوبارہ آرڈر سطح کا دگنا یا پچھلے 30 دن کی فروخت، جو زیادہ ہو۔
+Item not found.	آئٹم نہیں ملا۔
+Stock Ledger — {0}	اسٹاک لیجر — {0}
+Code {0}, unit {1}	کوڈ {0}، یونٹ {1}
+Reference	حوالہ
+Balance	بقایا
+Value in	آمد مالیت
+Value out	خرچ مالیت
+Opening balance	ابتدائی بقایا
+Closing balance	اختتامی بقایا
+Dead Stock (no sale in {0} days)	رکا ہوا اسٹاک ({0} دن سے کوئی فروخت نہیں)
+Last sold	آخری فروخت
+Days	دن
+Value tied up	پھنسی ہوئی مالیت
+Qty change	مقدار میں تبدیلی
+Value change	مالیت میں تبدیلی
+Notes	نوٹس
+Purchase Register	خریداری رجسٹر
+Supplier	سپلائر
+Bill no.	بل نمبر
+Charges	اخراجات
+Cash purchase	نقد خریداری
+Purchase Returns	خریداری کی واپسی
+Refund	رقم واپسی
+Stock cost	اسٹاک لاگت
+Difference	فرق
+Expense Report	اخراجات رپورٹ
+By category	کیٹیگری کے لحاظ سے
+Entries	اندراجات
+Detail	تفصیل
+Account not found.	کھاتہ نہیں ملا۔
+{0} Book	{0} کھاتہ
+Transactions	لین دین
+Customer Receivables	گاہکوں سے وصولیاں
+Supplier Payables	سپلائرز کی ادائیگیاں
+Customers	گاہک
+Suppliers	سپلائرز
+Name	نام
+Phone	فون
+Receivable	قابل وصول
+Payable	قابل ادا
+Advance	ایڈوانس
+Credit limit	ادھار کی حد
+Last activity	آخری لین دین
+Total receivable	کل قابل وصول
+Total payable	کل قابل ادا
+Customers owing	مقروض گاہک
+Suppliers owed	واجب الادا سپلائرز
+Only parties with a non-zero balance are listed. Advance = amount paid in excess.	صرف وہی فریق دکھائے گئے جن کا بقایا صفر نہیں۔ ایڈوانس = زائد ادا شدہ رقم۔
+Not found.	نہیں ملا۔
+Debit (sale)	نام (فروخت)
+Debit (paid)	نام (ادائیگی)
+Credit (received)	جمع (وصولی)
+Credit (purchase)	جمع (خریداری)
+Balance (owes)	بقایا (ذمے)
+Balance (payable)	بقایا (قابل ادا)
+Shift Report	شفٹ رپورٹ
+Shifts	شفٹیں
+Cashier	کیشیئر
+Opened	کھولی
+Closed	بند کی
+Opening cash	ابتدائی نقد
+Expected	متوقع
+Counted	گنا گیا
+Short / excess	کم / زیادہ
+OPEN	کھلی
+Audit Log	آڈٹ لاگ
+Events	واقعات
+Action	عمل
+Details	تفصیلات
+Sale refunds	فروخت کی رقم واپسی
+Customer receipts	گاہکوں سے وصولی
+Supplier payments	سپلائرز کو ادائیگی
+Purchase return refunds	خریداری واپسی کی وصولی
+Transfer in	منتقلی آمد
+Transfer out	منتقلی روانگی
+Opening stock	ابتدائی اسٹاک
+Purchase return	خریداری واپسی
+Sale	فروخت
+Sale return	فروخت واپسی
+Adjustment (+)	ایڈجسٹمنٹ (+)
+Adjustment (−)	ایڈجسٹمنٹ (−)
+Unit change	یونٹ کی تبدیلی
+Adjustment	ایڈجسٹمنٹ
+Damaged	خراب
+Lost / stolen	گم / چوری
+Expired	ایکسپائر
+Count correction	گنتی کی درستی
+Internal use	اندرونی استعمال
+Found	ملا
+Other	دیگر
+General	عام
+Quantity for {0} must be greater than zero.	{0} کی مقدار صفر سے زیادہ ہونی چاہیے۔
+Value for {0} cannot be negative.	{0} کی مالیت منفی نہیں ہو سکتی۔
+Amounts cannot be negative.	رقم منفی نہیں ہو سکتی۔
+Cash account is missing.	نقد کھاتہ موجود نہیں۔
+Payment account not found.	ادائیگی کا کھاتہ نہیں ملا۔
+Account "{0}" is inactive.	کھاتہ "{0}" غیر فعال ہے۔
+Quantity for "{0}" must be greater than zero.	"{0}" کی مقدار صفر سے زیادہ ہونی چاہیے۔
+Quantity for "{0}" can have at most 3 decimal places.	"{0}" کی مقدار میں زیادہ سے زیادہ 3 اعشاریہ ہو سکتے ہیں۔
+"{0}" is sold in {1}; quantity must be a whole number.	"{0}" {1} میں بکتا ہے؛ مقدار پورا عدد ہونی چاہیے۔
+Username must be at least 3 characters.	یوزر نیم کم از کم 3 حروف کا ہو۔
+Full name is required.	پورا نام ضروری ہے۔
+This username is taken.	یہ یوزر نیم پہلے سے موجود ہے۔
+Password is required for a new user.	نئے صارف کے لیے پاس ورڈ ضروری ہے۔
+User not found.	صارف نہیں ملا۔
+At least one active administrator is required.	کم از کم ایک فعال ایڈمنسٹریٹر ضروری ہے۔
+Current password is incorrect.	موجودہ پاس ورڈ غلط ہے۔
+Choose a different password.	کوئی اور پاس ورڈ رکھیں۔
+Password must be at least 4 characters.	پاس ورڈ کم از کم 4 حروف کا ہو۔
+Stock qty	اسٹاک مقدار
+Negative stock	منفی اسٹاک
+Account balance	کھاتے کا بیلنس
+Customer balance	گاہک کا بقایا
+Supplier balance	سپلائر کا بقایا
+Invoice lines	انوائس کی لائنیں
+Invoice payments	انوائس کی ادائیگیاں
+Add at least one item.	کم از کم ایک آئٹم شامل کریں۔
+Supplier not found.	سپلائر نہیں ملا۔
+This supplier is inactive.	یہ سپلائر غیر فعال ہے۔
+Cost of "{0}" cannot be negative.	"{0}" کی لاگت منفی نہیں ہو سکتی۔
+Sale price of "{0}" cannot be negative.	"{0}" کی قیمت فروخت منفی نہیں ہو سکتی۔
+Discount and charges cannot be negative.	رعایت اور اخراجات منفی نہیں ہو سکتے۔
+Discount cannot be more than the purchase amount.	رعایت خریداری کی رقم سے زیادہ نہیں ہو سکتی۔
+Paid amount must be between 0 and {0}.	ادا شدہ رقم 0 اور {0} کے درمیان ہونی چاہیے۔
+Select a supplier to buy on credit, or pay the full amount.	ادھار خریداری کے لیے سپلائر منتخب کریں، یا پوری رقم ادا کریں۔
+Purchase from {0}	{0} سے خریداری
+Purchase, bill {0}	خریداری، بل {0}
+Enter the quantity to return.	واپسی کی مقدار لکھیں۔
+Purchase not found.	خریداری نہیں ملی۔
+Purchase line not found.	خریداری کی لائن نہیں ملی۔
+"{0}": only {1} can be returned.	"{0}": صرف {1} واپس ہو سکتے ہیں۔
+Enter a valid quantity for "{0}".	"{0}" کی درست مقدار لکھیں۔
+Return price cannot be negative.	واپسی قیمت منفی نہیں ہو سکتی۔
+Refund must be between 0 and {0}.	رقم واپسی 0 اور {0} کے درمیان ہو۔
+Without a supplier the full amount must be received back.	سپلائر کے بغیر پوری رقم واپس وصول ہونی چاہیے۔
+Return against {0}	{0} کے خلاف واپسی
+Unit name is required.	یونٹ کا نام ضروری ہے۔
+Unit symbol is required.	یونٹ کی علامت ضروری ہے۔
+A unit with this name already exists.	اس نام کا یونٹ پہلے سے موجود ہے۔
+Unit not found.	یونٹ نہیں ملا۔
+Some items in this unit have fractional stock. Decimal quantities cannot be turned off.	اس یونٹ کے کچھ آئٹمز کا اسٹاک اعشاریہ میں ہے۔ اعشاریہ بند نہیں ہو سکتا۔
+Category name is required.	کیٹیگری کا نام ضروری ہے۔
+A category with this name already exists.	اس نام کی کیٹیگری پہلے سے موجود ہے۔
+Category not found.	کیٹیگری نہیں ملی۔
+Could not generate a unique barcode. Try again.	منفرد بارکوڈ نہیں بن سکا۔ دوبارہ کوشش کریں۔
+Item code is required.	آئٹم کوڈ ضروری ہے۔
+Item name is required.	آئٹم کا نام ضروری ہے۔
+Sale price must be greater than zero.	قیمت فروخت صفر سے زیادہ ہونی چاہیے۔
+Cost price cannot be negative.	قیمت خرید منفی نہیں ہو سکتی۔
+Reorder level cannot be negative.	دوبارہ آرڈر کی سطح منفی نہیں ہو سکتی۔
+Maximum discount cannot be negative.	زیادہ سے زیادہ رعایت منفی نہیں ہو سکتی۔
+Maximum discount percent cannot be more than 100.	زیادہ سے زیادہ رعایت 100 فیصد سے زیادہ نہیں ہو سکتی۔
+Maximum discount cannot be more than the sale price.	زیادہ سے زیادہ رعایت قیمت فروخت سے زیادہ نہیں ہو سکتی۔
+Opening stock cannot be negative.	ابتدائی اسٹاک منفی نہیں ہو سکتا۔
+Code "{0}" is already used by another item.	کوڈ "{0}" کسی اور آئٹم کا ہے۔
+Barcode "{0}" is already used by another item.	بارکوڈ "{0}" کسی اور آئٹم کا ہے۔
+Select a unit.	یونٹ منتخب کریں۔
+Select a category.	کیٹیگری منتخب کریں۔
+Enter how many new units make one old unit (for example 12 when 1 box = 12 pcs).	لکھیں کہ ایک پرانا یونٹ کتنے نئے یونٹ کے برابر ہے (مثلاً 1 ڈبہ = 12 عدد ہو تو 12)۔
+The unit conversion can have at most 3 decimal places.	یونٹ تبدیلی میں زیادہ سے زیادہ 3 اعشاریہ ہو سکتے ہیں۔
+Stock {0} {1} × {2} = {3} {4}, which is not a whole number. Choose a unit that allows decimals or adjust the stock first.	اسٹاک {0} {1} × {2} = {3} {4}، جو پورا عدد نہیں۔ اعشاریہ والا یونٹ چنیں یا پہلے اسٹاک ایڈجسٹ کریں۔
+Quantity change cannot be zero.	مقدار میں تبدیلی صفر نہیں ہو سکتی۔
+Cost cannot be negative.	لاگت منفی نہیں ہو سکتی۔
+Bill discount cannot be negative.	بل پر رعایت منفی نہیں ہو سکتی۔
+Discount on "{0}" cannot be negative.	"{0}" پر رعایت منفی نہیں ہو سکتی۔
+Discount on "{0}" is more than its price.	"{0}" پر رعایت اس کی قیمت سے زیادہ ہے۔
+"{0}": max discount is {1} per unit	"{0}": زیادہ سے زیادہ رعایت {1} فی یونٹ
+Bill discount is more than allowed. Maximum: {0}.	بل پر رعایت حد سے زیادہ ہے۔ زیادہ سے زیادہ: {0}۔
+Bill discount cannot be more than the bill amount.	بل پر رعایت بل کی رقم سے زیادہ نہیں ہو سکتی۔
+Name is required.	نام ضروری ہے۔
+Credit limit cannot be negative.	ادھار کی حد منفی نہیں ہو سکتی۔
+You do not have permission to edit customers.	آپ کو گاہکوں میں ترمیم کی اجازت نہیں۔
+Amount must be greater than zero.	رقم صفر سے زیادہ ہونی چاہیے۔
+Payment received	ادائیگی وصول ہوئی
+Payment made	ادائیگی کی گئی
+Account name is required.	کھاتے کا نام ضروری ہے۔
+An account with this name already exists.	اس نام کا کھاتہ پہلے سے موجود ہے۔
+The main cash account cannot be deactivated.	مرکزی نقد کھاتہ غیر فعال نہیں ہو سکتا۔
+Opening balance cannot be negative.	ابتدائی بیلنس منفی نہیں ہو سکتا۔
+Choose two different accounts.	دو مختلف کھاتے منتخب کریں۔
+Not enough balance in {0}. Available: {1}.	{0} میں بیلنس کافی نہیں۔ دستیاب: {1}۔
+Unsupported transaction type.	غیر معاون لین دین۔
+This category already exists.	یہ کیٹیگری پہلے سے موجود ہے۔
+Select an expense category.	خرچ کی کیٹیگری منتخب کریں۔
+Expense not found.	خرچ نہیں ملا۔
+Only today's expenses can be deleted.	صرف آج کے اخراجات حذف ہو سکتے ہیں۔
+Expense ledger entry is missing.	خرچ کا کھاتہ اندراج موجود نہیں۔
+Cash cannot be negative.	نقد منفی نہیں ہو سکتا۔
+A shift is already open.	ایک شفٹ پہلے سے کھلی ہے۔
+Cash excess at shift opening	شفٹ کھلتے وقت نقد زیادہ
+Cash short at shift opening	شفٹ کھلتے وقت نقد کم
+Shift not found.	شفٹ نہیں ملی۔
+No shift is open.	کوئی شفٹ کھلی نہیں۔
+Only the cashier who opened this shift or a manager can close it.	یہ شفٹ صرف اسے کھولنے والا کیشیئر یا منیجر بند کر سکتا ہے۔
+Cash excess at shift closing	شفٹ بند ہوتے وقت نقد زیادہ
+Cash short at shift closing	شفٹ بند ہوتے وقت نقد کم
+The bill is empty.	بل خالی ہے۔
+No shift is open. Open a shift before selling.	کوئی شفٹ کھلی نہیں۔ فروخت سے پہلے شفٹ کھولیں۔
+"{0}" is inactive and cannot be sold.	"{0}" غیر فعال ہے اور فروخت نہیں ہو سکتا۔
+"{0}" has no sale price.	"{0}" کی قیمت فروخت نہیں ہے۔
+Payment amounts cannot be negative.	ادائیگی کی رقم منفی نہیں ہو سکتی۔
+Card/bank payment cannot be more than the bill. Only cash can have change.	کارڈ/بینک ادائیگی بل سے زیادہ نہیں ہو سکتی۔ بقایا صرف نقد میں دیا جاتا ہے۔
+Customer not found.	گاہک نہیں ملا۔
+This customer is inactive.	یہ گاہک غیر فعال ہے۔
+Payment is short by {0}. Select a customer to sell on credit.	ادائیگی {0} کم ہے۔ ادھار فروخت کے لیے گاہک منتخب کریں۔
+Sale to {0}	{0} کو فروخت
+Invoice not found.	انوائس نہیں ملی۔
+Invoice line not found.	انوائس کی لائن نہیں ملی۔
+Refund price cannot be negative.	واپسی قیمت منفی نہیں ہو سکتی۔
+Without a customer the full amount must be refunded.	گاہک کے بغیر پوری رقم واپس کرنی ہوگی۔
+Cash	نقد
+Bank / Card	بینک / کارڈ
+The selected file is not a valid POS backup.	منتخب فائل درست بیک اپ نہیں ہے۔
+You do not have permission for this action.	آپ کو اس کام کی اجازت نہیں۔
+Credit customers, what they owe you, and payments received.	ادھار گاہک، ان کے ذمے رقم اور وصول شدہ ادائیگیاں۔
+Suppliers, what you owe them, and payments made.	سپلائرز، ان کا بقایا اور کی گئی ادائیگیاں۔
+New supplier	نیا سپلائر
+RECEIVABLE	قابل وصول
+PAYABLE	قابل ادا
+Receive payment	ادائیگی وصول کریں
+Pay supplier	سپلائر کو ادائیگی
+Receive from {0}	{0} سے وصولی
+Pay {0}	{0} کو ادائیگی
+Receive	وصول کریں
+Received into	کس کھاتے میں وصول
+Note	نوٹ
+An amount larger than the balance is kept as an advance.	بقایا سے زیادہ رقم ایڈوانس کے طور پر رکھی جاتی ہے۔
+An amount larger than the balance is recorded as an advance to the supplier.	بقایا سے زیادہ رقم سپلائر کو ایڈوانس کے طور پر درج ہوتی ہے۔
+Choose an account.	کھاتہ منتخب کریں۔
+Mobile wallet	موبائل والٹ
+Edit {0}	{0} میں ترمیم
+A bank account, card machine or mobile wallet that receives or pays money.	بینک اکاؤنٹ، کارڈ مشین یا موبائل والٹ جس میں رقم آتی یا جاتی ہے۔
+Add a second account first (for example a bank account).	پہلے دوسرا کھاتہ شامل کریں (مثلاً بینک اکاؤنٹ)۔
+Transfer money	رقم منتقل کریں
+For example: cash deposited into the bank, or cash withdrawn from the bank.	مثلاً: نقد بینک میں جمع کرایا، یا بینک سے نکالا۔
+Choose the source account.	جس کھاتے سے رقم جائے وہ منتخب کریں۔
+Choose the destination account.	جس کھاتے میں رقم آئے وہ منتخب کریں۔
+All categories	تمام کیٹیگریز
+Paid today from the selected account. It is deducted from that account's balance and shown in Profit & Loss.	آج منتخب کھاتے سے ادا کیا گیا۔ یہ اس کھاتے کے بیلنس سے کٹتا ہے اور نفع و نقصان میں ظاہر ہوتا ہے۔
+Choose a category.	کیٹیگری منتخب کریں۔
+{0} has only {1}. Record this expense anyway? The balance will go negative.	{0} میں صرف {1} ہیں۔ پھر بھی خرچ درج کریں؟ بیلنس منفی ہو جائے گا۔
+Delete {0} ({1})? The amount goes back to {2}.	{0} ({1}) حذف کریں؟ رقم {2} میں واپس چلی جائے گی۔
+Delete expense	خرچ حذف کریں
+Delete	حذف کریں
+Keep	رہنے دیں
+New expense category	خرچ کی نئی کیٹیگری
+Shop name is required.	دکان کا نام ضروری ہے۔
+Label width must be between 20 and 120 mm.	لیبل کی چوڑائی 20 سے 120 ملی میٹر کے درمیان ہو۔
+Label height must be between 10 and 100 mm.	لیبل کی اونچائی 10 سے 100 ملی میٹر کے درمیان ہو۔
+Choose a picture for the logo first, or pick another logo option.	پہلے لوگو کے لیے تصویر منتخب کریں، یا لوگو کا کوئی اور انتخاب کریں۔
+Settings saved. The app will now restart in the new language.	ترتیبات محفوظ ہو گئیں۔ پروگرام اب نئی زبان میں دوبارہ شروع ہوگا۔
+Settings saved.	ترتیبات محفوظ ہو گئیں۔
+Choose folder	فولڈر منتخب کریں
+Backup saved:\n{0}	بیک اپ محفوظ ہو گیا:\n{0}
+A copy was also written to {0} if that drive is connected.	اگر ڈرائیو لگی ہے تو ایک کاپی {0} میں بھی محفوظ ہوئی۔
+Select a backup in the list first, or use "Restore from file…".	پہلے فہرست سے بیک اپ منتخب کریں، یا "فائل سے بحال کریں…" استعمال کریں۔
+Restore complete. The program will now restart.	بحالی مکمل۔ پروگرام اب دوبارہ شروع ہوگا۔
+Checked {0}: all stock, account and party balances match their ledgers.	جانچ {0}: تمام اسٹاک، کھاتوں اور فریقین کے بیلنس درست ہیں۔
+Everything matches. Stock, cash/bank and customer/supplier balances agree with their ledgers.	سب درست ہے۔ اسٹاک، نقد/بینک اور گاہک/سپلائر کے بیلنس کھاتوں سے ملتے ہیں۔
+{0} difference(s) found.	{0} فرق ملے۔
+{0} cached balance(s) differ from the ledger:\n\n{1}\n\nRepair now? Cached balances will be rebuilt from the ledgers (a backup is made first).	{0} بیلنس کھاتوں سے مختلف ہیں:\n\n{1}\n\nابھی درست کریں؟ بیلنس کھاتوں سے دوبارہ بنیں گے (پہلے بیک اپ بنے گا)۔
+Repaired {0} balance(s) at {1}.	{1} پر {0} بیلنس درست کیے گئے۔
+Invoices that contain {0} ({1}) — all dates	وہ انوائس جن میں {0} ({1}) ہے — تمام تاریخیں
+Find invoice	انوائس تلاش کریں
+Scan the receipt barcode or type the invoice number	رسید کا بارکوڈ اسکین کریں یا انوائس نمبر لکھیں
+Invoice "{0}" was not found.	انوائس "{0}" نہیں ملی۔
+No shift is open. Count the cash in the drawer and open a shift to start selling.	کوئی شفٹ کھلی نہیں۔ دراز کا نقد گنیں اور فروخت شروع کرنے کے لیے شفٹ کھولیں۔
+Shift opened by {0} at {1}. {2} invoice(s).	شفٹ {0} نے {1} پر کھولی۔ {2} انوائس۔
+Cash matches exactly.	نقد بالکل درست ہے۔
+Excess {0}	زیادہ {0}
+Short {0}	کم {0}
+Count the cash in the drawer and enter the amount.	دراز کا نقد گنیں اور رقم لکھیں۔
+The books show {0} in cash but you counted {1}.	حساب میں نقد {0} ہے لیکن آپ نے {1} گنا۔
+Shift opened. You can start selling.	شفٹ کھل گئی۔ آپ فروخت شروع کر سکتے ہیں۔
+Close the shift with {0} counted?	{0} گنے ہوئے نقد کے ساتھ شفٹ بند کریں؟
+Shift closed. Open today's Daily Report?	شفٹ بند ہو گئی۔ آج کی روزانہ رپورٹ کھولیں؟
+Shift closed	شفٹ بند
+Open report	رپورٹ کھولیں
+Not now	ابھی نہیں
+No shift open	کوئی شفٹ کھلی نہیں
+Shift open since {0}	شفٹ {0} سے کھلی ہے
+There are items in the current bill. Sign out anyway? The bill will be lost.	موجودہ بل میں آئٹمز ہیں۔ پھر بھی سائن آؤٹ کریں؟ بل ختم ہو جائے گا۔
+Your password has been changed.	آپ کا پاس ورڈ تبدیل ہو گیا۔
+Choose item…	آئٹم منتخب کریں…
+Choose customer or supplier…	گاہک یا سپلائر منتخب کریں…
+Choose an item.	آئٹم منتخب کریں۔
+Choose a customer or supplier.	گاہک یا سپلائر منتخب کریں۔
+'From' date is after 'To' date.	'سے' کی تاریخ 'تک' کی تاریخ کے بعد ہے۔
+max {0}	زیادہ سے زیادہ {0}
+{0} · {1} item(s)	{0} · {1} آئٹم
+Cash sale	نقد فروخت
+{0}  ·  Balance {1}	{0}  ·  بقایا {1}
+/ limit {0}	/ حد {0}
+No shift is open. Open a shift to start selling (Shift / Day Close).	کوئی شفٹ کھلی نہیں۔ فروخت کے لیے شفٹ کھولیں (شفٹ / دن بند)۔
+Return saved for {0}. Stock updated.	{0} کی واپسی محفوظ ہو گئی۔ اسٹاک اپ ڈیٹ ہو گیا۔
+No item found for "{0}".	"{0}" کا کوئی آئٹم نہیں ملا۔
+Open a shift before selling.	فروخت سے پہلے شفٹ کھولیں۔
+Low stock: {0} will have {1} {2} left (reorder level {3}).	کم اسٹاک: {0} کے {1} {2} باقی رہ جائیں گے (دوبارہ آرڈر سطح {3})۔
+Quantity must be more than zero	مقدار صفر سے زیادہ ہو
+Whole numbers only	صرف پورے عدد
+Only {0} in stock	اسٹاک میں صرف {0}
+Max discount {0}/unit	زیادہ سے زیادہ رعایت {0}/یونٹ
+Only {0} of "{1}" in stock.	"{1}" کے صرف {0} اسٹاک میں ہیں۔
+Quantity	مقدار
+{0} ({1}) — in stock {2}	{0} ({1}) — اسٹاک میں {2}
+"{0}" cannot be discounted.	"{0}" پر رعایت نہیں دی جا سکتی۔
+Line discount	لائن رعایت
+Invalid discount.	غلط رعایت۔
+Discount on "{0}" is above the allowed maximum of {1}.	"{0}" پر رعایت مقررہ حد {1} سے زیادہ ہے۔
+Bill discount is above the allowed maximum of {0}.	بل پر رعایت مقررہ حد {0} سے زیادہ ہے۔
+Bill put on hold. Press F8 to recall it.	بل روک لیا گیا۔ واپس لانے کے لیے F8 دبائیں۔
+No bills on hold.	کوئی بل رکا ہوا نہیں۔
+Put the current bill on hold and recall the selected one?	موجودہ بل روک کر منتخب بل واپس لائیں؟
+Remove all items from this bill?	اس بل سے تمام آئٹمز ہٹا دیں؟
+Scan an item first.	پہلے آئٹم اسکین کریں۔
+Max discount	زیادہ سے زیادہ رعایت
+Discount not allowed	رعایت کی اجازت نہیں
+As administrator you can override the discount limits. This will be recorded in the audit log.	ایڈمنسٹریٹر کے طور پر آپ رعایت کی حد سے تجاوز کر سکتے ہیں۔ یہ آڈٹ لاگ میں درج ہوگا۔
+The sale was saved, but the receipt could not be printed:	فروخت محفوظ ہو گئی، لیکن رسید پرنٹ نہیں ہو سکی:
+Low stock:	کم اسٹاک:
+{0} ({1} left)	{0} ({1} باقی)
+{0} saved. Give change: {1}	{0} محفوظ ہو گیا۔ بقایا واپس دیں: {1}
+{0} saved.	{0} محفوظ ہو گیا۔
+Category name	کیٹیگری کا نام
+Rename category	کیٹیگری کا نام بدلیں
+New unit	نیا یونٹ
+Edit unit	یونٹ میں ترمیم
+Allow decimal quantities (e.g. 1.250 kg)	اعشاریہ مقدار کی اجازت (مثلاً 1.250 کلو)
+Username	یوزر نیم
+Full name	پورا نام
+Role	کردار
+Password	پاس ورڈ
+New password (leave empty to keep)	نیا پاس ورڈ (پرانا رکھنے کے لیے خالی چھوڑیں)
+Active (can sign in)	فعال (سائن ان کر سکتا ہے)
+If you set a new password the user must change it at next sign-in.	نیا پاس ورڈ رکھنے پر صارف کو اگلی بار سائن ان پر اسے بدلنا ہوگا۔
+You cannot deactivate your own account.	آپ اپنا اکاؤنٹ غیر فعال نہیں کر سکتے۔
+DUPLICATE COPY	نقل
+CREDIT INVOICE	ادھار انوائس
+SALE RECEIPT	فروخت رسید
+Rate	ریٹ
+Bring this receipt. We scan this code to find your invoice.	یہ رسید ساتھ لائیں۔ ہم یہ کوڈ اسکین کر کے آپ کی انوائس نکالتے ہیں۔
+Returns & exchange	واپسی اور تبدیلی
+Cash received	وصول شدہ نقد
+Change returned	واپس دی گئی رقم
+On account (credit)	کھاتے میں (ادھار)
+Previous balance	سابقہ بقایا
+This invoice (credit)	یہ انوائس (ادھار)
+Balance now	موجودہ بقایا
+Net after returns	واپسی کے بعد خالص
+You saved	آپ کی بچت
+Printed	پرنٹ
+Receipt	رسید
+Nothing to print.	پرنٹ کرنے کو کچھ نہیں۔
+{0}    ·    Printed {1} by {2}	{0}    ·    پرنٹ {1} از {2}
+There are items in the current bill. Close the application anyway?	موجودہ بل میں آئٹمز ہیں۔ پھر بھی پروگرام بند کریں؟
+A shift is still open. You can close the shift from "Shift / Day Close" to count the cash.\n\nExit anyway?	شفٹ ابھی کھلی ہے۔ نقد گننے کے لیے "شفٹ / دن بند" سے شفٹ بند کریں۔\n\nپھر بھی باہر نکلیں؟
+Shift still open	شفٹ ابھی کھلی ہے
+Exit	باہر نکلیں
+Stay	رکیں
+{0}   ·   generated {1}	{0}   ·   تیار {1}
+Choose customer	گاہک منتخب کریں
+Choose supplier	سپلائر منتخب کریں
+·  Credit {0}	·  ادھار {0}
+·  Change {0}	·  بقایا واپس {0}
+·  Returned {0}	·  واپس شدہ {0}
+·  Discount {0}	·  رعایت {0}
+Invalid quantity for {0}.	{0} کی مقدار غلط ہے۔
+Enter the quantity to return in the RETURN QTY column.	'واپسی مقدار' کالم میں واپسی کی مقدار لکھیں۔
+Return {0} item line(s) worth {1}, {2}?\n\nStock will be added back.	{1} مالیت کی {0} لائنیں واپس کریں، {2}؟\n\nاسٹاک واپس شامل ہو جائے گا۔
+Confirm return	واپسی کی تصدیق
+Return {0} saved.	واپسی {0} محفوظ ہو گئی۔
+Give back {0}.	{0} واپس دیں۔
+{0} deducted from the customer's balance.	{0} گاہک کے بقایا سے منہا ہو گئے۔
+Walk-in customer — full payment required	عام گاہک — پوری ادائیگی ضروری
+{0} · balance {1}	{0} · بقایا {1}
+· limit {0}	· حد {0}
+For security, please replace the default password before you continue.	حفاظت کے لیے آگے بڑھنے سے پہلے ڈیفالٹ پاس ورڈ تبدیل کریں۔
+{0} item(s)	{0} آئٹم
+Saved to\n{0}\n\nOpen it now?	محفوظ ہوا:\n{0}\n\nابھی کھولیں؟
+Exported	محفوظ ہو گیا
+Open	کھولیں
+Discard this purchase?	یہ خریداری ختم کریں؟
+Discard	ختم کریں
+Keep editing	ترمیم جاری رکھیں
+"{0}" is inactive. Activate it in Items first.	"{0}" غیر فعال ہے۔ پہلے آئٹمز میں فعال کریں۔
+{0}  ·  balance {1}	{0}  ·  بقایا {1}
+"{0}": enter a quantity greater than zero.	"{0}": صفر سے زیادہ مقدار لکھیں۔
+"{0}": enter a valid cost.	"{0}": درست لاگت لکھیں۔
+"{0}": enter a valid sale price.	"{0}": درست قیمت فروخت لکھیں۔
+"{0}" sale price {1} is below its cost {2}. Continue anyway?	"{0}" کی قیمت فروخت {1} اس کی لاگت {2} سے کم ہے۔ پھر بھی جاری رکھیں؟
+{0} saved. {1} item(s), total {2}.	{0} محفوظ ہو گیا۔ {1} آئٹم، کل {2}۔
+{0} added to the supplier's balance.	{0} سپلائر کے بقایا میں شامل ہو گئے۔
+Choose the item being returned.	واپس آنے والا آئٹم منتخب کریں۔
+Return {0} × {1} for {2}?	{0} × {1} واپس کریں، {2} میں؟
+Current stock: {0} {1}	موجودہ اسٹاک: {0} {1}
+·  average cost {0}	·  اوسط لاگت {0}
+COUNTED QUANTITY ON SHELF	شیلف پر گنی گئی مقدار
+QUANTITY TO ADD	شامل کرنے والی مقدار
+Enter a valid quantity.	درست مقدار لکھیں۔
+The counted quantity equals the current stock. Nothing to adjust.	گنی گئی مقدار موجودہ اسٹاک کے برابر ہے۔ ایڈجسٹ کرنے کو کچھ نہیں۔
+(value {0})	(مالیت {0})
+{0} · by {1}	{0} · از {1}
+· bill {0}	· بل {0}
+"{0}": return between 0 and {1}.	"{0}": واپسی 0 اور {1} کے درمیان ہو۔
+Return {0} item(s) worth {1} to the supplier?	{1} مالیت کے {0} آئٹم سپلائر کو واپس کریں؟
+{0} received back.	{0} واپس وصول ہو گئے۔
+{0} deducted from the supplier's balance.	{0} سپلائر کے بقایا سے منہا ہو گئے۔
+{0} saved. Stock reduced.	{0} محفوظ ہو گیا۔ اسٹاک کم ہو گیا۔
+A4 sheet (choose printer when printing)	A4 شیٹ (پرنٹ کرتے وقت پرنٹر چنیں)
+{0} label(s)	{0} لیبل
+New {0}	نیا {0}
+OPENING BALANCE (CUSTOMER OWES YOU)	ابتدائی بقایا (گاہک کے ذمے)
+OPENING BALANCE (YOU OWE SUPPLIER)	ابتدائی بقایا (سپلائر کا آپ کے ذمے)
+Old balance carried from before this system. Use a minus sign for an advance. Only managers can set this.	اس سسٹم سے پہلے کا پرانا بقایا۔ ایڈوانس کے لیے منفی نشان لگائیں۔ صرف منیجر درج کر سکتا ہے۔
+Edit item	آئٹم میں ترمیم
+AVERAGE COST (from purchases)	اوسط لاگت (خریداری سے)
+Cashiers cannot give any discount on this item.	کیشیئر اس آئٹم پر کوئی رعایت نہیں دے سکتے۔
+Profit at full price: {0} ({1}%)  ·  at minimum price: {2}	پوری قیمت پر منافع: {0} ({1}%)  ·  کم از کم قیمت پر: {2}
+Change unit	یونٹ تبدیل کریں
+1 {0} = how many {1}?	1 {0} = کتنے {1}؟
+The sale price is still {0} per {1}. Is that correct for the new unit?	قیمت فروخت ابھی بھی {0} فی {1} ہے۔ کیا نئے یونٹ کے لیے یہ درست ہے؟
+Check the price	قیمت چیک کریں
+Yes, save	ہاں، محفوظ کریں
+No, let me fix it	نہیں، درست کرتا ہوں
+The cost price is higher than the sale price. Save anyway?	قیمت خرید قیمت فروخت سے زیادہ ہے۔ پھر بھی محفوظ کریں؟
+Opening stock has no cost price, so its value and profit will be wrong. Save anyway?	ابتدائی اسٹاک کی قیمت خرید نہیں، اس لیے مالیت اور منافع غلط ہوں گے۔ پھر بھی محفوظ کریں؟
+Not signed in.	سائن ان نہیں۔
+{0}: "{1}" is not a valid number.	{0}: "{1}" درست عدد نہیں۔
+Warning	انتباہ
+Please confirm	براہ کرم تصدیق کریں
+Yes	ہاں
+No	نہیں
+Enter a valid number.	درست عدد لکھیں۔
+OK	ٹھیک ہے
+Information	معلومات
+Done	ہو گیا
+Cannot continue	آگے نہیں بڑھ سکتے
+Unexpected error	غیر متوقع خرابی
+Error	خرابی
+Something went wrong and the action was not completed. Nothing was saved partially.	کچھ غلط ہو گیا اور کام مکمل نہیں ہوا۔ کچھ بھی ادھورا محفوظ نہیں ہوا۔
+Details were written to the error log.	تفصیل ایرر لاگ میں لکھ دی گئی۔
+Details were saved in:	تفصیل یہاں محفوظ ہوئی:
+You can reprint it from Sales & Returns.	آپ اسے 'فروخت اور واپسی' سے دوبارہ پرنٹ کر سکتے ہیں۔
+of which card / bank	جس میں سے کارڈ / بینک
+of which on credit	جس میں سے ادھار
+(Ask / Windows default)	(پوچھیں / ونڈوز ڈیفالٹ)
+A backup of the current data is made first. The program will restart.	پہلے موجودہ ڈیٹا کا بیک اپ بنے گا۔ پروگرام دوبارہ شروع ہوگا۔
+Accounts	کھاتے
+Admin: everything, including users, settings, discount override and backups.	ایڈمن: سب کچھ، بشمول صارفین، ترتیبات، رعایت کی حد سے تجاوز اور بیک اپ۔
+Administrator	ایڈمنسٹریٹر
+Manager	منیجر
+All money in and out of an account with running balance.	کھاتے کی تمام آمد و خرچ، جاری بیلنس کے ساتھ۔
+All purchases with discount, charges and payment.	تمام خریداری، رعایت، اخراجات اور ادائیگی کے ساتھ۔
+All returns with refund method.	تمام واپسیاں، رقم واپسی کے طریقے کے ساتھ۔
+Backup file not found.	بیک اپ فائل نہیں ملی۔
+Barcode labels	بارکوڈ لیبل
+Card / bank amount cannot be more than the bill. Change is only given in cash.	کارڈ / بینک رقم بل سے زیادہ نہیں ہو سکتی۔ بقایا صرف نقد میں ملتا ہے۔
+Cash / Bank Book	نقد / بینک کھاتہ
+Cashier: point of sale, customers, receiving payments and own shift only.	کیشیئر: صرف کاؤنٹر، گاہک، وصولی اور اپنی شفٹ۔
+Change can only be given from cash.	بقایا صرف نقد سے دیا جا سکتا ہے۔
+Choose backup file	بیک اپ فائل منتخب کریں
+Choose logo picture	لوگو کی تصویر منتخب کریں
+Choose the card / bank account.	کارڈ / بینک کھاتہ منتخب کریں۔
+Complete day book: cash opening/closing, sales, profit, stock, expenses.	مکمل روزنامچہ: ابتدائی/اختتامی نقد، فروخت، منافع، اسٹاک، اخراجات۔
+Cost price	قیمت خرید
+Counted cash	گنا گیا نقد
+Customer / Supplier Ledger	گاہک / سپلائر کھاتہ
+Daily Report	روزانہ رپورٹ
+Damage, loss and count corrections.	خرابی، نقصان اور گنتی کی درستیاں۔
+Dashboard	ڈیش بورڈ
+Dead Stock	رکا ہوا اسٹاک
+Enter valid amounts.	درست رقم لکھیں۔
+Enter your username.	اپنا یوزر نیم لکھیں۔
+Every invoice with discount, cost, profit and payment.	ہر انوائس، رعایت، لاگت، منافع اور ادائیگی کے ساتھ۔
+Every movement of one item with running balance.	ایک آئٹم کی ہر آمد و رفت، جاری بیلنس کے ساتھ۔
+Expected cash in drawer	دراز میں متوقع نقد
+Expenses by category and detail.	کیٹیگری اور تفصیل کے لحاظ سے اخراجات۔
+Goods returned to suppliers.	سپلائرز کو واپس کیا گیا مال۔
+Income that is not from selling items, for example a repair charge or commission. Counted in profit.	وہ آمدنی جو مال بیچنے سے نہیں، مثلاً مرمت کی اجرت یا کمیشن۔ منافع میں شامل۔
+Incorrect username or password, or the account is disabled.	یوزر نیم یا پاس ورڈ غلط ہے، یا اکاؤنٹ بند ہے۔
+Integrity check	ڈیٹا کی جانچ
+Invoices, sales and discounts per cashier.	ہر کیشیئر کی انوائس، فروخت اور رعایت۔
+Item Stock Ledger	آئٹم اسٹاک لیجر
+Items at or below their reorder level.	وہ آئٹمز جو دوبارہ آرڈر کی سطح پر یا اس سے کم ہیں۔
+Items in stock with no sale for a number of days.	اسٹاک میں موجود آئٹمز جن کی کئی دن سے فروخت نہیں ہوئی۔
+Jutt Workshop tractor (built-in)	جٹ ورکشاپ ٹریکٹر (پہلے سے موجود)
+Language	زبان
+Logins, price changes, overrides and other sensitive actions.	سائن ان، قیمت کی تبدیلیاں، حد سے تجاوز اور دیگر اہم کام۔
+Maintenance	دیکھ بھال
+Manager: items, purchases, stock, suppliers, expenses, accounts and all reports.	منیجر: آئٹمز، خریداری، اسٹاک، سپلائرز، اخراجات، کھاتے اور تمام رپورٹس۔
+Maximum discount	زیادہ سے زیادہ رعایت
+Money the owner puts into the business (capital). Not counted as profit.	مالک کی کاروبار میں ڈالی گئی رقم (سرمایہ)۔ منافع میں شامل نہیں۔
+Money the owner takes out for personal use (drawings). Not an expense.	مالک کی ذاتی استعمال کے لیے نکالی گئی رقم۔ یہ خرچ نہیں۔
+My own picture	اپنی تصویر
+Net sales, cost of goods, gross and net profit for any period.	کسی بھی مدت کی خالص فروخت، مال کی لاگت، مجموعی اور خالص منافع۔
+No logo	کوئی لوگو نہیں
+On-hand quantity, average cost, stock value and sale value.	موجود مقدار، اوسط لاگت، اسٹاک مالیت اور فروخت مالیت۔
+Opening, expected and counted cash for each shift.	ہر شفٹ کا ابتدائی، متوقع اور گنا گیا نقد۔
+Opening, in, out and closing quantity and value per item.	ہر آئٹم کی ابتدائی، آمد، خرچ اور اختتامی مقدار و مالیت۔
+Point of Sale	کاؤنٹر (فروخت)
+Printer problem	پرنٹر کا مسئلہ
+Quantity, sales, cost, profit and margin per item.	ہر آئٹم کی مقدار، فروخت، لاگت، منافع اور شرح۔
+Remember to set the sale price and reorder level for the new unit. Old invoices keep their unit and can still be returned.	نئے یونٹ کے لیے قیمت فروخت اور دوبارہ آرڈر کی سطح درست کرنا یاد رکھیں۔ پرانی انوائس اپنے یونٹ میں رہتی ہیں اور واپس ہو سکتی ہیں۔
+Restore	بحال کریں
+Restore backup	بیک اپ بحال کریں
+Sales and profit grouped by category.	کیٹیگری کے لحاظ سے فروخت اور منافع۔
+Statement with opening and closing balance.	ابتدائی اور اختتامی بقایا کے ساتھ گوشوارہ۔
+Stock Summary (Opening/Closing)	اسٹاک خلاصہ (ابتدائی/اختتامی)
+Summary	خلاصہ
+Thank you for your business! Keep this receipt for returns.	خریداری کا شکریہ! واپسی کے لیے یہ رسید سنبھال کر رکھیں۔
+The database could not be opened.	ڈیٹا بیس نہیں کھل سکا۔
+The main window could not be opened.	مرکزی ونڈو نہیں کھل سکی۔
+The new passwords do not match.	نئے پاس ورڈ آپس میں نہیں ملتے۔
+Too many failed attempts. Wait a few seconds and try again.	بہت زیادہ ناکام کوششیں۔ چند سیکنڈ رک کر دوبارہ کوشش کریں۔
+Total sales (all methods)	کل فروخت (تمام طریقے)
+Value	مالیت
+What each customer owes.	ہر گاہک کے ذمے کتنا ہے۔
+What the shop owes each supplier.	دکان کے ذمے ہر سپلائر کا کتنا ہے۔
+− Expenses	− اخراجات
+− Other cash out	− دیگر نقد خرچ
+− Purchases & supplier payments	− خریداری اور سپلائر ادائیگیاں
+− Refunds	− رقم واپسی
++ Cash sales	+ نقد فروخت
++ Other cash in	+ دیگر نقد آمد
++ Received from customers	+ گاہکوں سے وصولی
+Paid at sale	فروخت کے وقت ادا
+Paid with purchase	خریداری کے ساتھ ادا
+Purchase return refund	خریداری واپسی کی رقم
+Received back	واپس وصول
+Refund paid	رقم واپس کی گئی
+Refund received	رقم واپس وصول ہوئی
+Sale invoice	فروخت انوائس
+Override	حد سے تجاوز
+Recalculates every item's stock and value, every account balance and every customer/supplier balance from the ledgers and compares them with the stored figures.	ہر آئٹم کا اسٹاک و مالیت، ہر کھاتے کا بیلنس اور ہر گاہک/سپلائر کا بقایا کھاتوں سے دوبارہ گن کر محفوظ اعداد سے ملاتا ہے۔
+Record damaged, lost or expired stock, or correct the quantity after a physical count. Adjustments are valued at average cost and appear in Profit & Loss.	خراب، گم یا ایکسپائر اسٹاک درج کریں، یا گنتی کے بعد مقدار درست کریں۔ ایڈجسٹمنٹ اوسط لاگت پر ہوتی ہے اور نفع و نقصان میں ظاہر ہوتی ہے۔
+lines ·	لائنیں ·
+· change	· بقایا واپس
+Label {0} × {1} mm ·	لیبل {0} × {1} ملی میٹر ·
+e.g. E:\POS Backups	مثلاً E:\POS Backups
+Positive	مثبت
+paid back from {0}	{0} سے رقم واپس
+deducted from {0}'s balance	{0} کے بقایا سے منہا

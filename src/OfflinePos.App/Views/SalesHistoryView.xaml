@@ -30,12 +30,20 @@
                     <DatePicker SelectedDate="{Binding From}" Width="140" />
                     <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="14,0,8,0" />
                     <DatePicker SelectedDate="{Binding To}" Width="140" />
-                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input.Search}" Width="240" Margin="14,0,0,0" Tag="Invoice no. or customer">
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input.Search}" Width="300" Margin="14,0,0,0" Tag="Scan receipt or item, or type invoice / customer">
                         <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding LoadCommand}" /></TextBox.InputBindings>
                     </TextBox>
                     <Button Content="Search" Style="{StaticResource Btn.Dark}" Margin="10,0,0,0" Command="{Binding LoadCommand}" />
                     <Button Content="Today" Style="{StaticResource Btn.Ghost}" Margin="4,0,0,0" Command="{Binding TodayCommand}" />
                 </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Background="{StaticResource Brush.InfoSoft}" CornerRadius="8" Padding="12,8" Margin="0,0,0,12"
+                Visibility="{Binding ItemFilterText, Converter={StaticResource HasValueToVis}}">
+            <DockPanel>
+                <TextBlock Text="&#xE8F1;" Style="{StaticResource Text.Icon}" FontSize="14" Foreground="{StaticResource Brush.Info}" Margin="0,0,10,0" />
+                <TextBlock Text="{Binding ItemFilterText}" Foreground="{StaticResource Brush.Info}" FontWeight="SemiBold" VerticalAlignment="Center" />
             </DockPanel>
         </Border>
 

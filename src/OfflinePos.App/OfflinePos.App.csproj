@@ -17,11 +17,13 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\OfflinePos.Core\OfflinePos.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <EmbeddedResource Include="Strings.ur.txt" LogicalName="OfflinePos.App.Strings.ur.txt" />
   </ItemGroup>
 </Project>
