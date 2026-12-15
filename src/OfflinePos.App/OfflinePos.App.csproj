@@ -24,6 +24,6 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
-    <EmbeddedResource Include="Strings.ur.txt" LogicalName="OfflinePos.App.Strings.ur.txt" />
+    <EmbeddedResource Include="Lang-Urdu.txt" LogicalName="OfflinePos.App.Lang-Urdu.txt" WithCulture="false" />
   </ItemGroup>
 </Project>

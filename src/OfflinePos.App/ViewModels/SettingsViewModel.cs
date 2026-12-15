@@ -38,6 +38,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     public const string LogoNone = "No logo";
     public const string LangEnglish = "English";
     public const string LangUrdu = "اردو (Urdu)";
+    public Session S => Session;
     public ObservableCollection<string> LogoModes { get; } = new() { LogoBuiltIn, LogoCustom, LogoNone };
     public ObservableCollection<string> Languages { get; } = new() { LangEnglish, LangUrdu };
 

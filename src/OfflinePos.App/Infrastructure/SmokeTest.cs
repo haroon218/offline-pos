@@ -185,6 +185,13 @@ public static class SmokeTest
             int itemId = 0, item2 = 0, customerId = 0, supplierId = 0, saleId = 0, purchaseId = 0;
             int cashId = AppHost.Accounts.GetAccounts().First(a => a.IsSystem).Id;
 
+            Step("language", () =>
+            {
+                Line($"   language={Loc.Language} strings={Loc.Count} rtl={Application.Current.MainWindow?.FlowDirection}");
+                if (Language == "ur" && (Loc.Count < 500 || Application.Current.MainWindow?.FlowDirection != FlowDirection.RightToLeft))
+                    Errors.Add("[language] Urdu was requested but the translation did not load");
+                if (Language == "ur" && Loc.T("Dashboard") == "Dashboard") Errors.Add("[language] 'Dashboard' is not translated");
+            }, 10);
             Step("seed data", () =>
             {
                 AppHost.Shifts.Open(actor, 0, "smoke");

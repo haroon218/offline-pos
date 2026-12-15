@@ -10,7 +10,7 @@ namespace OfflinePos.App.Infrastructure;
 
 /// <summary>
 /// User-interface language. English is built into the screens; for Urdu every visible English text is looked up
-/// in Strings.ur.txt (one "English ⇥ Urdu" pair per line). Texts with numbers or names use {0}, {1} placeholders.
+/// in Lang-Urdu.txt (one "English ⇥ Urdu" pair per line). Texts with numbers or names use {0}, {1} placeholders.
 /// Screens are translated as they load, so XAML does not need to change, and the layout switches to right-to-left.
 /// </summary>
 public static class Loc
@@ -30,7 +30,7 @@ public static class Loc
         _map = new(StringComparer.Ordinal);
         _patterns = new();
         if (!IsUrdu) return;
-        using var stream = typeof(Loc).Assembly.GetManifestResourceStream("OfflinePos.App.Strings.ur.txt");
+        using var stream = typeof(Loc).Assembly.GetManifestResourceStream("OfflinePos.App.Lang-Urdu.txt");
         if (stream == null) return;
         using var reader = new StreamReader(stream);
         LoadText(reader.ReadToEnd());
