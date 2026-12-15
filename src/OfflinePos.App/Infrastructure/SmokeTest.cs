@@ -299,16 +299,16 @@ public static class SmokeTest
                 var cat = AppHost.Catalog.GetCategories().First();
                 itemId = AppHost.Catalog.SaveItem(actor, new ItemInput
                 {
-                    Code = "A1", Name = "Smoke item one", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 150, CostPrice = 100,
+                    Code = "A1", Name = "Spark Plug (Champion)", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 150, CostPrice = 100,
                     MaxDiscountType = DiscountType.Percent, MaxDiscountValue = 10, ReorderLevel = 5, OpeningQty = 20, Barcode = AppHost.Catalog.GenerateBarcode()
                 }).Id;
                 item2 = AppHost.Catalog.SaveItem(actor, new ItemInput
                 {
-                    Code = "A2", Name = "Smoke item two", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 80, CostPrice = 50,
+                    Code = "A2", Name = "Fuse Set 15A", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 80, CostPrice = 50,
                     MaxDiscountType = DiscountType.Fixed, MaxDiscountValue = 5, ReorderLevel = 10, OpeningQty = 3
                 }).Id;
-                customerId = AppHost.Parties.SaveParty(actor, new Party { Type = PartyType.Customer, Name = "Smoke customer", CreditLimit = 5000 }, 100).Id;
-                supplierId = AppHost.Parties.SaveParty(actor, new Party { Type = PartyType.Supplier, Name = "Smoke supplier" }, 200).Id;
+                customerId = AppHost.Parties.SaveParty(actor, new Party { Type = PartyType.Customer, Name = "Ali Autos Workshop", CreditLimit = 5000 }, 100).Id;
+                supplierId = AppHost.Parties.SaveParty(actor, new Party { Type = PartyType.Supplier, Name = "Lahore Spare Parts House" }, 200).Id;
                 purchaseId = AppHost.Purchases.CreatePurchase(actor, new PurchaseRequest
                 {
                     SupplierId = supplierId, Lines = { new PurchaseLineRequest { ItemId = itemId, Qty = 10, UnitCost = 105 } },
@@ -326,7 +326,7 @@ public static class SmokeTest
                     Payments = { new PaymentRequest { AccountId = cashId, Amount = 100 } }
                 });
                 var expCat = AppHost.Expenses.GetCategories().First();
-                AppHost.Expenses.AddExpense(actor, expCat.Id, cashId, 50, "smoke tea");
+                AppHost.Expenses.AddExpense(actor, expCat.Id, cashId, 50, "Tea for customers");
             });
 
             var main = MainViewModel.Instance!;
