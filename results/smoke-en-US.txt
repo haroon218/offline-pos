@@ -1,0 +1,239 @@
+Smoke test 2026-12-15 06:51:30  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-13a4b78a
+STEP login window shown
+STEP forced change-password window shown
+STEP main window shown
+   language=en strings=0 rtl=LeftToRight
+PASS language
+PASS seed data
+PASS page dashboard
+PASS page pos
+PASS page sales
+PASS page items
+PASS page purchases
+PASS page adjust
+PASS page customers
+PASS page suppliers
+PASS page expenses
+PASS page accounts
+PASS page shift
+PASS page reports
+PASS page users
+PASS page settings
+PASS page dashboard (again)
+PASS page pos (again)
+PASS page sales (again)
+PASS page items (again)
+PASS page purchases (again)
+PASS page adjust (again)
+PASS page customers (again)
+PASS page suppliers (again)
+PASS page expenses (again)
+PASS page accounts (again)
+PASS page shift (again)
+PASS page reports (again)
+PASS page users (again)
+PASS page settings (again)
+PASS sales page returns tab
+PASS reports page run every report
+PASS dialog item editor (new)
+PASS dialog item editor (edit)
+PASS dialog item picker
+PASS dialog party picker
+PASS dialog party editor customer
+PASS dialog party editor supplier
+PASS dialog payment
+PASS dialog payment walk-in
+PASS dialog label print
+PASS dialog stock adjustment
+PASS dialog purchase entry
+PASS dialog purchase detail
+PASS dialog sale detail
+PASS dialog return without invoice
+PASS dialog change password
+PASS report window Daily Report
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Daily Report
+PASS report excel Daily Report
+PASS report window Profit & Loss
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Profit & Loss
+PASS report excel Profit & Loss
+PASS report window Sales Register
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Sales Register
+PASS report excel Sales Register
+PASS report window Item-wise Sales & Profit
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Item-wise Sales & Profit
+PASS report excel Item-wise Sales & Profit
+PASS report window Category-wise Sales & Profit
+PASS report print layout Category-wise Sales & Profit
+PASS report excel Category-wise Sales & Profit
+PASS report window Sales Returns
+PASS report print layout Sales Returns
+PASS report excel Sales Returns
+PASS report window Sales by User
+PASS report print layout Sales by User
+PASS report excel Sales by User
+PASS report window Stock Summary (Opening/Closing)
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Stock Summary (Opening/Closing)
+PASS report excel Stock Summary (Opening/Closing)
+PASS report window Current Stock & Valuation
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Current Stock & Valuation
+PASS report excel Current Stock & Valuation
+PASS report window Low Stock / Reorder
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Low Stock / Reorder
+PASS report excel Low Stock / Reorder
+PASS report window Item Stock Ledger
+PASS report print layout Item Stock Ledger
+PASS report excel Item Stock Ledger
+PASS report window Dead Stock
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Dead Stock
+PASS report excel Dead Stock
+PASS report window Stock Adjustments
+PASS report print layout Stock Adjustments
+PASS report excel Stock Adjustments
+PASS report window Purchase Register
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Purchase Register
+PASS report excel Purchase Register
+PASS report window Purchase Returns
+PASS report print layout Purchase Returns
+PASS report excel Purchase Returns
+PASS report window Expense Report
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Expense Report
+PASS report excel Expense Report
+PASS report window Cash / Bank Book
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Cash / Bank Book
+PASS report excel Cash / Bank Book
+PASS report window Customer Receivables
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Customer Receivables
+PASS report excel Customer Receivables
+PASS report window Supplier Payables
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Supplier Payables
+PASS report excel Supplier Payables
+PASS report window Customer / Supplier Ledger
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print layout Customer / Supplier Ledger
+PASS report excel Customer / Supplier Ledger
+PASS report window Shift Report
+PASS report print layout Shift Report
+PASS report excel Shift Report
+PASS report window Audit Log
+PASS report print layout Audit Log
+PASS report excel Audit Log
+PASS dialog receipt preview
+PASS receipt image
+PASS a4 invoice image
+   !! ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+FAIL report print image
+PASS dialog import
+PASS scan receipt finds invoice
+PASS receipt layout 80mm
+PASS receipt layout 58mm
+PASS label layout
+PASS integrity check
+PASS backup
+PASS sign out and in again
+
+BINDING ERRORS: 0
+RESULT: 15 ERROR(S)
+ERROR [report print layout Daily Report] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Profit & Loss] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Sales Register] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Item-wise Sales & Profit] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Stock Summary (Opening/Closing)] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Current Stock & Valuation] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Low Stock / Reorder] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Dead Stock] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Purchase Register] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Expense Report] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Cash / Bank Book] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Customer Receivables] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Supplier Payables] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print layout Customer / Supplier Ledger] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_3.<RunPages>b__37() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 318
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+ERROR [report print image] System.ArgumentException: '-6,-6,-6,8' is not a valid value for property 'Margin'.
+   at System.Windows.DependencyObject.SetValueCommon(DependencyProperty dp, Object value, PropertyMetadata metadata, Boolean coerceWithDeferredReference, Boolean coerceWithCurrentValue, OperationType operationType, Boolean isInternal)
+   at System.Windows.DependencyObject.SetValue(DependencyProperty dp, Object value)
+   at OfflinePos.App.Printing.PrintService.BuildReportDocument(ReportResult report, Size pageSize) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Printing\PrintService.cs:line 426
+   at OfflinePos.App.Infrastructure.SmokeTest.<>c__DisplayClass37_0.<RunPages>b__24() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 352
+   at OfflinePos.App.Infrastructure.SmokeTest.Step(String name, Action action, Int32 pumpMs) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\SmokeTest.cs:line 166
+exit=1
