@@ -72,8 +72,8 @@
                 <TextBlock DockPanel.Dock="Top" Text="Recent shifts" Style="{StaticResource Text.H3}" Margin="0,0,0,10" />
                 <DataGrid ItemsSource="{Binding Recent}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="OPENED" Binding="{Binding OpenedAt, StringFormat='dd-MMM hh:mm tt'}" Width="118" ElementStyle="{StaticResource Cell.Left}" />
-                        <DataGridTextColumn Header="CLOSED" Binding="{Binding ClosedAt, StringFormat='dd-MMM hh:mm tt', TargetNullValue='open'}" Width="118" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="OPENED" Binding="{Binding OpenedAt, StringFormat='dd-MMM HH:mm'}" Width="108" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="CLOSED" Binding="{Binding ClosedAt, StringFormat='dd-MMM HH:mm', TargetNullValue='open'}" Width="108" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="*" MinWidth="70" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTextColumn Header="OPENING" Binding="{Binding OpeningCash, StringFormat=N2}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="EXPECTED" Binding="{Binding ExpectedCash, StringFormat=N2}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource Cell.Right}" />
