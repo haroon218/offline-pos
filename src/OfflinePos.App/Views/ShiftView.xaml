@@ -13,7 +13,7 @@
             </StackPanel>
         </DockPanel>
         <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="440" /><ColumnDefinition Width="20" /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="400" /><ColumnDefinition Width="20" /><ColumnDefinition /></Grid.ColumnDefinitions>
             <StackPanel>
                 <!-- Open / close card -->
                 <Border Style="{StaticResource Card}" Padding="22">
@@ -72,9 +72,9 @@
                 <TextBlock DockPanel.Dock="Top" Text="Recent shifts" Style="{StaticResource Text.H3}" Margin="0,0,0,10" />
                 <DataGrid ItemsSource="{Binding Recent}">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="OPENED" Binding="{Binding OpenedAt, StringFormat='dd-MMM HH:mm'}" Width="108" ElementStyle="{StaticResource Cell.Left}" />
-                        <DataGridTextColumn Header="CLOSED" Binding="{Binding ClosedAt, StringFormat='dd-MMM HH:mm', TargetNullValue='open'}" Width="108" ElementStyle="{StaticResource Cell.Left}" />
-                        <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="*" MinWidth="70" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="OPENED" Binding="{Binding OpenedAt, StringFormat='dd-MMM HH:mm'}" Width="SizeToCells" MinWidth="100" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="CLOSED" Binding="{Binding ClosedAt, StringFormat='dd-MMM HH:mm', TargetNullValue='open'}" Width="SizeToCells" MinWidth="100" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="Auto" MinWidth="70" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTextColumn Header="OPENING" Binding="{Binding OpeningCash, StringFormat=N2}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="EXPECTED" Binding="{Binding ExpectedCash, StringFormat=N2}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="COUNTED" Binding="{Binding CountedCash, StringFormat=N2}" Width="Auto" MinWidth="90" ElementStyle="{StaticResource Cell.Right}" />
