@@ -464,7 +464,7 @@
                         <Grid>
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
                             <Border x:Name="Tick" Width="18" Height="18" CornerRadius="9" Background="{StaticResource Brush.Accent}" Visibility="Collapsed"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-6,0">
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-14,0">
                                 <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Font.Icon}" FontSize="10" Foreground="{StaticResource Brush.Text}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>

@@ -1331,3 +1331,4 @@ Stock in	مال آمد
 Purchases & returns	خریداری اور واپسی
 Rent, bills, tea…	کرایہ، بل، چائے…
 Profit, stock, ledgers	منافع، اسٹاک، کھاتے
+Send damaged, wrong or extra goods back. Stock goes down; the supplier pays back or it comes off what you owe.	خراب، غلط یا زائد مال واپس بھیجیں۔ اسٹاک کم ہو گا؛ سپلائر رقم واپس کرے گا یا آپ کے بقایا میں سے کٹ جائے گی۔

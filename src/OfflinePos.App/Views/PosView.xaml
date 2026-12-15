@@ -223,6 +223,7 @@
             <Grid>
                 <ListBox x:Name="CartGrid" ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}" BorderThickness="0" Background="Transparent"
                          ItemContainerStyle="{StaticResource CartItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0"
+                         PreviewMouseLeftButtonUp="Cart_MouseUp"
                          VirtualizingPanel.ScrollUnit="Pixel">
                     <ListBox.ItemTemplate>
                         <DataTemplate>

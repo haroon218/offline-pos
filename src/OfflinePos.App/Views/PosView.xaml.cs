@@ -107,6 +107,9 @@ public partial class PosView : UserControl
         }
     }
 
+    /// <summary>Clicking a bill line selects it but keeps the scanner going into the search box.</summary>
+    private void Cart_MouseUp(object sender, MouseButtonEventArgs e) => FocusSearch();
+
     private void MoveSelection(int delta)
     {
         if (_vm == null || _vm.Lines.Count == 0) return;

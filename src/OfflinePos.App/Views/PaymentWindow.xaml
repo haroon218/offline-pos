@@ -68,7 +68,7 @@
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <RadioButton GroupName="PayAccount" Style="{StaticResource Choice.Tile}" MinHeight="46" MinWidth="120" Padding="14,8" Margin="0,0,8,8"
+                            <RadioButton GroupName="PayAccount" Style="{StaticResource Choice.Tile}" MinHeight="46" MinWidth="120" Padding="14,8,24,8" Margin="0,0,8,8"
                                          IsChecked="{Binding IsChecked, Mode=TwoWay}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE825;" Style="{StaticResource Text.Icon}" FontSize="14" VerticalAlignment="Center" />
