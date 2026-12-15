@@ -159,6 +159,15 @@ public static class Loc
     public static readonly List<string> Problems = new();
     private static DateTime _lastWalk;
 
+    private static IEnumerable<Run> Runs(InlineCollection inlines)
+    {
+        foreach (var i in inlines.ToList())
+        {
+            if (i is Run r) yield return r;
+            else if (i is Span sp) foreach (var inner in Runs(sp.Inlines)) yield return inner;
+        }
+    }
+
     private static void MakeRtl(Window? w)
     {
         if (w == null || !IsRtl) return;
@@ -220,7 +229,7 @@ public static class Loc
             case TextBlock tb:
                 // Text made of <Run>s reports a computed value: translate the runs so their bindings survive.
                 if (DependencyPropertyHelper.GetValueSource(tb, TextBlock.TextProperty).BaseValueSource == BaseValueSource.Default)
-                    foreach (var run in tb.Inlines.OfType<Run>()) SetIfLiteral(run, Run.TextProperty, alsoData: true);
+                    foreach (var run in Runs(tb.Inlines).ToList()) SetIfLiteral(run, Run.TextProperty, alsoData: true);
                 else SetIfLiteral(tb, TextBlock.TextProperty, alsoData: true);
                 break;
             case TextBox box:
