@@ -62,6 +62,12 @@ jobs:
           $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-urdu.txt", '--lang', 'ur', '--shots', "$pwd\results\shots-ur" -PassThru -Wait
           "exit=$($p.ExitCode)" | Add-Content results/smoke-urdu.txt
 
+      - name: Self-test (Urdu with demo shop data, screenshots for the guide)
+        shell: pwsh
+        run: |
+          $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-urdu-demo.txt", '--demo', '--lang', 'ur', '--shots', "$pwd\results\shots-ur-demo" -PassThru -Wait
+          "exit=$($p.ExitCode)" | Add-Content results/smoke-urdu-demo.txt
+
       - name: Package
         if: always()
         shell: pwsh

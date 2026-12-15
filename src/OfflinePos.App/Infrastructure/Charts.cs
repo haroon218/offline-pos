@@ -21,7 +21,7 @@ internal static class ChartText
     private static readonly Typeface UiBold = new(new FontFamily("Segoe UI Variable Text, Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     public static FormattedText Make(Visual v, string text, double size, Brush brush, bool bold = false) =>
-        new(text, CultureInfo.CurrentUICulture, Loc.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
+        new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             bold ? UiBold : Ui, size, brush, VisualTreeHelper.GetDpi(v).PixelsPerDip);
 
     /// <summary>12,500 → "12.5k", 1,250,000 → "1.25M".</summary>
@@ -91,6 +91,9 @@ public sealed class TrendChart : FrameworkElement
 
     public TrendChart()
     {
+        // Charts are drawn by hand in left-to-right coordinates; in Urdu the window's
+        // right-to-left mirroring would otherwise flip the numbers and labels.
+        FlowDirection = FlowDirection.LeftToRight;
         MinHeight = 180;
         Cursor = Cursors.Hand;
     }
@@ -222,6 +225,8 @@ public sealed class DonutChart : FrameworkElement
     public string CenterValue { get => (string)GetValue(CenterValueProperty); set => SetValue(CenterValueProperty, value); }
 
     private static readonly Brush Empty = ChartText.Brush("#EAECF0");
+
+    public DonutChart() => FlowDirection = FlowDirection.LeftToRight; // never mirrored, see TrendChart
 
     protected override void OnRender(DrawingContext dc)
     {
