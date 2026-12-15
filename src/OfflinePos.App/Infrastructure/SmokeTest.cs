@@ -344,9 +344,22 @@ public static class SmokeTest
         Application.Current.Shutdown(Errors.Count == 0 ? 0 : 1);
     }
 
+    private static readonly SortedSet<string> English = new(StringComparer.Ordinal);
+
+    /// <summary>In Urdu mode, collects visible texts that are still English (to find missing translations).</summary>
+    private static void CollectEnglish(DependencyObject d)
+    {
+        if (Language != "ur") return;
+        if (d is TextBox or PasswordBox) return;
+        if (d is TextBlock tb && tb.IsVisible && tb.Text is { Length: > 1 } t && t.Any(char.IsAsciiLetterLower) && !t.Any(c => c >= 0x600 && c <= 0x6FF))
+            English.Add(t.Replace("\r", ""));
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) CollectEnglish(VisualTreeHelper.GetChild(d, i));
+    }
+
     /// <summary>Saves a PNG of a window or element when --shots was given.</summary>
     private static void Shot(Visual? v, string name)
     {
+        if (v is DependencyObject dobj) CollectEnglish(dobj);
         if (ShotsFolder == null || v is not FrameworkElement el) return;
         try
         {
@@ -382,6 +395,11 @@ public static class SmokeTest
             if (_finished) return;
             _finished = true;
             Line("");
+            if (English.Count > 0)
+            {
+                Line($"ENGLISH TEXT LEFT: {English.Count}");
+                foreach (var t in English) Line("   EN| " + t.Replace("\n", "\\n"));
+            }
             Line($"BINDING ERRORS: {BindingErrors.Distinct().Count()}");
             foreach (var b in BindingErrors.Distinct()) Line("   " + b);
             Line($"RESULT: {(Errors.Count == 0 ? "ALL PASSED" : $"{Errors.Count} ERROR(S)")}");

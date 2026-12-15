@@ -29,6 +29,7 @@ public static class Loc
         Language = language == "ur" ? "ur" : "en";
         _map = new(StringComparer.Ordinal);
         _patterns = new();
+        Cache.Clear();
         if (!IsUrdu) return;
         using var stream = typeof(Loc).Assembly.GetManifestResourceStream("OfflinePos.App.Lang-Urdu.txt");
         if (stream == null) return;
@@ -61,10 +62,21 @@ public static class Loc
         _patterns = _patterns.OrderByDescending(p => p.Pattern.ToString().Length).ToList();
     }
 
+    private static readonly Dictionary<string, string> Cache = new(StringComparer.Ordinal);
+
     /// <summary>Translates a text. Unknown texts are returned unchanged.</summary>
     public static string T(string? text)
     {
         if (string.IsNullOrEmpty(text) || !IsUrdu) return text ?? "";
+        if (Cache.TryGetValue(text, out var cached)) return cached;
+        var result = TCore(text);
+        if (Cache.Count > 20000) Cache.Clear();
+        Cache[text] = result;
+        return result;
+    }
+
+    private static string TCore(string text)
+    {
         if (_map.TryGetValue(text, out var hit)) return hit;
         var trimmed = text.Trim();
         if (trimmed.Length != text.Length)
@@ -118,16 +130,70 @@ public static class Loc
         return src.BaseValueSource is BaseValueSource.Local or BaseValueSource.ParentTemplate;
     }
 
-    private static void SetIfLiteral(DependencyObject d, DependencyProperty p)
+    /// <summary>
+    /// Translates a text property. Text written in the screen is replaced; text that comes from data
+    /// (a binding) gets a translated current value, which keeps the binding alive for the next update.
+    /// </summary>
+    private static void SetIfLiteral(DependencyObject d, DependencyProperty p, bool alsoData = false)
     {
-        if (d.GetValue(p) is not string str || str.Length == 0 || !IsLiteral(d, p)) return;
+        if (d.GetValue(p) is not string str || str.Length == 0) return;
+        var literal = IsLiteral(d, p);
+        if (!literal && !alsoData) return;
         var t = T(str);
-        if (!ReferenceEquals(t, str) && t != str) d.SetValue(p, t);
+        if (ReferenceEquals(t, str) || t == str) return;
+        if (literal) d.SetValue(p, t);
+        else d.SetCurrentValue(p, t);
     }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, object> Watched = new();
+    private static bool _walkPending;
+    private static DateTime _lastWalk;
 
     private static void MakeRtl(Window? w)
     {
-        if (w != null && IsRtl && w.FlowDirection != FlowDirection.RightToLeft) w.FlowDirection = FlowDirection.RightToLeft;
+        if (w == null || !IsRtl) return;
+        if (w.FlowDirection != FlowDirection.RightToLeft) w.FlowDirection = FlowDirection.RightToLeft;
+        if (Watched.TryGetValue(w, out _)) return;
+        Watched.Add(w, new object());
+        w.LayoutUpdated += (_, _) => ScheduleWalk();
+        ScheduleWalk();
+    }
+
+    /// <summary>
+    /// WPF raises Loaded only on elements that listen for it, so new text (pages, list rows, messages) is picked up
+    /// by walking every open window and popup shortly after its layout changes. Cached, so a walk costs ~1 ms.
+    /// </summary>
+    private static void ScheduleWalk()
+    {
+        if (_walkPending) return;
+        _walkPending = true;
+        var wait = TimeSpan.FromMilliseconds(150) - (DateTime.UtcNow - _lastWalk);
+        var timer = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Background)
+        { Interval = wait > TimeSpan.Zero ? wait : TimeSpan.FromMilliseconds(1) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            _walkPending = false;
+            _lastWalk = DateTime.UtcNow;
+            try
+            {
+                foreach (var src in PresentationSource.CurrentSources.OfType<PresentationSource>().ToList())
+                    if (src.RootVisual != null) Walk(src.RootVisual);
+            }
+            catch { /* translation is cosmetic: never break the screen */ }
+        };
+        timer.Start();
+    }
+
+    private static void Walk(DependencyObject d)
+    {
+        if (d is FrameworkElement fe)
+        {
+            if (fe is TextBox or PasswordBox) { Translate(fe); return; } // never touch what the user types
+            Translate(fe);
+        }
+        int n = VisualTreeHelper.GetChildrenCount(d);
+        for (int i = 0; i < n; i++) Walk(VisualTreeHelper.GetChild(d, i));
     }
 
     public static void Translate(FrameworkElement? e)
@@ -137,8 +203,10 @@ public static class Loc
         switch (e)
         {
             case TextBlock tb:
-                if (IsLiteral(tb, TextBlock.TextProperty)) SetIfLiteral(tb, TextBlock.TextProperty);
-                else foreach (var run in tb.Inlines.OfType<Run>()) SetIfLiteral(run, Run.TextProperty);
+                // Text made of <Run>s reports a computed value: translate the runs so their bindings survive.
+                if (DependencyPropertyHelper.GetValueSource(tb, TextBlock.TextProperty).BaseValueSource == BaseValueSource.Default)
+                    foreach (var run in tb.Inlines.OfType<Run>()) SetIfLiteral(run, Run.TextProperty, alsoData: true);
+                else SetIfLiteral(tb, TextBlock.TextProperty, alsoData: true);
                 break;
             case TextBox box:
                 SetIfLiteral(box, FrameworkElement.TagProperty); // placeholder text
@@ -155,7 +223,7 @@ public static class Loc
                 break;
             case DataGrid grid:
                 foreach (var col in grid.Columns)
-                    if (col.Header is string h) col.Header = T(h);
+                    if (col.Header is string h && T(h) is var th && th != h) col.Header = th;
                 break;
             case ContentControl cc when cc is not ToolTip:
                 SetIfLiteral(cc, ContentControl.ContentProperty);
@@ -164,6 +232,6 @@ public static class Loc
                 img.FlowDirection = FlowDirection.LeftToRight; // never mirror the logo or pictures
                 break;
         }
-        if (e.ToolTip is string tip && IsLiteral(e, FrameworkElement.ToolTipProperty)) e.ToolTip = T(tip);
+        if (e.ToolTip is string) SetIfLiteral(e, FrameworkElement.ToolTipProperty, alsoData: true);
     }
 }
