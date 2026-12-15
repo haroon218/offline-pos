@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  Restored D:\a\offline-pos\offline-pos\src\OfflinePos.Core\OfflinePos.Core.csproj (in 22.76 sec).
+  Restored D:\a\offline-pos\offline-pos\tests\OfflinePos.Tests\OfflinePos.Tests.csproj (in 22.76 sec).
+  OfflinePos.Core -> D:\a\offline-pos\offline-pos\src\OfflinePos.Core\bin\Release\net8.0\OfflinePos.Core.dll
+  OfflinePos.Tests -> D:\a\offline-pos\offline-pos\tests\OfflinePos.Tests\bin\Release\net8.0\OfflinePos.Tests.dll
+Test run for D:\a\offline-pos\offline-pos\tests\OfflinePos.Tests\bin\Release\net8.0\OfflinePos.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    86, Skipped:     0, Total:    86, Duration: 33 s - OfflinePos.Tests.dll (net8.0)
+exit=0
