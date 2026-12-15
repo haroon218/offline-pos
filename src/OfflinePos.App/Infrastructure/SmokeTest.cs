@@ -103,10 +103,11 @@ public static class SmokeTest
                 case 0 when Find<LoginWindow>() is { } login:
                     _step = "login";
                     Line("STEP login window shown");
+                    _state = 1; // set first: the pump below lets this timer tick again
+                    Pump(400);
                     Shot(login, "login");
                     login.UsernameBox.Text = "admin";
                     login.PasswordBox.Password = "admin";
-                    _state = 1;
                     Post(() => login.SignInButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
                     break;
                 case 1 when Find<ChangePasswordWindow>() is { } cp:
@@ -395,6 +396,7 @@ public static class SmokeTest
             if (_finished) return;
             _finished = true;
             Line("");
+            foreach (var pr in Loc.Problems.Distinct()) Line("   LOC PROBLEM " + pr);
             if (English.Count > 0)
             {
                 Line($"ENGLISH TEXT LEFT: {English.Count}");

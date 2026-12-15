@@ -1026,3 +1026,48 @@ e.g. E:\POS Backups	مثلاً E:\POS Backups
 Positive	مثبت
 paid back from {0}	{0} سے رقم واپس
 deducted from {0}'s balance	{0} کے بقایا سے منہا
+Date	تاریخ
+Bank	بینک
+Electricity	بجلی
+System	سسٹم
+Admin	ایڈمن
+open	کھلی
+closed	بند
+Mon	پیر
+Tue	منگل
+Wed	بدھ
+Thu	جمعرات
+Fri	جمعہ
+Sat	ہفتہ
+Sun	اتوار
+Item discount	آئٹم رعایت
+Browse	فہرست
+Remove	ہٹائیں
+Hold	روکیں
+Clear	صاف کریں
+Recall ({0})	واپس لائیں ({0})
+Bill discount (max {0})	بل پر رعایت (زیادہ سے زیادہ {0})
+No records for this period.	اس مدت کا کوئی ریکارڈ نہیں۔
+Good morning, {0}	صبح بخیر، {0}
+Good afternoon, {0}	سہ پہر بخیر، {0}
+Good evening, {0}	شام بخیر، {0}
+Invoice {0}	انوائس {0}
+(uses code)	(کوڈ استعمال ہوگا)
+{0} invoices	{0} انوائسز
+Bank & wallets: {0}	بینک اور والٹس: {0}
+Cashiers can sell down to {0} (max {1} off per unit).	کیشیئر کم از کم {0} میں بیچ سکتا ہے (فی یونٹ زیادہ سے زیادہ {1} رعایت)۔
+Customer Statement — {0}	گاہک کا کھاتہ — {0}
+Supplier Statement — {0}	سپلائر کا کھاتہ — {0}
+Database: {0}	ڈیٹا بیس: {0}
+Gross {0}	مجموعی {0}
+Expenses {0}	اخراجات {0}
+Credit {0}	ادھار {0}
+Discount {0}	رعایت {0}
+Paid {0}	ادا شدہ {0}
+credit {0}	ادھار {0}
+Paid: {0}	ادا شدہ: {0}
+Label {0} × {1} mm	لیبل {0} × {1} ملی میٹر
+Net profit: {0}	خالص منافع: {0}
+Opening cash {0} (system {1})	ابتدائی نقد {0} (سسٹم {1})
+Stock value ({0} items)	اسٹاک کی مالیت ({0} آئٹمز)
+Cash {0}	نقد {0}

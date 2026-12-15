@@ -95,6 +95,14 @@ public static class Loc
                 return grp.Success ? T(grp.Value) : g.Value;
             });
         }
+        // Bullet points and "a · b · c" summaries: translate each piece.
+        if (text.StartsWith("• ")) { var rest = T(text[2..]); return rest == text[2..] ? text : "• " + rest; }
+        if (text.Contains('·'))
+        {
+            var pieces = text.Split('·');
+            var done = pieces.Select(p => p.Trim().Length == 0 ? p : p.Replace(p.Trim(), T(p.Trim()))).ToArray();
+            if (!done.SequenceEqual(pieces)) return string.Join("·", done);
+        }
         // Multi-line messages: translate each paragraph separately.
         if (text.Contains('\n'))
         {
@@ -147,6 +155,8 @@ public static class Loc
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, object> Watched = new();
     private static bool _walkPending;
+    /// <summary>Errors met while translating (shown by the self-test).</summary>
+    public static readonly List<string> Problems = new();
     private static DateTime _lastWalk;
 
     private static void MakeRtl(Window? w)
@@ -180,7 +190,7 @@ public static class Loc
                 foreach (var src in PresentationSource.CurrentSources.OfType<PresentationSource>().ToList())
                     if (src.RootVisual != null) Walk(src.RootVisual);
             }
-            catch { /* translation is cosmetic: never break the screen */ }
+            catch (Exception ex) { if (Problems.Count < 20) Problems.Add("walk: " + ex); }
         };
         timer.Start();
     }
@@ -189,8 +199,13 @@ public static class Loc
     {
         if (d is FrameworkElement fe)
         {
-            if (fe is TextBox or PasswordBox) { Translate(fe); return; } // never touch what the user types
-            Translate(fe);
+            try { Translate(fe); }
+            catch (Exception ex)
+            {
+                // One odd element must not stop the rest of the screen from being translated.
+                if (Problems.Count < 20) Problems.Add($"{fe.GetType().Name} '{(fe as TextBlock)?.Text}': {ex.GetType().Name}: {ex.Message}");
+            }
+            if (fe is TextBox or PasswordBox) return; // never touch what the user types
         }
         int n = VisualTreeHelper.GetChildrenCount(d);
         for (int i = 0; i < n; i++) Walk(VisualTreeHelper.GetChild(d, i));
