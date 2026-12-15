@@ -1,0 +1,40 @@
+Smoke test 2026-12-15 04:45:19  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-a7c8da43
+   !! TypeInitializationException: The type initializer for 'System.Windows.Controls.ToolTip' threw an exception.
+
+BINDING ERRORS: 0
+RESULT: 1 ERROR(S)
+ERROR [startup] System.TypeInitializationException: The type initializer for 'System.Windows.Controls.ToolTip' threw an exception.
+ ---> System.TypeInitializationException: The type initializer for 'System.Windows.Controls.Primitives.Popup' threw an exception.
+ ---> System.TypeInitializationException: The type initializer for 'System.Windows.Window' threw an exception.
+ ---> System.ArgumentException: PropertyMetadata is already registered for type 'Window'.
+   at System.Windows.DependencyProperty.ProcessOverrideMetadata(Type forType, PropertyMetadata typeMetadata, DependencyObjectType dType, PropertyMetadata baseMetadata)
+   at System.Windows.DependencyProperty.OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
+   at System.Windows.Window..cctor()
+   --- End of inner exception stack trace ---
+   at System.Windows.Controls.Primitives.Popup..cctor()
+   --- End of inner exception stack trace ---
+   at System.Windows.Controls.ToolTip..cctor()
+   --- End of inner exception stack trace ---
+   at OfflinePos.App.Infrastructure.Loc.Hook() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\Loc.cs:line 107
+   at OfflinePos.App.Infrastructure.Loc.Load(String language) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\Loc.cs:line 37
+   at OfflinePos.App.App.OnStartup(StartupEventArgs e) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\App.xaml.cs:line 41
+
+===== error-20261215.log =====
+[2026-12-15 04:45:19] System.TypeInitializationException: The type initializer for 'System.Windows.Controls.ToolTip' threw an exception.
+ ---> System.TypeInitializationException: The type initializer for 'System.Windows.Controls.Primitives.Popup' threw an exception.
+ ---> System.TypeInitializationException: The type initializer for 'System.Windows.Window' threw an exception.
+ ---> System.ArgumentException: PropertyMetadata is already registered for type 'Window'.
+   at System.Windows.DependencyProperty.ProcessOverrideMetadata(Type forType, PropertyMetadata typeMetadata, DependencyObjectType dType, PropertyMetadata baseMetadata)
+   at System.Windows.DependencyProperty.OverrideMetadata(Type forType, PropertyMetadata typeMetadata)
+   at System.Windows.Window..cctor()
+   --- End of inner exception stack trace ---
+   at System.Windows.Controls.Primitives.Popup..cctor()
+   --- End of inner exception stack trace ---
+   at System.Windows.Controls.ToolTip..cctor()
+   --- End of inner exception stack trace ---
+   at OfflinePos.App.Infrastructure.Loc.Hook() in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\Loc.cs:line 107
+   at OfflinePos.App.Infrastructure.Loc.Load(String language) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\Infrastructure\Loc.cs:line 37
+   at OfflinePos.App.App.OnStartup(StartupEventArgs e) in D:\a\offline-pos\offline-pos\src\OfflinePos.App\App.xaml.cs:line 41
+
+
+exit=0
