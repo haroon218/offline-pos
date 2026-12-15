@@ -10,9 +10,15 @@ namespace OfflinePos.App.Views;
 public partial class ItemEditorWindow : Window
 {
     private Item? _item;
+    private readonly bool _forPurchase;
 
-    public ItemEditorWindow(int? itemId)
+    /// <summary>Id of the item that was saved last (for callers that add it straight to a bill).</summary>
+    public int? SavedId { get; private set; }
+
+    /// <param name="forPurchase">Created from a purchase: the stock comes from the purchase, so no opening stock is asked.</param>
+    public ItemEditorWindow(int? itemId, bool forPurchase = false)
     {
+        _forPurchase = forPurchase;
         InitializeComponent();
         CategoryBox.ItemsSource = AppHost.Catalog.GetCategories();
         UnitBox.ItemsSource = AppHost.Catalog.GetUnits();
@@ -35,9 +41,9 @@ public partial class ItemEditorWindow : Window
             ActiveCheck.IsChecked = true;
             if (CategoryBox.SelectedIndex < 0) CategoryBox.SelectedIndex = 0;
             if (UnitBox.SelectedIndex < 0) UnitBox.SelectedIndex = 0;
-            OpeningPanel.Visibility = Visibility.Visible;
+            OpeningPanel.Visibility = _forPurchase ? Visibility.Collapsed : Visibility.Visible;
             StockBadge.Visibility = Visibility.Collapsed;
-            AddAnotherCheck.Visibility = Visibility.Visible;
+            AddAnotherCheck.Visibility = _forPurchase ? Visibility.Collapsed : Visibility.Visible;
         }
         else
         {
@@ -123,7 +129,7 @@ public partial class ItemEditorWindow : Window
                 MaxDiscountType = (DiscountType)Math.Max(0, DiscTypeBox.SelectedIndex),
                 MaxDiscountValue = Ui.ParseDecimal(DiscValueBox.Text, "Maximum discount"),
                 ReorderLevel = Ui.ParseDecimal(ReorderBox.Text, "Reorder level"),
-                OpeningQty = _item == null ? Ui.ParseDecimal(OpeningBox.Text, "Opening stock") : 0,
+                OpeningQty = _item == null && !_forPurchase ? Ui.ParseDecimal(OpeningBox.Text, "Opening stock") : 0,
                 IsActive = ActiveCheck.IsChecked == true,
                 Notes = NotesBox.Text
             };
@@ -144,8 +150,8 @@ public partial class ItemEditorWindow : Window
                 !Dialogs.Confirm("The cost price is higher than the sale price. Save anyway?")) return;
             if (input.OpeningQty > 0 && input.CostPrice == 0 &&
                 !Dialogs.Confirm("Opening stock has no cost price, so its value and profit will be wrong. Save anyway?")) return;
-            AppHost.Catalog.SaveItem(AppHost.Session.Actor, input);
-            if (_item == null && AddAnotherCheck.IsChecked == true)
+            SavedId = AppHost.Catalog.SaveItem(AppHost.Session.Actor, input).Id;
+            if (_item == null && !_forPurchase && AddAnotherCheck.IsChecked == true)
             {
                 var keepCat = CategoryBox.SelectedItem;
                 var keepUnit = UnitBox.SelectedItem;

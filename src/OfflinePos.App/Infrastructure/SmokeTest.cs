@@ -178,6 +178,30 @@ public static class SmokeTest
         Line($"{(Errors.Count == before ? "PASS" : "FAIL")} {name}");
     }
 
+    /// <summary>Every visible button that is not inside a scrolling area must be fully on screen.</summary>
+    private static void CheckButtons(Window w, string what)
+    {
+        w.UpdateLayout();
+        void Walk(DependencyObject d)
+        {
+            if (d is ScrollViewer) return;
+            if (d is Button b && b.IsVisible && b.ActualWidth > 0) CheckInside(w, b, $"{what} button '{(b.Content as string) ?? b.Name}'");
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) Walk(VisualTreeHelper.GetChild(d, i));
+        }
+        Walk(w);
+    }
+
+    /// <summary>The element must be fully inside the window (not cut off at the bottom or right).</summary>
+    private static void CheckInside(Window w, FrameworkElement el, string what)
+    {
+        w.UpdateLayout();
+        if (!el.IsVisible) { Errors.Add($"{what} is not visible"); return; }
+        if (!el.IsDescendantOf(w)) return;
+        var r = el.TransformToAncestor(w).TransformBounds(new Rect(0, 0, el.ActualWidth, el.ActualHeight));
+        if (r.Bottom > w.ActualHeight + 1 || r.Right > w.ActualWidth + 1 || r.Top < -1 || r.Left < -1)
+            Errors.Add($"{what} is cut off: {r} in {w.ActualWidth:0}x{w.ActualHeight:0}");
+    }
+
     private static void ShowWindow(string name, Func<Window> make, Action<Window>? test = null) => Step(name, () =>
     {
         var w = make();
@@ -301,6 +325,30 @@ public static class SmokeTest
                             Shot(sizeWin, $"{label} page {key}");
                         }
                         ShowWindow($"{label} dialog payment", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Split));
+                        // Dialogs as on a screen of this size (the CI screen itself is bigger than a small laptop).
+                        Window Fit(Window d)
+                        {
+                            d.MaxWidth = Math.Min(d.MaxWidth, w - 12);
+                            d.MaxHeight = Math.Min(d.MaxHeight, h - 12);
+                            return d;
+                        }
+                        var dialogs = new (string Name, Func<Window> Make)[]
+                        {
+                            ("purchase entry", () =>
+                            {
+                                var pw = new PurchaseEntryWindow();
+                                foreach (var it in AppHost.Catalog.GetItems().Take(12)) pw.AddForCheck(it);
+                                return pw;
+                            }),
+                            ("purchase detail", () => new PurchaseDetailWindow(purchaseId)),
+                            ("supplier return", () => new SupplierReturnWindow()),
+                            ("sale detail", () => new SaleDetailWindow(saleId)),
+                            ("return without invoice", () => new ReturnWithoutInvoiceWindow()),
+                            ("item editor", () => new ItemEditorWindow(null)),
+                            ("payment credit", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Credit)),
+                        };
+                        foreach (var (dn, make) in dialogs)
+                            ShowWindow($"{label} dialog {dn}", () => Fit(make()), d => CheckButtons(d, $"[{label} {dn}]"));
                     }, 400);
                 }
                 Step("screen normal", () =>

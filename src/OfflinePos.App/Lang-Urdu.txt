@@ -1358,3 +1358,9 @@ No shift is open. Open a new shift instead.	کوئی شفٹ کھلی نہیں۔ 
 This shift is already yours.	یہ شفٹ پہلے سے آپ کی ہے۔
 Handed over to {0}	{0} کے حوالے کی گئی
 Taken over from {0}	{0} سے سنبھالی گئی
+Create an item that is not in the list yet and add it to this purchase	ایسا آئٹم بنائیں جو فہرست میں نہیں اور اسے اس خریداری میں شامل کریں
+Buy on credit: the whole bill goes to the supplier's balance	ادھار خریداری: پورا بل سپلائر کے بیلنس میں جائے گا
+Paid is more than the bill total.	ادا شدہ رقم بل سے زیادہ ہے۔
+Choose a supplier to buy on credit, or pay the full amount.	ادھار خریدنے کے لیے سپلائر منتخب کریں، یا پوری رقم ادا کریں۔
+{0} will be added to what you owe {1}.	{0} آپ کے {1} کے واجبات میں شامل ہوگا۔
+Scan or search the items you received above. For a part that is not in the list yet, press New item.	موصول شدہ آئٹم اوپر اسکین یا تلاش کریں۔ جو پرزہ فہرست میں نہیں، اس کے لیے نیا آئٹم دبائیں۔

@@ -28,6 +28,9 @@ public partial class PurchaseEntryWindow : Window
 {
     private readonly ObservableCollection<PurchaseEntryLine> _lines = new();
     private Party? _supplier;
+    /// <summary>The paid amount follows the bill total until the user types their own.</summary>
+    private bool _paidTyped;
+    private bool _settingPaid;
 
     public PurchaseEntryWindow()
     {
@@ -40,7 +43,7 @@ public partial class PurchaseEntryWindow : Window
         PreviewKeyDown += Window_PreviewKeyDown;
         Closing += (_, e) =>
         {
-            if (DialogResult != true && _lines.Count > 0 && !Dialogs.Confirm("Discard this purchase?", "Close", "Discard", "Keep editing"))
+            if (DialogResult != true && _lines.Count > 0 && !Dialogs.Headless && !Dialogs.Confirm("Discard this purchase?", "Close", "Discard", "Keep editing"))
                 e.Cancel = true;
         };
         UpdateTotals();
@@ -74,6 +77,14 @@ public partial class PurchaseEntryWindow : Window
         ScanBox.Focus();
     }
 
+    private void NewItem_Click(object sender, RoutedEventArgs e)
+    {
+        var w = new ItemEditorWindow(null, forPurchase: true);
+        if (Dialogs.ShowDialog(w) == true && w.SavedId is { } id && AppHost.Catalog.GetItem(id) is { } item) AddItem(item);
+        ScanBox.Clear();
+        ScanBox.Focus();
+    }
+
     private void Find_Click(object sender, RoutedEventArgs e)
     {
         var w = new ItemPickerWindow(ScanBox.Text.Trim());
@@ -85,6 +96,9 @@ public partial class PurchaseEntryWindow : Window
         ScanBox.Clear();
         ScanBox.Focus();
     }
+
+    /// <summary>Used by the self-test to fill the bill.</summary>
+    internal void AddForCheck(Item item) => AddItem(item);
 
     private void AddItem(Item item)
     {
@@ -104,7 +118,7 @@ public partial class PurchaseEntryWindow : Window
         var line = new PurchaseEntryLine
         {
             Item = item,
-            CostText = item.LastPurchaseCost.ToString("0.####"),
+            CostText = (item.LastPurchaseCost > 0 ? item.LastPurchaseCost : item.AverageCost).ToString("0.####"),
             SalePriceText = item.SalePrice.ToString("0.##")
         };
         line.PropertyChanged += (_, _) => UpdateTotals();
@@ -153,17 +167,53 @@ public partial class PurchaseEntryWindow : Window
 
     private void Totals_Changed(object sender, TextChangedEventArgs e) => UpdateTotals();
 
+    private void Paid_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (!_settingPaid) _paidTyped = true;
+        UpdateTotals();
+    }
+
+    private void SetPaid(decimal amount)
+    {
+        _settingPaid = true;
+        PaidBox.Text = Math.Max(0, amount).ToString("0.##");
+        _settingPaid = false;
+    }
+
     private void UpdateTotals()
     {
-        if (CreditText == null || SubTotalText == null) return;
+        if (CreditText == null || SubTotalText == null || TotalText == null || PaidBox == null) return;
+        // Until the user types an amount: no supplier → paid in full (it must be); supplier → on credit, as before.
+        if (!_paidTyped)
+        {
+            var target = _supplier == null ? Total : 0;
+            if (Paid != target) SetPaid(target);
+        }
         SubTotalText.Text = SubTotal.ToString("N2");
         TotalText.Text = Ui.Money(Total);
         var credit = Total - Paid;
         CreditText.Text = credit.ToString("N2");
-        CreditText.Foreground = (System.Windows.Media.Brush)FindResource(credit > 0 && _supplier == null ? "Brush.Danger" : "Brush.Text");
+        CreditText.Foreground = (System.Windows.Media.Brush)FindResource(credit < 0 || credit > 0 && _supplier == null ? "Brush.Danger" : "Brush.Text");
+        CreditHint.Text = credit < 0 ? Loc.T("Paid is more than the bill total.")
+            : credit > 0 && _supplier == null ? Loc.T("Choose a supplier to buy on credit, or pay the full amount.")
+            : credit > 0 ? Loc.T($"{Ui.Money(credit)} will be added to what you owe {_supplier!.Name}.")
+            : "";
+        if (EmptyHint != null) EmptyHint.Visibility = _lines.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void PayFull_Click(object sender, RoutedEventArgs e) => PaidBox.Text = Total.ToString("0.##");
+    private void PayFull_Click(object sender, RoutedEventArgs e)
+    {
+        _paidTyped = true;
+        SetPaid(Total);
+        UpdateTotals();
+    }
+
+    private void PayNone_Click(object sender, RoutedEventArgs e)
+    {
+        _paidTyped = true;
+        SetPaid(0);
+        UpdateTotals();
+    }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
