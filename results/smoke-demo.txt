@@ -1,0 +1,386 @@
+Smoke test 2026-12-15 21:28:00  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-6e370e65
+STEP login window shown
+STEP forced change-password window shown
+STEP main window shown
+   language=en strings=0 rtl=LeftToRight
+PASS language
+   demo sale skipped: Not enough stock for "Clutch Cable". Available: 0, required: 3.
+   demo sale skipped: Not enough stock for "Clutch Cable". Available: 0, required: 3.
+   demo sale skipped: Not enough stock for "Side Mirror". Available: 0, required: 4.
+   demo sale skipped: Not enough stock for "Side Mirror". Available: 0, required: 2.
+   demo data: 30 items, 181 sales, 17 skipped
+   demo seed took 4.1s
+PASS demo data
+PASS seed data
+PASS page dashboard
+PASS page pos
+FAIL page sales
+FAIL page items
+FAIL page purchases
+FAIL page adjust
+FAIL page customers
+FAIL page suppliers
+FAIL page expenses
+PASS page accounts
+FAIL page shift
+PASS page reports
+PASS page users
+FAIL page settings
+PASS page dashboard (again)
+PASS page pos (again)
+PASS page sales (again)
+PASS page items (again)
+PASS page purchases (again)
+PASS page adjust (again)
+PASS page customers (again)
+PASS page suppliers (again)
+PASS page expenses (again)
+PASS page accounts (again)
+PASS page shift (again)
+PASS page reports (again)
+PASS page users (again)
+PASS page settings (again)
+PASS pos with bill
+   small: window 1093x614 compact=True zoom=0.87
+PASS small dialog payment
+PASS small report SalesRegister
+PASS small report StockSummary
+PASS small report ItemSales
+PASS small report PurchaseRegister
+PASS small report Shifts
+FAIL small dialog purchase entry
+FAIL small dialog purchase detail
+FAIL small dialog supplier return
+FAIL small dialog sale detail
+PASS small dialog return without invoice
+PASS small dialog item editor
+PASS small dialog payment credit
+FAIL screen small
+   large: window 1386x788 compact=False zoom=1.00
+PASS large dialog payment
+PASS large report SalesRegister
+PASS large report StockSummary
+PASS large report ItemSales
+PASS large report PurchaseRegister
+PASS large report Shifts
+FAIL large dialog purchase entry
+FAIL large dialog purchase detail
+FAIL large dialog supplier return
+FAIL large dialog sale detail
+PASS large dialog return without invoice
+PASS large dialog item editor
+PASS large dialog payment credit
+FAIL screen large
+PASS screen normal
+FAIL shift of another user
+PASS sales page returns tab
+PASS reports page run every report
+PASS dialog item editor (new)
+PASS dialog item editor (edit)
+FAIL dialog item picker
+FAIL dialog party picker
+PASS dialog party editor customer
+PASS dialog party editor supplier
+PASS dialog payment
+PASS dialog payment walk-in
+PASS dialog payment online
+PASS dialog payment split
+PASS dialog payment credit
+FAIL dialog supplier return
+FAIL dialog label print
+PASS dialog stock adjustment
+FAIL dialog purchase entry
+FAIL dialog purchase detail
+FAIL dialog sale detail
+PASS dialog return without invoice
+PASS dialog change password
+PASS report window Daily Report
+PASS report print layout Daily Report
+PASS report excel Daily Report
+PASS report window Profit & Loss
+PASS report print layout Profit & Loss
+PASS report excel Profit & Loss
+PASS report window Sales Register
+PASS report print layout Sales Register
+PASS report excel Sales Register
+PASS report window Item-wise Sales & Profit
+PASS report print layout Item-wise Sales & Profit
+PASS report excel Item-wise Sales & Profit
+PASS report window Category-wise Sales & Profit
+PASS report print layout Category-wise Sales & Profit
+PASS report excel Category-wise Sales & Profit
+PASS report window Sales Returns
+PASS report print layout Sales Returns
+PASS report excel Sales Returns
+PASS report window Sales by User
+PASS report print layout Sales by User
+PASS report excel Sales by User
+PASS report window Stock Summary (Opening/Closing)
+PASS report print layout Stock Summary (Opening/Closing)
+PASS report excel Stock Summary (Opening/Closing)
+PASS report window Current Stock & Valuation
+PASS report print layout Current Stock & Valuation
+PASS report excel Current Stock & Valuation
+PASS report window Low Stock / Reorder
+PASS report print layout Low Stock / Reorder
+PASS report excel Low Stock / Reorder
+PASS report window Item Stock Ledger
+PASS report print layout Item Stock Ledger
+PASS report excel Item Stock Ledger
+PASS report window Dead Stock
+PASS report print layout Dead Stock
+PASS report excel Dead Stock
+PASS report window Stock Adjustments
+PASS report print layout Stock Adjustments
+PASS report excel Stock Adjustments
+PASS report window Purchase Register
+PASS report print layout Purchase Register
+PASS report excel Purchase Register
+PASS report window Purchase Returns
+PASS report print layout Purchase Returns
+PASS report excel Purchase Returns
+PASS report window Expense Report
+PASS report print layout Expense Report
+PASS report excel Expense Report
+PASS report window Cash / Bank Book
+PASS report print layout Cash / Bank Book
+PASS report excel Cash / Bank Book
+PASS report window Customer Receivables
+PASS report print layout Customer Receivables
+PASS report excel Customer Receivables
+PASS report window Supplier Payables
+PASS report print layout Supplier Payables
+PASS report excel Supplier Payables
+PASS report window Customer / Supplier Ledger
+PASS report print layout Customer / Supplier Ledger
+PASS report excel Customer / Supplier Ledger
+PASS report window Shift Report
+PASS report print layout Shift Report
+PASS report excel Shift Report
+PASS report window Audit Log
+PASS report print layout Audit Log
+PASS report excel Audit Log
+PASS dialog receipt preview
+PASS receipt image
+PASS a4 invoice image
+PASS report print image
+PASS payment and return documents
+PASS dialog payment receipt
+PASS dialog return receipt
+PASS dialog purchase print
+PASS dialog customer statement with links
+PASS slip images
+PASS thermal content fits 80 mm and 58 mm
+PASS pdf files
+FAIL dialog import
+PASS scan receipt finds invoice
+PASS receipt layout 80mm
+PASS receipt layout 58mm
+PASS label layout
+PASS integrity check
+PASS backup
+PASS sign out and in again
+
+BINDING ERRORS: 74
+   [page sales] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page sales] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ReprintCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LabelsCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.AdjustCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LedgerCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.RenameCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ToggleCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditUnitCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page purchases] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.SettleCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanSettle; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page customers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.StatementCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanStatement; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page customers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanEdit; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page suppliers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.SettleCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page suppliers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanSettle; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page suppliers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.StatementCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page suppliers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanStatement; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page suppliers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page suppliers] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanEdit; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page expenses] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.DeleteCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page expenses] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanDelete; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page users] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditUserCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page sales (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page sales (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ReprintCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LabelsCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.AdjustCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LedgerCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.RenameCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ToggleCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page items (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditUnitCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page purchases (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.SettleCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanSettle; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page customers (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.StatementCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanStatement; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page customers (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page customers (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanEdit; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page expenses (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.DeleteCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [page expenses (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanDelete; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [page users (again)] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditUserCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LabelsCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.AdjustCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LedgerCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.RenameCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ToggleCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditUnitCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ReprintCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.SettleCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanSettle; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.StatementCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanStatement; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [screen small] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanEdit; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LabelsCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.AdjustCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.LedgerCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.RenameCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ToggleCategoryCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.EditUnitCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ReprintCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.SettleCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanSettle; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.StatementCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanStatement; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [screen large] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.CanEdit; DataItem=null; target element is 'Button' (Name=''); target property is 'Visibility' (type 'Visibility')
+   [sales page returns tab] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.OpenCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+   [sales page returns tab] Cannot find source for binding with reference 'RelativeSource FindAncestor, AncestorType='System.Windows.Controls.UserControl', AncestorLevel='1''. BindingExpression:Path=DataContext.ReprintCommand; DataItem=null; target element is 'Button' (Name=''); target property is 'Command' (type 'ICommand')
+RESULT: 126 ERROR(S)
+ERROR [page sales] heading "DISCOUNT" is not above its numbers (not right-aligned)
+ERROR [page sales] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [page sales] heading "PAID" is not above its numbers (not right-aligned)
+ERROR [page sales] heading "CREDIT" is not above its numbers (not right-aligned)
+ERROR [page sales] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [page items] heading "STOCK" is not above its numbers (not right-aligned)
+ERROR [page items] heading "REORDER AT" is not above its numbers (not right-aligned)
+ERROR [page items] heading "AVG COST" is not above its numbers (not right-aligned)
+ERROR [page items] heading "SALE PRICE" is not above its numbers (not right-aligned)
+ERROR [page items] heading "MIN PRICE" is not above its numbers (not right-aligned)
+ERROR [page items] heading "ACTIONS" is not above its numbers (not right-aligned)
+ERROR [page purchases] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [page purchases] heading "PAID" is not above its numbers (not right-aligned)
+ERROR [page purchases] heading "CREDIT" is not above its numbers (not right-aligned)
+ERROR [page adjust] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [page adjust] heading "VALUE" is not above its numbers (not right-aligned)
+ERROR [page customers] heading "CREDIT LIMIT" is not above its numbers (not right-aligned)
+ERROR [page customers] heading "BALANCE" is not above its numbers (not right-aligned)
+ERROR [page suppliers] heading "BALANCE" is not above its numbers (not right-aligned)
+ERROR [page expenses] heading "AMOUNT" is not above its numbers (not right-aligned)
+ERROR [page shift] heading "OPENING" is not above its numbers (not right-aligned)
+ERROR [page shift] heading "EXPECTED" is not above its numbers (not right-aligned)
+ERROR [page shift] heading "COUNTED" is not above its numbers (not right-aligned)
+ERROR [page shift] heading "DIFF." is not above its numbers (not right-aligned)
+ERROR [page settings] heading "SIZE" is not above its numbers (not right-aligned)
+ERROR [small page items] heading "STOCK" is not above its numbers (not right-aligned)
+ERROR [small page items] heading "REORDER AT" is not above its numbers (not right-aligned)
+ERROR [small page items] heading "AVG COST" is not above its numbers (not right-aligned)
+ERROR [small page items] heading "SALE PRICE" is not above its numbers (not right-aligned)
+ERROR [small page items] heading "MIN PRICE" is not above its numbers (not right-aligned)
+ERROR [small page items] heading "ACTIONS" is not above its numbers (not right-aligned)
+ERROR [small page sales] heading "DISCOUNT" is not above its numbers (not right-aligned)
+ERROR [small page sales] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [small page sales] heading "PAID" is not above its numbers (not right-aligned)
+ERROR [small page sales] heading "CREDIT" is not above its numbers (not right-aligned)
+ERROR [small page sales] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [small page purchases] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [small page purchases] heading "PAID" is not above its numbers (not right-aligned)
+ERROR [small page purchases] heading "CREDIT" is not above its numbers (not right-aligned)
+ERROR [small page customers] heading "CREDIT LIMIT" is not above its numbers (not right-aligned)
+ERROR [small page customers] heading "BALANCE" is not above its numbers (not right-aligned)
+ERROR [small page shift] heading "OPENING" is not above its numbers (not right-aligned)
+ERROR [small page shift] heading "EXPECTED" is not above its numbers (not right-aligned)
+ERROR [small page shift] heading "COUNTED" is not above its numbers (not right-aligned)
+ERROR [small page shift] heading "DIFF." is not above its numbers (not right-aligned)
+ERROR [small page settings] heading "SIZE" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase entry] heading "IN STOCK" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase entry] heading "LINE TOTAL" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase entry] heading "MARGIN" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase detail] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase detail] heading "UNIT COST" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase detail] heading "LANDED COST" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase detail] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [small dialog purchase detail] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [small dialog supplier return] heading "IN STOCK" is not above its numbers (not right-aligned)
+ERROR [small dialog supplier return] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [small dialog sale detail] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [small dialog sale detail] heading "PRICE" is not above its numbers (not right-aligned)
+ERROR [small dialog sale detail] heading "DISCOUNT" is not above its numbers (not right-aligned)
+ERROR [small dialog sale detail] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [small dialog sale detail] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [small dialog sale detail] heading "CAN RETURN" is not above its numbers (not right-aligned)
+ERROR [large page items] heading "STOCK" is not above its numbers (not right-aligned)
+ERROR [large page items] heading "REORDER AT" is not above its numbers (not right-aligned)
+ERROR [large page items] heading "AVG COST" is not above its numbers (not right-aligned)
+ERROR [large page items] heading "SALE PRICE" is not above its numbers (not right-aligned)
+ERROR [large page items] heading "MIN PRICE" is not above its numbers (not right-aligned)
+ERROR [large page items] heading "ACTIONS" is not above its numbers (not right-aligned)
+ERROR [large page sales] heading "DISCOUNT" is not above its numbers (not right-aligned)
+ERROR [large page sales] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [large page sales] heading "PAID" is not above its numbers (not right-aligned)
+ERROR [large page sales] heading "CREDIT" is not above its numbers (not right-aligned)
+ERROR [large page sales] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [large page purchases] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [large page purchases] heading "PAID" is not above its numbers (not right-aligned)
+ERROR [large page purchases] heading "CREDIT" is not above its numbers (not right-aligned)
+ERROR [large page customers] heading "CREDIT LIMIT" is not above its numbers (not right-aligned)
+ERROR [large page customers] heading "BALANCE" is not above its numbers (not right-aligned)
+ERROR [large page shift] heading "OPENING" is not above its numbers (not right-aligned)
+ERROR [large page shift] heading "EXPECTED" is not above its numbers (not right-aligned)
+ERROR [large page shift] heading "COUNTED" is not above its numbers (not right-aligned)
+ERROR [large page shift] heading "DIFF." is not above its numbers (not right-aligned)
+ERROR [large page settings] heading "SIZE" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase entry] heading "IN STOCK" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase entry] heading "LINE TOTAL" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase entry] heading "MARGIN" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase detail] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase detail] heading "UNIT COST" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase detail] heading "LANDED COST" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase detail] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [large dialog purchase detail] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [large dialog supplier return] heading "IN STOCK" is not above its numbers (not right-aligned)
+ERROR [large dialog supplier return] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [large dialog sale detail] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [large dialog sale detail] heading "PRICE" is not above its numbers (not right-aligned)
+ERROR [large dialog sale detail] heading "DISCOUNT" is not above its numbers (not right-aligned)
+ERROR [large dialog sale detail] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [large dialog sale detail] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [large dialog sale detail] heading "CAN RETURN" is not above its numbers (not right-aligned)
+ERROR [page shift other user] heading "OPENING" is not above its numbers (not right-aligned)
+ERROR [page shift other user] heading "EXPECTED" is not above its numbers (not right-aligned)
+ERROR [page shift other user] heading "COUNTED" is not above its numbers (not right-aligned)
+ERROR [page shift other user] heading "DIFF." is not above its numbers (not right-aligned)
+ERROR [dialog item picker] heading "STOCK" is not above its numbers (not right-aligned)
+ERROR [dialog item picker] heading "PRICE" is not above its numbers (not right-aligned)
+ERROR [dialog party picker] heading "BALANCE" is not above its numbers (not right-aligned)
+ERROR [dialog party picker] heading "LIMIT" is not above its numbers (not right-aligned)
+ERROR [dialog supplier return] heading "IN STOCK" is not above its numbers (not right-aligned)
+ERROR [dialog supplier return] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [dialog label print] heading "STOCK" is not above its numbers (not right-aligned)
+ERROR [dialog purchase entry] heading "IN STOCK" is not above its numbers (not right-aligned)
+ERROR [dialog purchase entry] heading "LINE TOTAL" is not above its numbers (not right-aligned)
+ERROR [dialog purchase entry] heading "MARGIN" is not above its numbers (not right-aligned)
+ERROR [dialog purchase detail] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [dialog purchase detail] heading "UNIT COST" is not above its numbers (not right-aligned)
+ERROR [dialog purchase detail] heading "LANDED COST" is not above its numbers (not right-aligned)
+ERROR [dialog purchase detail] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [dialog purchase detail] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [dialog sale detail] heading "QTY" is not above its numbers (not right-aligned)
+ERROR [dialog sale detail] heading "PRICE" is not above its numbers (not right-aligned)
+ERROR [dialog sale detail] heading "DISCOUNT" is not above its numbers (not right-aligned)
+ERROR [dialog sale detail] heading "TOTAL" is not above its numbers (not right-aligned)
+ERROR [dialog sale detail] heading "RETURNED" is not above its numbers (not right-aligned)
+ERROR [dialog sale detail] heading "CAN RETURN" is not above its numbers (not right-aligned)
+ERROR [dialog import] heading "ROW" is not above its numbers (not right-aligned)
+ERROR [dialog import (loaded)] heading "ROW" is not above its numbers (not right-aligned)
+exit=1
