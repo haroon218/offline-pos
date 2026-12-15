@@ -379,6 +379,84 @@ public static partial class PrintService
         return br;
     }
 
+    private static double PrintTextWidth(string text, double size, FontWeight weight) =>
+        new FormattedText(text, System.Globalization.CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+            new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal), size, Brushes.Black, 1.0).WidthIncludingTrailingWhitespace;
+
+    /// <summary>
+    /// Column widths for a printed table, from what is in it: amounts, quantities and dates get exactly
+    /// the room they need (they never break onto two lines); text columns share the rest by their content
+    /// and may wrap between words. When even that does not fit, the table's font is made smaller.
+    /// </summary>
+    internal static (double[] Widths, double FontScale) PrintColumnWidths(ReportSection sec, double total)
+    {
+        const double pad = 12 + 1;      // cell padding left + right, plus rounding room
+        const double body = 9.5;
+        int n = sec.Columns.Count;
+        var natural = new double[n];    // widest value on one line (or the heading)
+        var minimum = new double[n];    // the narrowest a column may get
+        var rigid = new bool[n];
+        var totalsRow = sec.HasTotals ? sec.TotalsRow() : null;
+        for (int c = 0; c < n; c++)
+        {
+            var col = sec.Columns[c];
+            rigid[c] = IsNumeric(col.Kind) || col.Kind is ColKind.Date or ColKind.DateTime;
+            var header = Loc.T(col.Header).ToUpperInvariant();
+            // A heading may wrap between words, never inside one.
+            double headWord = header.Split(' ', '/').Where(x => x.Length > 0).Select(x => PrintTextWidth(x, 8, FontWeights.Bold)).DefaultIfEmpty(0).Max();
+            double headLine = PrintTextWidth(header, 8, FontWeights.Bold);
+            var values = sec.Rows.Select(r => r[c]).Append(totalsRow?[c])
+                .Select(v => v is string str ? Loc.T(str) : FormatValue(v, col.Kind))
+                .Where(t => !string.IsNullOrEmpty(t)).OrderByDescending(t => t.Length).Distinct().Take(5).ToList();
+            double valueLine = values.Select(t => PrintTextWidth(t, body, FontWeights.Bold)).DefaultIfEmpty(0).Max();
+            double valueWord = values.SelectMany(t => t.Split(' ')).Where(x => x.Length > 0).OrderByDescending(x => x.Length).Take(5)
+                .Select(x => PrintTextWidth(x, body, FontWeights.Bold)).DefaultIfEmpty(0).Max();
+            natural[c] = Math.Max(valueLine, Math.Min(headLine, Math.Max(valueLine, headWord) * 1.6)) + pad;
+            natural[c] = Math.Max(natural[c], headWord + pad);
+            minimum[c] = rigid[c] ? Math.Max(valueLine, headWord) + pad : Math.Max(Math.Min(valueWord, 110), headWord) + pad;
+            if (rigid[c]) natural[c] = Math.Max(natural[c], minimum[c]);
+        }
+        double scale = 1;
+        double minSum = minimum.Sum();
+        if (minSum > total)
+        {
+            scale = Math.Max(0.7, total / minSum);
+            for (int c = 0; c < n; c++) { natural[c] *= scale; minimum[c] *= scale; }
+        }
+        var w = new double[n];
+        double fixedSum = 0, flexNatural = 0, flexMin = 0;
+        for (int c = 0; c < n; c++)
+        {
+            if (rigid[c]) { w[c] = minimum[c]; fixedSum += w[c]; }
+            else { flexNatural += natural[c]; flexMin += minimum[c]; }
+        }
+        double room = Math.Max(0, total - fixedSum);
+        if (flexNatural <= room)
+        {
+            // Everything fits on one line: text columns get their full width and the spare room, by their weight.
+            double spare = room - flexNatural;
+            double weights = Enumerable.Range(0, n).Where(c => !rigid[c]).Sum(c => Math.Max(sec.Columns[c].Width, 1));
+            for (int c = 0; c < n; c++)
+                if (!rigid[c]) w[c] = natural[c] + (weights > 0 ? spare * Math.Max(sec.Columns[c].Width, 1) / weights : 0);
+            if (weights == 0 && n > 0)
+            {
+                // Only number columns: spread the spare room over all of them.
+                double extra = (total - w.Sum()) / n;
+                for (int c = 0; c < n; c++) w[c] += extra;
+            }
+        }
+        else
+        {
+            // Text columns wrap: each gets at least its longest word, the rest by how much text it has.
+            double over = Math.Max(0, room - flexMin);
+            double want = Math.Max(1, flexNatural - flexMin);
+            for (int c = 0; c < n; c++)
+                if (!rigid[c]) w[c] = minimum[c] + over * (natural[c] - minimum[c]) / want;
+        }
+        for (int c = 0; c < n; c++) w[c] = Math.Floor(w[c]);
+        return (w, scale);
+    }
+
     /// <summary>
     /// Sets exact column widths. Positive values are shares of what is left, negative values are fixed widths.
     /// (Star widths in printed tables can collapse, so every column gets a real width.)
@@ -477,14 +555,16 @@ public static partial class PrintService
                 continue;
             }
             var table = new Table { CellSpacing = 0 };
-            Cols(table, W, sec.Columns.Select(c => (double)(IsNumeric(c.Kind) ? Math.Max(c.Width, 1) : Math.Max(c.Width, 1) * 1.2)).ToArray());
+            var (widths, fontScale) = PrintColumnWidths(sec, W);
+            foreach (var cw in widths) table.Columns.Add(new TableColumn { Width = new GridLength(cw) });
+            if (fontScale < 1) table.FontSize = 9.5 * fontScale;
             var header = new TableRowGroup();
             var hrow = new TableRow { Background = HeadBg };
             foreach (var c in sec.Columns)
             {
                 var cell = Cell(Loc.T(c.Header).ToUpperInvariant(), IsNumeric(c.Kind), true);
                 cell.Foreground = Brushes.White;
-                cell.FontSize = 8;
+                cell.FontSize = 8 * Math.Min(1, fontScale);
                 cell.Padding = new Thickness(6, 5, 6, 5);
                 cell.BorderThickness = new Thickness(0);
                 hrow.Cells.Add(cell);

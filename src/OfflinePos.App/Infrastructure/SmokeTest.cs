@@ -531,8 +531,10 @@ public static class SmokeTest
                     {
                         Kind = kind, From = DateTime.Today.AddDays(-30), To = DateTime.Today, ItemId = itemId, PartyId = customerId, AccountId = cashId
                     });
-                    var doc = PrintService.BuildReportDocument(rep, PrintService.A4);
-                    var pages = PrintService.RenderPages(PrintService.ReportPaginator(doc, rep), 1.5, 1);
+                    // Same paper and orientation as a real print (wide reports go landscape).
+                    var rd = new ReportDoc(rep);
+                    var size = rd.Landscape ? new Size(PrintService.A4.Height, PrintService.A4.Width) : PrintService.A4;
+                    var pages = PrintService.RenderPages(rd.A4(size), 1.5, 1);
                     if (pages.Count > 0) SavePng(pages[0], "report-print-" + info.Name);
                 }
             }, 50);
