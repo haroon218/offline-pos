@@ -12,7 +12,7 @@
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="New purchase" Style="{StaticResource Text.H2}" VerticalAlignment="Center" />
                 <Button x:Name="SupplierButton" Style="{StaticResource Btn}" Margin="20,0,0,0" Click="Supplier_Click">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE716;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock x:Name="SupplierText" Text="Choose supplier (F4)" Margin="8,0,0,0" /></StackPanel>
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE716;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock x:Name="SupplierText" Text="Choose supplier" Margin="8,0,0,0" /></StackPanel>
                 </Button>
                 <Button x:Name="ClearSupplier" Style="{StaticResource Btn.Ghost}" Content="✕" Click="ClearSupplier_Click" Visibility="Collapsed" ToolTip="Remove supplier" />
             </StackPanel>
@@ -20,8 +20,8 @@
 
         <!-- Scan -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Find_Click" Content="Find item (F3)" />
-            <TextBox x:Name="ScanBox" Style="{StaticResource Input.Search}" FontSize="16" MinHeight="44" Tag="Scan barcode or type item code / name and press Enter"
+            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Find_Click" Content="Find item" />
+            <TextBox x:Name="ScanBox" Style="{StaticResource Input.Search}" FontSize="16" MinHeight="44" Tag="Scan barcode or type item code or name"
                      PreviewKeyDown="ScanBox_PreviewKeyDown" inf:FocusBehavior.FocusOnLoad="True" />
         </DockPanel>
 
@@ -47,7 +47,7 @@
                 <DockPanel Margin="0,12,0,0"><TextBlock x:Name="CreditText" DockPanel.Dock="Right" FontWeight="SemiBold" /><TextBlock Text="Added to supplier balance" Style="{StaticResource Text.Muted}" /></DockPanel>
                 <TextBlock Text="NOTES" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
                 <TextBox x:Name="NotesBox" />
-                <Button Content="Save purchase (F12)" Style="{StaticResource Btn.Primary}" Margin="0,18,0,0" Height="46" FontSize="15" Click="Save_Click" />
+                <Button Content="Save purchase" Style="{StaticResource Btn.Primary}" Margin="0,18,0,0" Height="46" FontSize="15" Click="Save_Click" />
                 <Button Content="Cancel" Style="{StaticResource Btn.Ghost}" Margin="0,6,0,0" IsCancel="True" />
             </StackPanel>
         </Border>
@@ -55,7 +55,7 @@
         <DataGrid x:Name="Grid" IsReadOnly="False" PreviewKeyDown="Grid_PreviewKeyDown">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="CODE" Binding="{Binding Item.Code}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" MinWidth="170" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="IN STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Header="QTY" Width="80">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>

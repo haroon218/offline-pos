@@ -10,8 +10,18 @@ public partial class LoginWindow : Window
     public LoginWindow()
     {
         InitializeComponent();
-        ShopNameText.Text = AppHost.Session.ShopName;
-        TaglineText.Text = AppHost.Session.Tagline;
+        var s = AppHost.Session;
+        Title = $"{s.ShopName} — {Loc.T("Sign in")}";
+        ShopNameText.Text = s.ShopName.ToUpperInvariant();
+        TaglineText.Text = s.Tagline;
+        TaglineText.Visibility = string.IsNullOrWhiteSpace(s.Tagline) ? Visibility.Collapsed : Visibility.Visible;
+        PhoneText.Text = s.Setting(OfflinePos.Core.Data.SettingKeys.ShopPhone);
+        AddressText.Text = s.Setting(OfflinePos.Core.Data.SettingKeys.ShopAddress);
+        PhoneRow.Visibility = string.IsNullOrWhiteSpace(PhoneText.Text) ? Visibility.Collapsed : Visibility.Visible;
+        AddressRow.Visibility = string.IsNullOrWhiteSpace(AddressText.Text) ? Visibility.Collapsed : Visibility.Visible;
+        var h = DateTime.Now.Hour;
+        GreetingText.Text = Loc.T(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
+        VersionText.Text = "v" + (typeof(LoginWindow).Assembly.GetName().Version?.ToString(2) ?? "1.2");
         LanguageText.Text = Loc.IsUrdu ? "English" : "اردو";
         LogoImage.Source = AppHost.Session.Logo;
         LogoImage.Visibility = AppHost.Session.Logo == null ? Visibility.Collapsed : Visibility.Visible;

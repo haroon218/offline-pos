@@ -31,6 +31,7 @@ public sealed class TestShop : IDisposable
     public IntegrityService Integrity { get; }
     public ReportService Reports { get; }
     public BackupService Backup { get; }
+    public ImportService Import { get; }
 
     public Actor Admin { get; }
     public Actor Cashier { get; }
@@ -58,6 +59,7 @@ public sealed class TestShop : IDisposable
         Integrity = new IntegrityService(Db, Clock);
         Reports = new ReportService(Db, Clock);
         Backup = new BackupService(Db, Settings, Clock);
+        Import = new ImportService(Db, Catalog, Parties);
 
         var admin = Users.Login("admin", "admin")!;
         Admin = new Actor(admin.Id, Role.Admin, "admin");

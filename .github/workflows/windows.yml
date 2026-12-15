@@ -41,6 +41,15 @@ jobs:
           $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-en-US.txt", '--shots', "$pwd\results\shots-en" -PassThru -Wait
           "exit=$($p.ExitCode)" | Add-Content results/smoke-en-US.txt
 
+      - name: Self-test with demo shop data (screenshots)
+        shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1366 -Height 768 -Force -ErrorAction Stop } catch { "resolution: $_" | Add-Content results/display.txt }
+          Add-Type -AssemblyName System.Windows.Forms
+          "screen=$([System.Windows.Forms.Screen]::PrimaryScreen.Bounds)" | Add-Content results/display.txt
+          $p = Start-Process publish/OfflinePOS/OfflinePOS.exe -ArgumentList '--smoke', "$pwd\results\smoke-demo.txt", '--demo', '--shots', "$pwd\results\shots-demo" -PassThru -Wait
+          "exit=$($p.ExitCode)" | Add-Content results/smoke-demo.txt
+
       - name: Self-test (ur-PK)
         shell: pwsh
         run: |

@@ -30,7 +30,7 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="NO." Binding="{Binding A.AdjustmentNo}" Width="110" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="DATE" Binding="{Binding A.Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="ITEM" Binding="{Binding A.ItemName}" Width="*" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding A.ItemName}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="REASON" Binding="{Binding Reason}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="QTY" Binding="{Binding A.QtyChange, StringFormat='+0.###;-0.###'}" Width="80" ElementStyle="{StaticResource Cell.RightBold}" />
                 <DataGridTextColumn x:Name="ValueColumn" Header="VALUE" Binding="{Binding A.ValueChange, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />

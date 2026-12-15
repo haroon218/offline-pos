@@ -45,7 +45,7 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="PURCHASE" Binding="{Binding PurchaseNo}" Width="110" ElementStyle="{StaticResource Cell.Bold}" />
                     <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="BILL NO." Binding="{Binding SupplierInvoiceNo}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="PAID" Binding="{Binding PaidAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
@@ -65,7 +65,7 @@
                     <DataGridTextColumn Header="RETURN" Binding="{Binding ReturnNo}" Width="110" ElementStyle="{StaticResource Cell.Bold}" />
                     <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="PURCHASE" Binding="{Binding Purchase.PurchaseNo, TargetNullValue='—'}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="REFUND" Binding="{Binding RefundAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="ADJUSTED" Binding="{Binding CreditAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />

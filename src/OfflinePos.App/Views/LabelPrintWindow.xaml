@@ -36,7 +36,7 @@
         <DataGrid x:Name="Grid" IsReadOnly="False" SelectionChanged="Grid_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="CODE" Binding="{Binding Item.Code}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" MinWidth="170" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="BARCODE" Binding="{Binding Item.Barcode, TargetNullValue='(uses code)'}" Width="130" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="70" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Header="COPIES" Width="90">

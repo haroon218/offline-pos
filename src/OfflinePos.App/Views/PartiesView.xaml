@@ -8,6 +8,10 @@
                         Visibility="{Binding CanSettle, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="{Binding SettleText}" Margin="8,0,0,0" /></StackPanel>
                 </Button>
+                <Button Style="{StaticResource Btn}" Command="{Binding ImportCommand}" Height="40" Margin="0,0,8,0"
+                        Visibility="{Binding CanImport, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B5;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Import from Excel" Margin="8,0,0,0" /></StackPanel>
+                </Button>
                 <Button Style="{StaticResource Btn.Primary}" Command="{Binding NewCommand}" Height="40">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="{Binding NewText}" Margin="8,0,0,0" /></StackPanel>
                 </Button>
@@ -39,7 +43,7 @@
                 </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-                <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="PHONE" Binding="{Binding Phone}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="ADDRESS" Binding="{Binding Address}" Width="200" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn x:Name="LimitColumn" Header="CREDIT LIMIT" Binding="{Binding CreditLimit, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />

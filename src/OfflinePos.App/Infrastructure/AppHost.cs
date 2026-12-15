@@ -8,12 +8,19 @@ using OfflinePos.Core.Services;
 
 namespace OfflinePos.App.Infrastructure;
 
+/// <summary>The computer's clock. The self-test moves it back to create a month of demo history.</summary>
+public sealed class AppClock : IClock
+{
+    public TimeSpan Offset { get; set; }
+    public DateTime Now => DateTime.Now + Offset;
+}
+
 /// <summary>Application-wide services. Created once at startup.</summary>
 public static class AppHost
 {
     public static string DataFolder { get; private set; } = "";
     public static Database Db { get; private set; } = null!;
-    public static IClock Clock { get; } = new SystemClock();
+    public static AppClock Clock { get; } = new();
     public static CatalogService Catalog { get; private set; } = null!;
     public static SalesService Sales { get; private set; } = null!;
     public static PurchaseService Purchases { get; private set; } = null!;
@@ -27,6 +34,7 @@ public static class AppHost
     public static ReportService Reports { get; private set; } = null!;
     public static BackupService Backup { get; private set; } = null!;
     public static AuditService Audit { get; private set; } = null!;
+    public static ImportService Import { get; private set; } = null!;
     public static Session Session { get; } = new();
 
     public static void Initialize(string? dataFolder = null)
@@ -48,6 +56,7 @@ public static class AppHost
         Reports = new ReportService(Db, Clock);
         Backup = new BackupService(Db, Settings, Clock);
         Audit = new AuditService(Db);
+        Import = new ImportService(Db, Catalog, Parties);
         Session.RefreshSettings();
     }
 }

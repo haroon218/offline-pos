@@ -30,7 +30,7 @@
         </Border>
         <DataGrid x:Name="Grid" IsReadOnly="False">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ITEM" Binding="{Binding Line.ItemName}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Line.ItemName}" Width="*" MinWidth="170" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="QTY" Binding="{Binding Line.Qty, StringFormat='0.###'}" Width="70" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTextColumn Header="UNIT COST" Binding="{Binding Line.UnitCost, StringFormat=N2}" Width="95" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTextColumn Header="LANDED COST" Binding="{Binding Line.LandedUnitCost, StringFormat=N2}" Width="105" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />

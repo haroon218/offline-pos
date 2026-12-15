@@ -83,6 +83,14 @@ public sealed partial class ItemsViewModel : ViewModelBase
     partial void OnShowInactiveChanged(bool value) => Apply();
 
     [RelayCommand]
+    private void Import()
+    {
+        if (!Session.Can(Permission.ManageParties)) { Dialogs.Error("Only an administrator or manager can import from Excel."); return; }
+        Dialogs.ShowDialog(new ImportWindow());
+        Reload();
+    }
+
+    [RelayCommand]
     private void Add()
     {
         var w = new ItemEditorWindow(null);

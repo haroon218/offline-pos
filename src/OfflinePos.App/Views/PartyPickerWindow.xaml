@@ -16,7 +16,7 @@
         </StackPanel>
         <DataGrid x:Name="Grid" MouseDoubleClick="Grid_MouseDoubleClick" PreviewKeyDown="Grid_PreviewKeyDown">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="PHONE" Binding="{Binding Phone}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="BALANCE" Binding="{Binding Balance, StringFormat=N2}" Width="120" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTextColumn Header="LIMIT" Binding="{Binding CreditLimit, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />

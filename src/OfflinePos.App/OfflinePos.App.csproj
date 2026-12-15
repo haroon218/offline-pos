@@ -6,6 +6,8 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <RootNamespace>OfflinePos.App</RootNamespace>
     <AssemblyName>OfflinePOS</AssemblyName>
+    <Version>1.2.0</Version>
+    <Product>CH Aslam Autos POS</Product>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

@@ -74,7 +74,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="OPENED" Binding="{Binding OpenedAt, StringFormat='dd-MMM hh:mm tt'}" Width="130" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTextColumn Header="CLOSED" Binding="{Binding ClosedAt, StringFormat='dd-MMM hh:mm tt', TargetNullValue='open'}" Width="130" ElementStyle="{StaticResource Cell.Left}" />
-                        <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="*" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTextColumn Header="OPENING" Binding="{Binding OpeningCash, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="EXPECTED" Binding="{Binding ExpectedCash, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="COUNTED" Binding="{Binding CountedCash, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />

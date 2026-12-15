@@ -3,7 +3,7 @@
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     mc:Ignorable="po">
-    <!-- Jutt Workshop logo: a tractor on a saffron disc. Vector, so it is sharp at every size and on receipts. -->
+    <!-- Shop logo: a tractor on a saffron disc. Vector, so it is sharp at every size and on receipts. -->
     <DrawingImage x:Key="Logo.Mark" po:Freeze="True">
         <DrawingImage.Drawing>
             <DrawingGroup>

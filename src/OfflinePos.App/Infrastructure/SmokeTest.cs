@@ -38,6 +38,8 @@ public static class SmokeTest
     public static string? Language { get; private set; }
     /// <summary>Folder for screenshots of every screen and dialog, from --shots.</summary>
     public static string? ShotsFolder { get; private set; }
+    /// <summary>--demo: fill the throw-away database with a month of realistic shop history for screenshots.</summary>
+    public static bool Demo { get; private set; }
 
     /// <summary>Parses the command line. Returns true when the program should run in self-test mode.</summary>
     public static bool Setup(string[] args)
@@ -56,6 +58,7 @@ public static class SmokeTest
         }
         var l = Array.IndexOf(args, "--lang");
         if (l >= 0 && l + 1 < args.Length) Language = args[l + 1];
+        Demo = args.Contains("--demo");
         var sh = Array.IndexOf(args, "--shots");
         if (sh >= 0 && sh + 1 < args.Length) { ShotsFolder = Path.GetFullPath(args[sh + 1]); Directory.CreateDirectory(ShotsFolder); }
         DataFolder = Path.Combine(Path.GetTempPath(), "OfflinePOS-smoke-" + Guid.NewGuid().ToString("N")[..8]);
@@ -78,6 +81,14 @@ public static class SmokeTest
         _driver.Tick += (_, _) => Drive();
         _driver.Start();
         return true;
+    }
+
+    /// <summary>Runs once the database is open, before the login window.</summary>
+    public static void AfterDatabase()
+    {
+        if (!Demo) return;
+        try { DemoData.ShopSettings(); }
+        catch (Exception ex) { Record(ex); }
     }
 
     public static void Record(Exception ex)
@@ -193,9 +204,26 @@ public static class SmokeTest
                     Errors.Add("[language] Urdu was requested but the translation did not load");
                 if (Language == "ur" && Loc.T("Dashboard") == "Dashboard") Errors.Add("[language] 'Dashboard' is not translated");
             }, 10);
+            if (Demo)
+            {
+                Step("demo data", () =>
+                {
+                    var log = new List<string>();
+                    var sw = Stopwatch.StartNew();
+                    DemoData.Seed(actor, log);
+                    foreach (var l in log) Line("   " + l);
+                    Line($"   demo seed took {sw.Elapsed.TotalSeconds:0.0}s");
+                    if (Application.Current.MainWindow is Window mw)
+                    {
+                        mw.WindowState = WindowState.Normal;
+                        mw.Width = 1366;
+                        mw.Height = 768;
+                    }
+                }, 300);
+            }
             Step("seed data", () =>
             {
-                AppHost.Shifts.Open(actor, 0, "smoke");
+                if (AppHost.Shifts.GetOpenShift() == null) AppHost.Shifts.Open(actor, 0, "smoke");
                 AppHost.Session.RefreshShift();
                 var unit = AppHost.Catalog.GetUnits().First();
                 var cat = AppHost.Catalog.GetCategories().First();
@@ -304,6 +332,58 @@ public static class SmokeTest
                 Measure(paper);
                 Shot(paper, "receipt 80mm");
             }, 50);
+            Step("a4 invoice image", () =>
+            {
+                var demoSale = AppHost.Sales.Search(DateTime.Today.AddDays(-40), DateTime.Today.AddDays(1), null)
+                    .Where(x => x.CustomerId != null).OrderByDescending(x => x.Date).FirstOrDefault() ?? sale;
+                var full = AppHost.Sales.GetSale(demoSale.Id)!;
+                var doc = PrintService.BuildInvoiceA4(full, PrintService.A4, full.Customer != null ? 12500 : null, false);
+                var pages = PrintService.RenderPages(PrintService.InvoicePaginator(doc, full), 1.5, 2);
+                if (pages.Count == 0) Errors.Add("[a4 invoice] no pages");
+                for (int i = 0; i < pages.Count; i++) SavePng(pages[i], $"invoice-a4-page{i + 1}");
+            }, 50);
+            Step("report print image", () =>
+            {
+                foreach (var kind in new[] { ReportKind.ProfitAndLoss, ReportKind.DailyReport })
+                {
+                    var info = ReportCatalog.All.FirstOrDefault(x => x.Kind == kind);
+                    if (info == null) continue;
+                    var rep = AppHost.Reports.Run(actor, new ReportParameters { Kind = kind, From = DateTime.Today.AddDays(-30), To = DateTime.Today });
+                    var doc = PrintService.BuildReportDocument(rep, PrintService.A4);
+                    var pages = PrintService.RenderPages(PrintService.ReportPaginator(doc, rep), 1.5, 1);
+                    if (pages.Count > 0) SavePng(pages[0], "report-print-" + info.Name);
+                }
+            }, 50);
+            ShowWindow("dialog import", () =>
+            {
+                var file = Path.Combine(DataFolder!, "import-sample.xlsx");
+                ImportService.CreateTemplate(file, AppHost.Session.ShopName);
+                using (var wb = new ClosedXML.Excel.XLWorkbook(file))
+                {
+                    var ws = wb.Worksheet("Items");
+                    object?[][] rows =
+                    {
+                        new object?[] { "NEW01", "Clutch Release Bearing (MF-375)", 2650, 2100, 12, "pcs", "Bearings & Seals", null, "5%", 4 },
+                        new object?[] { null, "Diesel Pipe Banjo Bolt", 120, 80, 200, "piece", "Nuts, Bolts & Hardware", null, null, 50 },
+                        new object?[] { "NEW03", "Coolant (loose)", 650, 520, 35.5, "litre", "Oils & Lubricants", null, 20, 10 },
+                        new object?[] { "NEW04", "Tie Rod End", null, 900, 6 },
+                        new object?[] { "NEW05", "Spark Plug", 450, 300, 2.5, "pcs" },
+                    };
+                    for (int r = 0; r < rows.Length; r++)
+                        for (int c = 0; c < rows[r].Length; c++)
+                            if (rows[r][c] != null) ws.Cell(r + 2, c + 1).Value = ClosedXML.Excel.XLCellValue.FromObject(rows[r][c]);
+                    var cu = wb.Worksheet("Customers");
+                    cu.Cell(2, 1).Value = "Chaudhry Farms"; cu.Cell(2, 2).Value = "0300-7788990"; cu.Cell(2, 4).Value = 75000; cu.Cell(2, 5).Value = 12000;
+                    wb.Save();
+                }
+                var w = new ImportWindow();
+                w.Loaded += (_, _) => w.LoadFile(file);
+                return w;
+            }, w =>
+            {
+                Pump(400);
+                Shot(w, "dialog import (loaded)");
+            });
             Step("scan receipt finds invoice", () =>
             {
                 var s = AppHost.Sales.FindByInvoiceNo(sale.InvoiceNo);
@@ -377,6 +457,19 @@ public static class SmokeTest
             enc.Save(fs);
         }
         catch (Exception ex) { Line($"   shot failed {name}: {ex.Message}"); }
+    }
+
+    private static void SavePng(BitmapSource bmp, string name)
+    {
+        if (ShotsFolder == null) return;
+        try
+        {
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            using var fs = File.Create(Path.Combine(ShotsFolder, string.Concat(name.Select(c => char.IsLetterOrDigit(c) ? c : '-')) + ".png"));
+            enc.Save(fs);
+        }
+        catch (Exception ex) { Line($"   png failed {name}: {ex.Message}"); }
     }
 
     private static void Measure(FrameworkElement el)

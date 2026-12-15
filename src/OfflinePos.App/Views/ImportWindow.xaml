@@ -1,0 +1,117 @@
+<Window x:Class="OfflinePos.App.Views.ImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import from Excel" Width="980" Height="660" SizeToContent="Manual" ResizeMode="CanResize"
+        WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}">
+    <DockPanel Margin="26,22,26,20">
+        <!-- Header -->
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Click="Template_Click" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE896;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Download template" Margin="8,0,0,0" /></StackPanel>
+            </Button>
+            <StackPanel>
+                <TextBlock Text="Import from Excel" Style="{StaticResource Text.H2}" />
+                <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,0" TextWrapping="Wrap"
+                           Text="Add many items, customers and suppliers at once. Fill the template in Excel, then choose the file. Nothing is saved until you click Import." />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Steps / file -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Brush.Bg}" CornerRadius="10" Padding="14,12" Margin="0,0,0,14">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Primary}" Click="Choose_Click" Height="38">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8E5;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Choose Excel file" Margin="8,0,0,0" /></StackPanel>
+                </Button>
+                <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Brush.SuccessSoft}" Margin="0,0,12,0">
+                    <TextBlock Text="&#xE9F9;" Style="{StaticResource Text.Icon}" FontSize="16" Foreground="{StaticResource Brush.Success}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="FileText" Text="No file chosen" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="FileHint" Style="{StaticResource Text.Muted}" FontSize="12" Text="Sheets read: Items, Customers, Suppliers. Only item name and sale price are required." />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Footer -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                <Button x:Name="ImportButton" Style="{StaticResource Btn.Primary}" Click="Import_Click" IsEnabled="False" MinWidth="150">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock x:Name="ImportText" Text="Import" Margin="8,0,0,0" /></StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock x:Name="FooterText" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        </DockPanel>
+
+        <!-- Summary chips -->
+        <WrapPanel x:Name="Summary" DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="Collapsed">
+            <Border Style="{StaticResource Pill}" Background="{StaticResource Brush.SuccessSoft}" Margin="0,0,8,0" Padding="10,4">
+                <TextBlock x:Name="NewText" Foreground="{StaticResource Brush.Success}" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{StaticResource Pill}" Background="{StaticResource Brush.InfoSoft}" Margin="0,0,8,0" Padding="10,4">
+                <TextBlock x:Name="UpdateText" Foreground="{StaticResource Brush.Info}" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{StaticResource Pill}" Background="{StaticResource Brush.Bg}" Margin="0,0,8,0" Padding="10,4">
+                <TextBlock x:Name="SkipText" Foreground="{StaticResource Brush.TextMuted}" FontWeight="SemiBold" />
+            </Border>
+            <Border Style="{StaticResource Pill}" Background="{StaticResource Brush.DangerSoft}" Margin="0,0,8,0" Padding="10,4">
+                <TextBlock x:Name="ErrorText" Foreground="{StaticResource Brush.Danger}" FontWeight="SemiBold" />
+            </Border>
+            <CheckBox x:Name="ErrorsOnly" Content="Show only rows with problems" Margin="8,0,0,0" VerticalAlignment="Center" Checked="Filter_Changed" Unchecked="Filter_Changed" />
+        </WrapPanel>
+
+        <!-- Rows -->
+        <Grid>
+            <DataGrid x:Name="RowsGrid" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="SHEET" Binding="{Binding Sheet}" Width="96" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="ROW" Binding="{Binding RowNo}" Width="56" ElementStyle="{StaticResource Cell.Right}" />
+                    <DataGridTemplateColumn Header="STATUS" Width="90">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Chip" Style="{StaticResource Pill}" VerticalAlignment="Center" Background="{StaticResource Brush.SuccessSoft}">
+                                    <TextBlock x:Name="ChipText" Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Success}" />
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding StatusText}" Value="Update">
+                                        <Setter TargetName="Chip" Property="Background" Value="{StaticResource Brush.InfoSoft}" />
+                                        <Setter TargetName="ChipText" Property="Foreground" Value="{StaticResource Brush.Info}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StatusText}" Value="Skip">
+                                        <Setter TargetName="Chip" Property="Background" Value="{StaticResource Brush.Bg}" />
+                                        <Setter TargetName="ChipText" Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding StatusText}" Value="Error">
+                                        <Setter TargetName="Chip" Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+                                        <Setter TargetName="ChipText" Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="CODE / PHONE" Binding="{Binding Key}" Width="120" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="DETAILS" Binding="{Binding Detail}" Width="190" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="NOTE" Binding="{Binding Message}" Width="1.3*" MinWidth="170">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Cell.Left}">
+                                <Setter Property="TextWrapping" Value="Wrap" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding StatusText}" Value="Error">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="460">
+                <TextBlock Text="&#xE8B5;" Style="{StaticResource Text.Icon}" FontSize="40" Foreground="{StaticResource Brush.TextMuted}" HorizontalAlignment="Center" />
+                <TextBlock Text="1.  Download the template and send it to whoever fills the stock list." HorizontalAlignment="Left" Margin="0,16,0,0" />
+                <TextBlock Text="2.  They write one item per row in Excel (name and price are enough)." HorizontalAlignment="Left" Margin="0,6,0,0" />
+                <TextBlock Text="3.  Choose the filled file here, check the rows and click Import." HorizontalAlignment="Left" Margin="0,6,0,0" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -27,7 +27,7 @@
             </DataGrid.RowStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="CODE" Binding="{Binding Code}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="ITEM" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="STOCK" Binding="{Binding StockQty, StringFormat='0.###'}" Width="80" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTextColumn Header="UNIT" Binding="{Binding Unit.Symbol}" Width="60" ElementStyle="{StaticResource Cell.Left}" />

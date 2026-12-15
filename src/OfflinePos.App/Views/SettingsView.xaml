@@ -47,8 +47,11 @@
                                     <TextBox Text="{Binding CurrencySymbol}" MaxLength="6" />
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="RECEIPT FOOTER" Style="{StaticResource Text.Label}" Margin="0,10,0,5" />
+                            <TextBlock Text="TAX NUMBER (NTN / STRN, OPTIONAL)" Style="{StaticResource Text.Label}" Margin="0,10,0,5" />
+                            <TextBox Text="{Binding ShopTaxNo}" MaxLength="40" />
+                            <TextBlock Text="THANK-YOU LINE (BOTTOM OF INVOICE)" Style="{StaticResource Text.Label}" Margin="0,10,0,5" />
                             <TextBox Text="{Binding ReceiptFooter}" MaxLength="200" />
+                            <TextBlock Text="The phone number and address are printed on every receipt and invoice." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" />
                             <TextBlock Text="LANGUAGE / زبان" Style="{StaticResource Text.Label}" Margin="0,10,0,5" />
                             <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" />
                             <TextBlock Text="The app restarts in the chosen language after you save." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" />
@@ -68,6 +71,17 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Orientation="Horizontal">
                                     <CheckBox Content="Print receipt after every sale" IsChecked="{Binding AutoPrintReceipt}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="14" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="PRINT SALES ON" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding InvoicePapers}" SelectedItem="{Binding InvoicePaper}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="CODE ON RECEIPT" Style="{StaticResource Text.Label}" />
+                                    <ComboBox ItemsSource="{Binding ReceiptCodes}" SelectedItem="{Binding ReceiptCode}" />
                                 </StackPanel>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
@@ -121,7 +135,7 @@
                             </DockPanel>
                             <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}" Height="230" Margin="0,14,0,0">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="BACKUP" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Left}" />
+                                    <DataGridTextColumn Header="BACKUP" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                                     <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
                                     <DataGridTextColumn Header="SIZE" Binding="{Binding Size}" Width="70" ElementStyle="{StaticResource Cell.Right}" />
                                 </DataGrid.Columns>

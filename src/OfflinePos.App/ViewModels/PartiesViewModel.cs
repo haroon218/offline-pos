@@ -58,6 +58,15 @@ public sealed partial class PartiesViewModel : ViewModelBase
         TotalBalance = _all.Sum(p => p.Balance);
     }
 
+    public bool CanImport => Session.Can(Permission.ManageItems) && Session.Can(Permission.ManageParties);
+
+    [RelayCommand]
+    private void Import()
+    {
+        Dialogs.ShowDialog(new ImportWindow());
+        Load();
+    }
+
     [RelayCommand]
     private void New()
     {

@@ -513,7 +513,7 @@ public sealed partial class PosViewModel : ViewModelBase
         if (!HasItems) return;
         HeldBills.Add(new HeldBill(DateTime.Now, Customer, BillDiscount, Lines.Select(l => (l.Item, l.Qty, l.DiscountPerUnit)).ToList()));
         ResetCart();
-        ShowBanner("Bill put on hold. Press F8 to recall it.", BannerKind.Info);
+        ShowBanner("Bill put on hold. Use Recall to bring it back.", BannerKind.Info);
     }
 
     [RelayCommand]
@@ -645,7 +645,7 @@ public sealed partial class PosViewModel : ViewModelBase
         {
             try
             {
-                PrintService.PrintReceipt(sale, previousBalance);
+                PrintService.PrintInvoice(sale, previousBalance);
             }
             catch (Exception ex)
             {
@@ -668,7 +668,7 @@ public sealed partial class PosViewModel : ViewModelBase
         if (LastSale == null) return;
         try
         {
-            PrintService.PrintReceipt(LastSale, null, copy: true);
+            PrintService.PrintInvoice(LastSale, null, copy: true);
         }
         catch (Exception ex)
         {

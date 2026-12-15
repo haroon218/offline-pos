@@ -17,6 +17,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _shopAddress = "";
     [ObservableProperty] private string _shopPhone = "";
     [ObservableProperty] private string _receiptFooter = "";
+    [ObservableProperty] private string _shopTaxNo = "";
+    [ObservableProperty] private string _invoicePaper = PaperReceipt;
+    [ObservableProperty] private string _receiptCode = CodeBarcode;
     [ObservableProperty] private string _currencySymbol = "";
     [ObservableProperty] private string? _receiptPrinter;
     [ObservableProperty] private string _receiptWidth = "80";
@@ -33,9 +36,17 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _logoMode = LogoBuiltIn;
     [ObservableProperty] private string _language = LangEnglish;
 
-    public const string LogoBuiltIn = "Jutt Workshop tractor (built-in)";
+    public const string LogoBuiltIn = "Built-in tractor logo";
     public const string LogoCustom = "My own picture";
     public const string LogoNone = "No logo";
+    public const string PaperReceipt = "Receipt printer (thermal)";
+    public const string PaperA4 = "A4 invoice (normal printer)";
+    public const string CodeBarcode = "Barcode";
+    public const string CodeQr = "QR code";
+    public const string CodeBoth = "QR code and barcode";
+    public const string CodeNone = "None";
+    public ObservableCollection<string> InvoicePapers { get; } = new() { PaperReceipt, PaperA4 };
+    public ObservableCollection<string> ReceiptCodes { get; } = new() { CodeBarcode, CodeQr, CodeBoth, CodeNone };
     public const string LangEnglish = "English";
     public const string LangUrdu = "اردو (Urdu)";
     public Session S => Session;
@@ -60,6 +71,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ShopAddress = G(SettingKeys.ShopAddress);
         ShopPhone = G(SettingKeys.ShopPhone);
         ReceiptFooter = G(SettingKeys.ReceiptFooter);
+        ShopTaxNo = G(SettingKeys.ShopTaxNo);
+        InvoicePaper = G(SettingKeys.InvoicePaper) == "a4" ? PaperA4 : PaperReceipt;
+        ReceiptCode = G(SettingKeys.ReceiptCode) switch { "qr" => CodeQr, "both" => CodeBoth, "none" => CodeNone, _ => CodeBarcode };
         Tagline = G(SettingKeys.ShopTagline);
         LogoMode = G(SettingKeys.ShopLogo) switch { "custom" => LogoCustom, "none" => LogoNone, _ => LogoBuiltIn };
         Language = G(SettingKeys.Language) == "ur" ? LangUrdu : LangEnglish;
@@ -118,6 +132,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 [SettingKeys.ShopAddress] = ShopAddress.Trim(),
                 [SettingKeys.ShopPhone] = ShopPhone.Trim(),
                 [SettingKeys.ReceiptFooter] = ReceiptFooter.Trim(),
+                [SettingKeys.ShopTaxNo] = ShopTaxNo.Trim(),
+                [SettingKeys.InvoicePaper] = InvoicePaper == PaperA4 ? "a4" : "receipt",
+                [SettingKeys.ReceiptCode] = ReceiptCode switch { CodeQr => "qr", CodeBoth => "both", CodeNone => "none", _ => "barcode" },
                 [SettingKeys.CurrencySymbol] = string.IsNullOrWhiteSpace(CurrencySymbol) ? "Rs" : CurrencySymbol.Trim(),
                 [SettingKeys.ReceiptPrinter] = ReceiptPrinter == NoPrinter || ReceiptPrinter == null ? "" : ReceiptPrinter,
                 [SettingKeys.ReceiptWidthMm] = ReceiptWidth,

@@ -87,6 +87,12 @@ public sealed class Database
             foreach (var kv in SettingKeys.Defaults)
                 db.Settings.Add(new Setting { Key = kv.Key, Value = kv.Value });
         }
+        // Earlier test builds shipped with a placeholder shop name and footer; replace them if never changed.
+        foreach (var (key, old) in new[] { (SettingKeys.ShopName, "Jutt Workshop"), (SettingKeys.ReceiptFooter, "Thank you for your business! Keep this receipt for returns.") })
+        {
+            var st = db.Settings.FirstOrDefault(x => x.Key == key);
+            if (st != null && st.Value == old) st.Value = SettingKeys.Defaults[key];
+        }
         db.SaveChanges();
     }
 
@@ -168,21 +174,30 @@ public static class SettingKeys
     public const string ExtraBackupFolder = "ExtraBackupFolder";
     public const string LastAutoBackup = "LastAutoBackup";
     public const string RequireShiftForSales = "RequireShiftForSales";
-    /// <summary>"builtin" (Jutt Workshop tractor), "custom" (logo.png in the data folder) or "none".</summary>
+    /// <summary>"builtin" (tractor mark), "custom" (logo.png in the data folder) or "none".</summary>
     public const string ShopLogo = "ShopLogo";
     public const string ShopTagline = "ShopTagline";
     /// <summary>"en" or "ur".</summary>
     public const string Language = "Language";
+    /// <summary>Code printed at the end of the receipt so it can be scanned for returns: "barcode", "qr", "both" or "none".</summary>
+    public const string ReceiptCode = "ReceiptCode";
+    /// <summary>What a sale prints: "receipt" (thermal roll) or "a4" (full-page invoice).</summary>
+    public const string InvoicePaper = "InvoicePaper";
+    /// <summary>Optional tax registration (NTN / STRN) shown on invoices.</summary>
+    public const string ShopTaxNo = "ShopTaxNo";
 
     public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
     {
-        [ShopName] = "Jutt Workshop",
+        [ShopName] = "CH Aslam Autos",
         [ShopTagline] = "Tractor & Auto Parts",
         [ShopLogo] = "builtin",
         [Language] = "en",
         [ShopAddress] = "",
         [ShopPhone] = "",
-        [ReceiptFooter] = "Thank you for your business! Keep this receipt for returns.",
+        [ReceiptFooter] = "Thank you for your business!",
+        [ReceiptCode] = "barcode",
+        [InvoicePaper] = "receipt",
+        [ShopTaxNo] = "",
         [CurrencySymbol] = "Rs",
         [ReceiptPrinter] = "",
         [ReceiptWidthMm] = "80",

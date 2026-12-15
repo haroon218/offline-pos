@@ -6,7 +6,7 @@ using OfflinePos.Core.Data;
 
 namespace OfflinePos.App.Infrastructure;
 
-/// <summary>The shop logo: the built-in Jutt Workshop tractor, a custom picture, or none.</summary>
+/// <summary>The shop logo: the built-in tractor mark, a custom picture, or none.</summary>
 public static class Branding
 {
     public static string CustomLogoFile => Path.Combine(AppHost.DataFolder, "logo.png");

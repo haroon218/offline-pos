@@ -82,7 +82,7 @@ public partial class SaleDetailWindow : Window
     {
         try
         {
-            PrintService.PrintReceipt(_sale, null, copy: true);
+            PrintService.PrintInvoice(_sale, null, copy: true);
         }
         catch (Exception ex)
         {

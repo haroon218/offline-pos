@@ -48,6 +48,8 @@ public partial class App : Application
             return;
         }
 
+        if (SmokeTest.Active) SmokeTest.AfterDatabase();
+
         try
         {
             Loc.Load(SmokeTest.Language ?? AppHost.Session.Setting(OfflinePos.Core.Data.SettingKeys.Language));

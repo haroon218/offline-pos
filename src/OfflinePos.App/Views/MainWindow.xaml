@@ -29,7 +29,7 @@
         <!-- Sidebar -->
         <Border Background="{StaticResource Brush.Sidebar}">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="20,22,16,22">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,18,14,16">
                     <Grid Width="44" Height="44">
                         <Border CornerRadius="12" Background="{StaticResource Brush.Accent}" Visibility="{Binding S.Logo, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                             <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="19" Foreground="{StaticResource Brush.Sidebar}" HorizontalAlignment="Center" />
@@ -43,7 +43,7 @@
                 </StackPanel>
 
                 <!-- User card -->
-                <Border DockPanel.Dock="Bottom" Margin="12" Padding="12" CornerRadius="10" Background="{StaticResource Brush.SidebarHover}">
+                <Border DockPanel.Dock="Bottom" Margin="12" Padding="12,10" CornerRadius="10" Background="{StaticResource Brush.SidebarHover}">
                     <StackPanel>
                         <DockPanel>
                             <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource Brush.SidebarActive}" DockPanel.Dock="Left">
@@ -58,7 +58,7 @@
                                 <TextBlock Text="{Binding UserRole}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" />
                             </StackPanel>
                         </DockPanel>
-                        <Border Height="1" Background="{StaticResource Brush.SidebarActive}" Margin="0,10" />
+                        <Border Height="1" Background="{StaticResource Brush.SidebarActive}" Margin="0,8" />
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Width="8" Height="8" VerticalAlignment="Center">
                                 <Ellipse.Style>
@@ -72,13 +72,12 @@
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                            <TextBlock Text="{Binding ShiftText}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" Margin="8,0,0,0" />
+                            <TextBlock Text="{Binding ShiftText}" ToolTip="{Binding Clock}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <TextBlock Text="{Binding Clock}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" Margin="16,3,0,0" />
                     </StackPanel>
                 </Border>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding Items}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

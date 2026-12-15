@@ -4,13 +4,12 @@
              xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
              xmlns:vm="clr-namespace:OfflinePos.App.ViewModels">
     <UserControl.Resources>
-        <Style x:Key="KeyChip" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
-            <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="8,4" />
-            <Setter Property="Margin" Value="0,0,6,6" />
+        <Style x:Key="PosAction" TargetType="Button" BasedOn="{StaticResource Btn}">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
         </Style>
         <Style x:Key="SideRow" TargetType="DockPanel">
             <Setter Property="Margin" Value="0,5" />
@@ -36,7 +35,7 @@
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="390" />
+            <ColumnDefinition Width="372" />
         </Grid.ColumnDefinitions>
 
         <!-- ================= Left: scan + cart ================= -->
@@ -49,12 +48,12 @@
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" FontSize="18" MinHeight="52"
                          Style="{StaticResource Input.Search}" Padding="40,0,12,0"
-                         Tag="Scan barcode, or type item name / code   (e.g. 3*1001 for quantity 3)"
+                         Tag="Scan a barcode or search by item name or code"
                          PreviewKeyDown="SearchBox_PreviewKeyDown" />
-                <Button Grid.Column="1" Style="{StaticResource Btn}" Height="52" Margin="10,0,0,0" Command="{Binding BrowseItemsCommand}" ToolTip="Browse all items (F3)">
+                <Button Grid.Column="1" Style="{StaticResource Btn}" Height="52" Margin="10,0,0,0" Padding="18,0" Command="{Binding BrowseItemsCommand}" ToolTip="Browse all items">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8FD;" Style="{StaticResource Text.Icon}" FontSize="15" />
-                        <TextBlock Text="Browse  F3" Margin="8,0,0,0" />
+                        <TextBlock Text="All items" Margin="8,0,0,0" FontWeight="SemiBold" />
                     </StackPanel>
                 </Button>
                 <Popup x:Name="ResultsPopup" IsOpen="{Binding IsSearchOpen}" PlacementTarget="{Binding ElementName=SearchBox}" Placement="Bottom"
@@ -126,26 +125,36 @@
                 </DockPanel>
             </Border>
 
-            <!-- Shortcut chips -->
-            <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                <WrapPanel.Resources>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="FontSize" Value="12" />
-                        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
-                    </Style>
-                </WrapPanel.Resources>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F2</Bold> Quantity</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F3</Bold> Browse</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F4</Bold> Item discount</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F5</Bold> Bill discount</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F6</Bold> Customer</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F7</Bold> Hold</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F8</Bold> Recall</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>+ / −</Bold> Qty</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>Del</Bold> Remove</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}"><TextBlock><Bold>F9</Bold> Clear</TextBlock></Border>
-                <Border Style="{StaticResource KeyChip}" Background="{StaticResource Brush.AccentSoft}"><TextBlock><Bold>F12</Bold> Pay</TextBlock></Border>
-            </WrapPanel>
+            <!-- Bill actions -->
+            <ScrollViewer DockPanel.Dock="Bottom" Margin="0,12,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource PosAction}" Command="{Binding EditQtyCommand}" ToolTip="Change the quantity of the selected line">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EF;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Quantity" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PosAction}" Command="{Binding EditLineDiscountCommand}" ToolTip="Discount on the selected line">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EC;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Item discount" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PosAction}" Command="{Binding EditBillDiscountCommand}" ToolTip="Discount on the whole bill">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Bill discount" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PosAction}" Command="{Binding HoldCommand}" ToolTip="Put this bill aside and serve the next customer">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE769;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Hold" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PosAction}" Command="{Binding RecallCommand}" CommandParameter="{x:Null}" ToolTip="Bring back a held bill">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7A7;" Style="{StaticResource Text.Icon}" />
+                            <TextBlock Text="Recall" Margin="8,0,0,0" />
+                            <Border Background="{StaticResource Brush.Accent}" CornerRadius="9" MinWidth="18" Height="18" Margin="8,0,0,0" Padding="5,0"
+                                    Visibility="{Binding HeldBills.Count, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="{Binding HeldBills.Count}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PosAction}" Command="{Binding ClearBillCommand}" ToolTip="Start again" Foreground="{StaticResource Brush.Danger}" Margin="0">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE894;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Clear bill" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
+                </StackPanel>
+            </ScrollViewer>
 
             <!-- Cart -->
             <Border Margin="0,14,0,0" Style="{StaticResource Card}" Padding="0">
@@ -162,8 +171,8 @@
                             </Style>
                         </DataGrid.RowStyle>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="44" ElementStyle="{StaticResource Cell.Left}" />
-                            <DataGridTemplateColumn Header="ITEM" Width="*">
+                            <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40" ElementStyle="{StaticResource Cell.Left}" />
+                            <DataGridTemplateColumn Header="ITEM" Width="*" MinWidth="190">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
@@ -186,8 +195,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="PRICE" Binding="{Binding Price, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
-                            <DataGridTemplateColumn Header="QTY" Width="150">
+                            <DataGridTemplateColumn Header="QTY" Width="136">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -202,12 +210,13 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="DISC / UNIT" Binding="{Binding DiscountText}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
-                            <DataGridTextColumn Header="TOTAL" Binding="{Binding LineTotal, StringFormat=N2}" Width="120" ElementStyle="{StaticResource Cell.RightBold}" />
-                            <DataGridTemplateColumn Width="50">
+                            <DataGridTextColumn Header="PRICE" Binding="{Binding Price, StringFormat=N2}" Width="88" ElementStyle="{StaticResource Cell.Right}" />
+                            <DataGridTextColumn Header="DISCOUNT" Binding="{Binding DiscountText}" Width="82" ElementStyle="{StaticResource Cell.Right}" />
+                            <DataGridTextColumn Header="AMOUNT" Binding="{Binding LineTotal, StringFormat=N2}" Width="104" ElementStyle="{StaticResource Cell.RightBold}" />
+                            <DataGridTemplateColumn Width="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" Foreground="{StaticResource Brush.Danger}" ToolTip="Remove (Del)"
+                                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" Foreground="{StaticResource Brush.Danger}" ToolTip="Remove line"
                                                 Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -236,7 +245,7 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE711;"
                                 ToolTip="Walk-in customer" Command="{Binding ClearCustomerCommand}" Visibility="{Binding Customer, Converter={StaticResource HasValueToVis}}" />
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.Accent}" Content="&#xE70F;"
-                                ToolTip="Choose customer (F6)" Command="{Binding ChooseCustomerCommand}" />
+                                ToolTip="Choose customer" Command="{Binding ChooseCustomerCommand}" />
                         <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Brush.SidebarActive}" DockPanel.Dock="Left">
                             <TextBlock Text="&#xE77B;" Style="{StaticResource Text.Icon}" Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Center" FontSize="15" />
                         </Border>
@@ -249,22 +258,15 @@
 
                 <!-- Bottom actions -->
                 <StackPanel DockPanel.Dock="Bottom">
-                    <Button Style="{StaticResource Btn.Primary}" Height="64" FontSize="20" Command="{Binding PayCommand}" Margin="0,0,0,10">
-                        <DockPanel Width="300">
-                            <TextBlock DockPanel.Dock="Right" Text="F12" FontSize="12" Opacity="0.7" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource Btn.Primary}" Height="68" FontSize="20" Command="{Binding PayCommand}" HorizontalContentAlignment="Stretch" Padding="22,0">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontWeight="Bold">
+                                <Run Text="{Binding Currency, Mode=OneWay, Source={x:Static inf:AppHost.Session}}" FontSize="13" /> <Run Text="{Binding Total, StringFormat=N2, Mode=OneWay}" />
+                            </TextBlock>
                             <TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" FontSize="20" />
-                            <TextBlock Text="Pay" Margin="12,0,0,0" FontWeight="Bold" />
+                            <TextBlock Text="Take payment" Margin="12,0,0,0" FontWeight="Bold" VerticalAlignment="Center" />
                         </DockPanel>
                     </Button>
-                    <UniformGrid Columns="3">
-                        <Button Style="{StaticResource SideButton}" Margin="0,0,4,0" Command="{Binding HoldCommand}" Content="Hold  F7" />
-                        <Button Style="{StaticResource SideButton}" Margin="2,0" Command="{Binding RecallCommand}" CommandParameter="{x:Null}">
-                            <TextBlock>
-                                <Run Text="Recall" /><Run Text="{Binding HeldBills.Count, StringFormat=' ({0})', Mode=OneWay}" />
-                            </TextBlock>
-                        </Button>
-                        <Button Style="{StaticResource SideButton}" Margin="4,0,0,0" Command="{Binding ClearBillCommand}" Content="Clear  F9" />
-                    </UniformGrid>
 
                     <!-- Last sale -->
                     <Border Margin="0,14,0,0" Background="{StaticResource Brush.SidebarHover}" CornerRadius="10" Padding="14,10"
@@ -306,7 +308,7 @@
                     <DockPanel Style="{StaticResource SideRow}">
                         <TextBlock Text="{Binding AppliedBillDiscount, StringFormat='−{0:N2}'}" Style="{StaticResource SideValue}" />
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.Accent}" Content="&#xE70F;"
-                                Height="24" MinHeight="24" Width="28" FontSize="12" Command="{Binding EditBillDiscountCommand}" ToolTip="Bill discount (F5)" />
+                                Height="24" MinHeight="24" Width="28" FontSize="12" Command="{Binding EditBillDiscountCommand}" ToolTip="Bill discount" />
                         <TextBlock Style="{StaticResource SideLabel}">
                             <Run Text="Bill discount" /> <Run Text="{Binding MaxBillDiscount, StringFormat='(max {0:N2})', Mode=OneWay}" FontSize="11" />
                         </TextBlock>

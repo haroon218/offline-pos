@@ -97,7 +97,7 @@ public partial class PaymentWindow : Window
         {
             if (other > _due) error = "Card / bank amount cannot be more than the bill. Change is only given in cash.";
             else if (change > cash) error = "Change can only be given from cash.";
-            else if (credit > 0 && _customer == null) error = $"Short by {Ui.Money(credit)}. Choose a customer (F6) to sell on credit.";
+            else if (credit > 0 && _customer == null) error = $"Short by {Ui.Money(credit)}. Choose a customer to sell on credit.";
             else if (credit > 0 && _customer!.CreditLimit > 0 && _customer.Balance + credit > _customer.CreditLimit)
                 error = $"This exceeds {_customer.Name}'s credit limit of {_customer.CreditLimit:N2}.";
             else if (other > 0 && OtherAccount.SelectedItem == null) error = "Choose the card / bank account.";

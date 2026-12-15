@@ -102,7 +102,7 @@ public sealed partial class SalesHistoryViewModel : ViewModelBase
         Try(() =>
         {
             var full = AppHost.Sales.GetSale(sale.Id)!;
-            PrintService.PrintReceipt(full, null, copy: true);
+            PrintService.PrintInvoice(full, null, copy: true);
         });
     }
 

@@ -30,7 +30,7 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
   (or press "Return all"). Scanning an item in Sales & Returns lists every invoice that contains it.
 - **Unit change.** When an item's unit changes (for example box to pieces), the program asks "1 box = how many pcs?" and converts the stock, the cost and the history.
   Returns against older invoices are converted automatically.
-- **Logo and branding.** Built-in Jutt Workshop tractor logo, or choose your own picture (Settings → Shop). Shop name and tagline appear on the login screen, sidebar and receipts.
+- **Logo and branding.** Built-in tractor logo, or choose your own picture (Settings → Shop). Shop name and tagline appear on the login screen, sidebar and receipts.
 - **Urdu (اردو).** Switch the language in Settings or with the button on the login screen. The screens, receipts and reports switch to Urdu with right-to-left layout.
 - **Users and roles.** Admin, Manager and Cashier. Passwords are hashed with PBKDF2.
 - **Data safety.** Automatic daily backups, plus a backup at every shift close and when the program exits. Backups can also be copied to a USB drive,

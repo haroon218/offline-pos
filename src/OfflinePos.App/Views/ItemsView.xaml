@@ -15,6 +15,9 @@
                         <RadioButton Style="{StaticResource Segment}" Content="Units" GroupName="ItemsTab" Checked="Tab_Checked" Tag="2" />
                     </StackPanel>
                 </Border>
+                <Button Style="{StaticResource Btn}" Command="{Binding ImportCommand}" Height="40" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B5;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Import from Excel" Margin="8,0,0,0" /></StackPanel>
+                </Button>
                 <Button Style="{StaticResource Btn.Primary}" Command="{Binding AddCommand}" Height="40">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="New item" Margin="8,0,0,0" /></StackPanel>
                 </Button>
@@ -35,16 +38,16 @@
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Style="{StaticResource Btn}" Command="{Binding LabelsCommand}" CommandParameter="{x:Null}" Margin="0,0,8,0">
-                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B2;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print labels for list" Margin="8,0,0,0" /></StackPanel>
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B2;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print labels" Margin="8,0,0,0" /></StackPanel>
                             </Button>
                             <Button Style="{StaticResource Btn.Icon}" Content="&#xE72C;" ToolTip="Refresh" Command="{Binding ReloadCommand}" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" Style="{StaticResource Input.Search}" Width="300" Tag="Search name, code or barcode" />
-                            <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding CategoryFilter}" DisplayMemberPath="Name" Width="190" Margin="10,0,0,0" />
-                            <CheckBox Content="Low stock only" IsChecked="{Binding LowStockOnly}" Margin="16,0,0,0" />
-                            <CheckBox Content="Show inactive" IsChecked="{Binding ShowInactive}" Margin="16,0,0,0" />
-                        </StackPanel>
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" Style="{StaticResource Input.Search}" Width="260" Tag="Search name, code or barcode" Margin="0,0,10,0" />
+                            <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding CategoryFilter}" DisplayMemberPath="Name" Width="180" Margin="0,0,16,0" />
+                            <CheckBox Content="Low stock only" IsChecked="{Binding LowStockOnly}" Margin="0,0,16,0" VerticalAlignment="Center" />
+                            <CheckBox Content="Show inactive" IsChecked="{Binding ShowInactive}" VerticalAlignment="Center" />
+                        </WrapPanel>
                     </DockPanel>
                 </Border>
                 <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" MouseDoubleClick="Items_DoubleClick">
@@ -59,7 +62,7 @@
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="CODE" Binding="{Binding Code}" Width="80" ElementStyle="{StaticResource Cell.Left}" />
-                        <DataGridTemplateColumn Header="ITEM" Width="*" SortMemberPath="Name">
+                        <DataGridTemplateColumn Header="ITEM" Width="*" MinWidth="170" SortMemberPath="Name">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -69,7 +72,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="120" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTemplateColumn Header="STOCK" Width="120" SortMemberPath="StockQty">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -106,7 +109,7 @@
                         <DataGridTextColumn x:Name="CostColumn" Header="AVG COST" Binding="{Binding AverageCost, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />
                         <DataGridTextColumn Header="MIN PRICE" Binding="{Binding MinimumSalePrice, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
-                        <DataGridTemplateColumn Width="170">
+                        <DataGridTemplateColumn Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -134,7 +137,7 @@
                 </StackPanel>
                 <DataGrid ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" MaxWidth="760" HorizontalAlignment="Left">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="CATEGORY" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Bold}" />
+                        <DataGridTextColumn Header="CATEGORY" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                         <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="80" />
                         <DataGridTemplateColumn Width="200">
                             <DataGridTemplateColumn.CellTemplate>
@@ -158,7 +161,7 @@
                 </StackPanel>
                 <DataGrid ItemsSource="{Binding Units}" SelectedItem="{Binding SelectedUnit}" MaxWidth="760" HorizontalAlignment="Left" MouseDoubleClick="Units_DoubleClick">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="UNIT" Binding="{Binding Name}" Width="*" ElementStyle="{StaticResource Cell.Bold}" />
+                        <DataGridTextColumn Header="UNIT" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                         <DataGridTextColumn Header="SYMBOL" Binding="{Binding Symbol}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridCheckBoxColumn Header="DECIMALS" Binding="{Binding AllowDecimal}" Width="90" />
                         <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="80" />

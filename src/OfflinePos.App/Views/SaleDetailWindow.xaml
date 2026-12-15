@@ -52,7 +52,7 @@
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Reprint" Margin="8,0,0,0" /></StackPanel>
                 </Button>
                 <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="ViewReceipt_Click">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8A1;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="View receipt" Margin="8,0,0,0" /></StackPanel>
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8A1;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="View invoice" Margin="8,0,0,0" /></StackPanel>
                 </Button>
                 <Button x:Name="ReturnAllButton" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="0,0,8,0" Click="ReturnAll_Click">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7A7;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Return all" Margin="8,0,0,0" /></StackPanel>
@@ -63,7 +63,7 @@
                        Text="To return items, type the quantity in the RETURN QTY column (or press Return all), choose the refund method and press Process return." />
             <DataGrid x:Name="LinesGrid" IsReadOnly="False">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="ITEM" Binding="{Binding Line.ItemName}" Width="*" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                    <DataGridTextColumn Header="ITEM" Binding="{Binding Line.ItemName}" Width="*" MinWidth="170" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
                     <DataGridTextColumn Header="QTY" Binding="{Binding Line.Qty, StringFormat='0.###'}" Width="70" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="UNIT" Binding="{Binding Line.UnitSymbol}" Width="60" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="PRICE" Binding="{Binding Line.UnitPrice, StringFormat=N2}" Width="90" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />

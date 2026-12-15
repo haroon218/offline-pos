@@ -140,7 +140,7 @@ public partial class PurchaseEntryWindow : Window
     private void ClearSupplier_Click(object sender, RoutedEventArgs e)
     {
         _supplier = null;
-        SupplierText.Text = "Choose supplier (F4)";
+        SupplierText.Text = "Choose supplier";
         ClearSupplier.Visibility = Visibility.Collapsed;
         UpdateTotals();
     }

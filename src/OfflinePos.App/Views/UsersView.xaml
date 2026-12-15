@@ -25,7 +25,7 @@
             </DataGrid.RowStyle>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="USERNAME" Binding="{Binding Username}" Width="160" ElementStyle="{StaticResource Cell.Bold}" />
-                <DataGridTextColumn Header="FULL NAME" Binding="{Binding FullName}" Width="*" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="FULL NAME" Binding="{Binding FullName}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="ROLE" Binding="{Binding Role}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="80" />
                 <DataGridTextColumn Header="CREATED" Binding="{Binding CreatedAt, StringFormat='dd-MMM-yyyy'}" Width="120" ElementStyle="{StaticResource Cell.Left}" />

@@ -45,6 +45,12 @@ public sealed class DashboardData
     public int ItemCount { get; set; }
     public List<Item> LowStock { get; set; } = new();
     public List<(DateTime Day, decimal Sales, decimal Profit)> Last7Days { get; set; } = new();
+    /// <summary>Net sales and gross profit per day for the last 30 days (oldest first).</summary>
+    public List<(DateTime Day, decimal Sales, decimal Profit)> Last30Days { get; set; } = new();
+    /// <summary>Net sales this month by category, largest first.</summary>
+    public List<(string Category, decimal Sales)> MonthByCategory { get; set; } = new();
+    public decimal YesterdaySales { get; set; }
+    public decimal MonthGrossProfit { get; set; }
     public List<(string Item, decimal Qty, decimal Amount)> TopItemsToday { get; set; } = new();
 }
 
@@ -324,17 +330,31 @@ public sealed class ReportService
         d.StockValue = db.Items.AsNoTracking().Select(i => i.StockValue).ToList().Sum();
         d.LowStock = items.Where(i => i.IsLowStock).OrderBy(i => i.ReorderLevel == 0 ? 0 : i.StockQty / i.ReorderLevel).ThenBy(i => i.Name).ToList();
 
-        var weekStart = today.AddDays(-6);
-        var s7 = db.Sales.AsNoTracking().Where(s => s.Date >= weekStart).Select(s => new { s.Date, s.Total, s.CostTotal }).ToList();
-        var r7 = db.SaleReturns.AsNoTracking().Where(s => s.Date >= weekStart).Select(s => new { s.Date, s.Total, s.CostTotal }).ToList();
-        for (var day = weekStart; day <= today; day = day.AddDays(1))
+        var start30 = today.AddDays(-29);
+        var s30 = db.Sales.AsNoTracking().Where(s => s.Date >= start30).Select(s => new { s.Date, s.Total, s.CostTotal }).ToList();
+        var r30 = db.SaleReturns.AsNoTracking().Where(s => s.Date >= start30).Select(s => new { s.Date, s.Total, s.CostTotal }).ToList();
+        for (var day = start30; day <= today; day = day.AddDays(1))
         {
-            var ds = s7.Where(x => x.Date.Date == day).ToList();
-            var dr = r7.Where(x => x.Date.Date == day).ToList();
+            var ds = s30.Where(x => x.Date.Date == day).ToList();
+            var dr = r30.Where(x => x.Date.Date == day).ToList();
             var sales = ds.Sum(x => x.Total) - dr.Sum(x => x.Total);
             var profit = sales - (ds.Sum(x => x.CostTotal) - dr.Sum(x => x.CostTotal));
-            d.Last7Days.Add((day, sales, profit));
+            d.Last30Days.Add((day, sales, profit));
         }
+        d.Last7Days = d.Last30Days.Skip(23).ToList();
+        d.YesterdaySales = d.Last30Days[^2].Sales;
+        d.MonthGrossProfit = m.GrossProfit;
+
+        // Sales by category this month (net of returns).
+        var catSales = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= monthStart)
+            .Select(l => new { Cat = l.Item!.Category!.Name, l.LineTotal }).ToList()
+            .GroupBy(x => x.Cat).ToDictionary(g => g.Key, g => g.Sum(x => x.LineTotal));
+        foreach (var r in db.SaleReturnLines.AsNoTracking()
+                     .Join(db.SaleReturns, l => l.SaleReturnId, r => r.Id, (l, r) => new { l.ItemId, l.LineTotal, r.Date })
+                     .Where(x => x.Date >= monthStart)
+                     .Join(db.Items, x => x.ItemId, i => i.Id, (x, i) => new { Cat = i.Category!.Name, x.LineTotal }).ToList())
+            catSales[r.Cat] = (catSales.TryGetValue(r.Cat, out var v) ? v : 0) - r.LineTotal;
+        d.MonthByCategory = catSales.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).Select(kv => (kv.Key, kv.Value)).ToList();
 
         var conv = new UnitConverter(db);
         d.TopItemsToday = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= today)
