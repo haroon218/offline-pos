@@ -178,6 +178,52 @@ public static class SmokeTest
         Line($"{(Errors.Count == before ? "PASS" : "FAIL")} {name}");
     }
 
+    /// <summary>
+    /// Every table on screen: no heading may be cut off, and the heading of a number column must be
+    /// right-aligned so it sits above its numbers.
+    /// </summary>
+    private static void CheckGrids(FrameworkElement root, string where)
+    {
+        try
+        {
+            root.UpdateLayout();
+            Pump(50);
+            void Walk(DependencyObject d)
+            {
+                if (d is DataGrid g)
+                {
+                    if (g.IsVisible && g.ActualWidth > 0) CheckGrid(g, where);
+                    return;
+                }
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) Walk(VisualTreeHelper.GetChild(d, i));
+            }
+            Walk(root);
+        }
+        catch (Exception ex) { Errors.Add($"[grid check {where}] {ex.Message}"); }
+    }
+
+    private static void CheckGrid(DataGrid g, string where)
+    {
+        foreach (var col in g.Columns)
+        {
+            if (col.Visibility != Visibility.Visible || col.Header is not string h || h.Length == 0) continue;
+            var need = GridBehavior.HeaderWidth(g, h) + 20;
+            if (col.ActualWidth + 0.5 < need)
+                Errors.Add($"[{where}] heading \"{h}\" is cut off ({col.ActualWidth:0} px, needs {need:0})");
+            if (GridBehavior.IsRightAligned(col))
+            {
+                var align = HorizontalAlignment.Left;
+                for (var st = col.HeaderStyle; st != null; st = st.BasedOn)
+                {
+                    var setter = st.Setters.OfType<Setter>().FirstOrDefault(x => x.Property == Control.HorizontalContentAlignmentProperty);
+                    if (setter != null) { align = (HorizontalAlignment)setter.Value; break; }
+                }
+                if (align != HorizontalAlignment.Right)
+                    Errors.Add($"[{where}] heading \"{h}\" is not above its numbers (not right-aligned)");
+            }
+        }
+    }
+
     /// <summary>Every visible button that is not inside a scrolling area must be fully on screen.</summary>
     private static void CheckButtons(Window w, string what)
     {
@@ -347,6 +393,12 @@ public static class SmokeTest
                             ("item editor", () => new ItemEditorWindow(null)),
                             ("payment credit", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Credit)),
                         };
+                        // The widest reports on this screen: every value under its heading, nothing cut off.
+                        foreach (var kind in new[] { ReportKind.SalesRegister, ReportKind.StockSummary, ReportKind.ItemSales, ReportKind.PurchaseRegister, ReportKind.Shifts })
+                        {
+                            var rp = new ReportParameters { Kind = kind, From = DateTime.Today.AddDays(-7), To = DateTime.Today };
+                            ShowWindow($"{label} report {kind}", () => Fit(new ReportWindow(AppHost.Reports.Run(actor, rp))));
+                        }
                         foreach (var (dn, make) in dialogs)
                             ShowWindow($"{label} dialog {dn}", () => Fit(make()), d => CheckButtons(d, $"[{label} {dn}]"));
                     }, 400);
@@ -471,11 +523,14 @@ public static class SmokeTest
             }, 50);
             Step("report print image", () =>
             {
-                foreach (var kind in new[] { ReportKind.ProfitAndLoss, ReportKind.DailyReport })
+                // First printed page of every report, to check the paper layout of each one.
+                foreach (var info in ReportCatalog.All)
                 {
-                    var info = ReportCatalog.All.FirstOrDefault(x => x.Kind == kind);
-                    if (info == null) continue;
-                    var rep = AppHost.Reports.Run(actor, new ReportParameters { Kind = kind, From = DateTime.Today.AddDays(-30), To = DateTime.Today });
+                    var kind = info.Kind;
+                    var rep = AppHost.Reports.Run(actor, new ReportParameters
+                    {
+                        Kind = kind, From = DateTime.Today.AddDays(-30), To = DateTime.Today, ItemId = itemId, PartyId = customerId, AccountId = cashId
+                    });
                     var doc = PrintService.BuildReportDocument(rep, PrintService.A4);
                     var pages = PrintService.RenderPages(PrintService.ReportPaginator(doc, rep), 1.5, 1);
                     if (pages.Count > 0) SavePng(pages[0], "report-print-" + info.Name);
@@ -640,6 +695,7 @@ public static class SmokeTest
     private static void Shot(Visual? v, string name)
     {
         if (v is DependencyObject dobj) CollectEnglish(dobj);
+        if (v is FrameworkElement fe0) CheckGrids(fe0, name);
         if (ShotsFolder == null || v is not FrameworkElement el) return;
         try
         {

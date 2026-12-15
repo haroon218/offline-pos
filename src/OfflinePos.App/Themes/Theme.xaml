@@ -912,6 +912,8 @@
         <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
         <Setter Property="RowHeaderWidth" Value="0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="inf:GridBehavior.AutoTidy" Value="True" />
     </Style>
 
     <!-- ============ Lists ============ -->

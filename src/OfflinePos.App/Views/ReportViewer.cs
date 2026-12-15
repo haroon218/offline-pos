@@ -32,6 +32,10 @@ public sealed class ReportViewer : ContentControl
 
     private Brush B(string key) => (Brush)FindResource(key);
 
+    /// <summary>Grids of the current report; their height follows the window so the heading row stays in view.</summary>
+    private readonly List<DataGrid> _grids = new();
+    private const double CellFont = 14;
+
     private void Render()
     {
         var r = Report;
@@ -41,6 +45,7 @@ public sealed class ReportViewer : ContentControl
             return;
         }
 
+        _grids.Clear();
         var root = new StackPanel { Margin = new Thickness(0, 0, 8, 24) };
 
         // Title block: report name, period chip and when it was made.
@@ -82,11 +87,21 @@ public sealed class ReportViewer : ContentControl
         foreach (var n in r.Notes)
             root.Children.Add(new TextBlock { Text = "• " + n, Style = (Style)FindResource("Text.Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
 
-        Content = new ScrollViewer
+        var page = new ScrollViewer
         {
             Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, PanningMode = PanningMode.VerticalOnly
         };
+        // A long table scrolls inside itself with its heading row fixed; it is never taller than the window.
+        void FitGrids()
+        {
+            var h = page.ViewportHeight > 0 ? page.ViewportHeight : page.ActualHeight;
+            if (h <= 0) return;
+            foreach (var g in _grids) g.MaxHeight = Math.Max(240, h - 60);
+        }
+        page.SizeChanged += (_, _) => FitGrids();
+        page.Loaded += (_, _) => FitGrids();
+        Content = page;
     }
 
     private FrameworkElement Kpi(ReportKpi k)
@@ -152,8 +167,10 @@ public sealed class ReportViewer : ContentControl
         var grid = new DataGrid
         {
             ItemsSource = rows, IsReadOnly = true, AutoGenerateColumns = false, HeadersVisibility = DataGridHeadersVisibility.Column,
-            CanUserSortColumns = false, MaxHeight = 620, Margin = new Thickness(0)
+            CanUserSortColumns = false, MaxHeight = 620, Margin = new Thickness(0),
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
+        _grids.Add(grid);
         grid.SetValue(VirtualizingPanel.IsVirtualizingProperty, true);
         grid.PreviewMouseWheel += (sender, e) =>
         {
@@ -203,30 +220,81 @@ public sealed class ReportViewer : ContentControl
             };
         }
 
+        // Every column is as wide as its heading and its longest value, so nothing is cut off and every
+        // value sits exactly under its heading. One wide text column takes the spare room; when the columns
+        // do not fit, the table scrolls sideways.
+        var widths = ColumnWidths(s, rows, linkCols);
+        int starCol = -1;
+        double bestWeight = 0;
+        for (int c = 0; c < s.Columns.Count; c++)
+            if (s.Columns[c].Kind == ColKind.Text && !linkCols.Contains(c) && s.Columns[c].Width > bestWeight) { bestWeight = s.Columns[c].Width; starCol = c; }
+
         for (int c = 0; c < s.Columns.Count; c++)
         {
             var col = s.Columns[c];
             bool num = PrintService.IsNumeric(col.Kind);
+            var header = Loc.T(col.Header).ToUpperInvariant();
+            var width = c == starCol ? new DataGridLength(1, DataGridLengthUnitType.Star) : new DataGridLength(widths[c]);
+            DataGridColumn column;
             if (linkCols.Contains(c))
-            {
-                grid.Columns.Add(new DataGridTemplateColumn
+                column = new DataGridTemplateColumn { Header = header, CellTemplate = LinkTemplate(c) };
+            else
+                column = new DataGridTextColumn
                 {
-                    Header = Loc.T(col.Header).ToUpperInvariant(), CellTemplate = LinkTemplate(c),
-                    Width = new DataGridLength(1, DataGridLengthUnitType.Auto), MinWidth = 120
-                });
-                continue;
-            }
-            grid.Columns.Add(new DataGridTextColumn
-            {
-                Header = Loc.T(col.Header).ToUpperInvariant(),
-                Binding = new Binding($"Cells[{c}]"),
-                Width = col.Kind == ColKind.Text ? new DataGridLength(Math.Max(col.Width, 1), DataGridLengthUnitType.Star) : new DataGridLength(1, DataGridLengthUnitType.Auto),
-                MinWidth = num ? 90 : 70,
-                ElementStyle = num && col.Kind == ColKind.Money ? MoneyStyle(c) : (Style)FindResource(num ? "Cell.Right" : "Cell.Left")
-            });
+                    Header = header,
+                    Binding = new Binding($"Cells[{c}]"),
+                    ElementStyle = num ? (col.Kind == ColKind.Money ? MoneyStyle(c) : (Style)FindResource("Cell.Right")) : TextStyle(c)
+                };
+            column.Width = width;
+            column.MinWidth = widths[c];
+            if (num) column.HeaderStyle = RightHeader();
+            grid.Columns.Add(column);
         }
         panel.Children.Add(new Border { Style = (Style)FindResource("Card"), Padding = new Thickness(0), Child = grid, ClipToBounds = true });
         return panel;
+    }
+
+    private Style? _rightHeader;
+
+    /// <summary>Heading of a number column: right-aligned, ending exactly where the numbers end.</summary>
+    private Style RightHeader()
+    {
+        if (_rightHeader != null) return _rightHeader;
+        var st = new Style(typeof(DataGridColumnHeader), (Style)FindResource("GridHeader"));
+        st.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
+        st.Setters.Add(new Setter(Control.PaddingProperty, Infrastructure.GridBehavior.RightHeaderPadding));
+        return _rightHeader = st;
+    }
+
+    /// <summary>Text cell: cut with "…" only when longer than the widest allowed column, and then shown in full on hover.</summary>
+    private Style TextStyle(int column)
+    {
+        var st = new Style(typeof(TextBlock), (Style)FindResource("Cell.Left"));
+        st.Setters.Add(new Setter(FrameworkElement.ToolTipProperty, new Binding($"Cells[{column}]")));
+        return st;
+    }
+
+    /// <summary>Width of each column: its heading or its longest value, whichever is wider.</summary>
+    private double[] ColumnWidths(ReportSection s, List<ReportRowView> rows, HashSet<int> linkCols)
+    {
+        var w = new double[s.Columns.Count];
+        for (int c = 0; c < w.Length; c++)
+        {
+            var col = s.Columns[c];
+            bool num = PrintService.IsNumeric(col.Kind);
+            var header = Loc.T(col.Header).ToUpperInvariant();
+            double need = Infrastructure.GridBehavior.TextWidth(this, header, 12, FontWeights.SemiBold) + Infrastructure.GridBehavior.HeaderPadding;
+            // Measure only the longest few values (by length) so big reports stay fast.
+            foreach (var text in rows.Select(r => r.Cells[c] ?? "").Where(t => t.Length > 0).OrderByDescending(t => t.Length).Distinct().Take(4))
+            {
+                var tw = Infrastructure.GridBehavior.TextWidth(this, text, CellFont, FontWeights.Bold);
+                need = Math.Max(need, tw + 20 + (num ? 6 : 2) + (linkCols.Contains(c) ? 36 : 0));
+            }
+            // Long text (names, notes) is capped; the full text shows on hover.
+            if (!num) need = Math.Min(need, col.Width >= 2 ? 420 : 320);
+            w[c] = Math.Ceiling(Math.Max(need, num ? 70 : 60));
+        }
+        return w;
     }
 
     /// <summary>Right-aligned amount that turns red when negative.</summary>
