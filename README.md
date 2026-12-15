@@ -25,6 +25,13 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
   sales register, item-wise and category-wise sales and profit, stock summary (opening, in, out, closing), current stock valuation,
   low stock, item ledger, dead stock, purchases, returns, adjustments, expenses, cash and bank book, receivables, payables, party ledger,
   shifts, sales by user, and the audit log. Every report can be printed (A4) or exported to Excel.
+- **Receipts and returns.** The receipt prints the shop logo, the invoice details and a QR code plus a barcode of the invoice number.
+  When a customer comes back, scan the receipt in the POS or in Sales & Returns: the full order opens, and you pick which items and how many to return
+  (or press "Return all"). Scanning an item in Sales & Returns lists every invoice that contains it.
+- **Unit change.** When an item's unit changes (for example box to pieces), the program asks "1 box = how many pcs?" and converts the stock, the cost and the history.
+  Returns against older invoices are converted automatically.
+- **Logo and branding.** Built-in Jutt Workshop tractor logo, or choose your own picture (Settings → Shop). Shop name and tagline appear on the login screen, sidebar and receipts.
+- **Urdu (اردو).** Switch the language in Settings or with the button on the login screen. The screens, receipts and reports switch to Urdu with right-to-left layout.
 - **Users and roles.** Admin, Manager and Cashier. Passwords are hashed with PBKDF2.
 - **Data safety.** Automatic daily backups, plus a backup at every shift close and when the program exits. Backups can also be copied to a USB drive,
   restored with one click, and checked with a data check that rebuilds cached balances from the ledgers.
