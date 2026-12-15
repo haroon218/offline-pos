@@ -340,6 +340,7 @@ public static class SmokeTest
                 var doc = PrintService.BuildInvoiceA4(full, PrintService.A4, full.Customer != null ? 12500 : null, false);
                 var pages = PrintService.RenderPages(PrintService.InvoicePaginator(doc, full), 1.5, 2);
                 if (pages.Count == 0) Errors.Add("[a4 invoice] no pages");
+                if (full.Lines.Count <= 8 && pages.Count > 1) Errors.Add($"[a4 invoice] {full.Lines.Count} lines took {pages.Count} pages (layout collapsed)");
                 for (int i = 0; i < pages.Count; i++) SavePng(pages[i], $"invoice-a4-page{i + 1}");
             }, 50);
             Step("report print image", () =>

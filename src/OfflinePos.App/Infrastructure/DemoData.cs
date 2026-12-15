@@ -117,12 +117,12 @@ public static class DemoData
                 first = false;
                 try
                 {
-                    // Restock every 10 days from the wholesaler.
-                    if (day % 10 == 5)
+                    // Restock every week from the wholesaler.
+                    if (day % 7 == 5)
                     {
                         var restock = new PurchaseRequest { SupplierId = suppliers[0], PaidAccountId = cash, PaidAmount = 0 };
-                        foreach (var p in Parts.Where(p => p.Weight >= 4))
-                            restock.Lines.Add(new PurchaseLineRequest { ItemId = ids[p.Code], Qty = Math.Round(p.Opening / 3), UnitCost = p.Cost });
+                        foreach (var p in Parts.Where(p => p.Code != "AC02" && p.Code != "BC04"))
+                            restock.Lines.Add(new PurchaseLineRequest { ItemId = ids[p.Code], Qty = Math.Max(2, Math.Round(p.Opening / 2)), UnitCost = p.Cost });
                         AppHost.Purchases.CreatePurchase(actor, restock);
                     }
 

@@ -380,10 +380,24 @@ public static class PrintService
         return br;
     }
 
+    /// <summary>
+    /// Sets exact column widths. Positive values are shares of what is left, negative values are fixed widths.
+    /// (Star widths in printed tables can collapse, so every column gets a real width.)
+    /// </summary>
+    private static void Cols(Table t, double total, params double[] spec)
+    {
+        double fixedSum = spec.Where(v => v < 0).Sum(v => -v);
+        double shares = spec.Where(v => v > 0).Sum();
+        double rest = Math.Max(0, total - fixedSum - t.CellSpacing * (spec.Length + 1));
+        foreach (var v in spec)
+            t.Columns.Add(new TableColumn { Width = new GridLength(v < 0 ? -v : shares > 0 ? Math.Floor(rest * v / shares) : 0) });
+    }
+
     public static FlowDocument BuildReportDocument(ReportResult report, Size pageSize)
     {
         var s = AppHost.Session;
         const double margin = 40;
+        double W = pageSize.Width - 2 * margin;
         var doc = new FlowDocument
         {
             PageWidth = pageSize.Width, PageHeight = pageSize.Height, ColumnWidth = pageSize.Width,
@@ -395,9 +409,7 @@ public static class PrintService
 
         // ---- Letterhead ----
         var head = new Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 14) };
-        head.Columns.Add(new TableColumn { Width = new GridLength(58) });
-        head.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
-        head.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        Cols(head, W, -58, 1, 1);
         var hg = new TableRowGroup();
         var hr = new TableRow();
         var logo = Branding.ScreenLogo();
@@ -423,9 +435,9 @@ public static class PrintService
         // ---- KPI tiles ----
         if (report.Kpis.Count > 0)
         {
-            var t = new Table { CellSpacing = 6, Margin = new Thickness(-6, -6, -6, 8) };
+            var t = new Table { CellSpacing = 6, Margin = new Thickness(0, 0, 0, 8) };
             var perRow = Math.Min(report.Kpis.Count, 4);
-            for (int i = 0; i < perRow; i++) t.Columns.Add(new TableColumn());
+            Cols(t, W, Enumerable.Repeat(1.0, perRow).ToArray());
             var g = new TableRowGroup();
             for (int i = 0; i < report.Kpis.Count; i += perRow)
             {
@@ -466,8 +478,7 @@ public static class PrintService
                 continue;
             }
             var table = new Table { CellSpacing = 0 };
-            foreach (var c in sec.Columns)
-                table.Columns.Add(new TableColumn { Width = new GridLength(IsNumeric(c.Kind) ? Math.Max(c.Width, 1) : Math.Max(c.Width, 1) * 1.2, GridUnitType.Star) });
+            Cols(table, W, sec.Columns.Select(c => (double)(IsNumeric(c.Kind) ? Math.Max(c.Width, 1) : Math.Max(c.Width, 1) * 1.2)).ToArray());
             var header = new TableRowGroup();
             var hrow = new TableRow { Background = HeadBg };
             foreach (var c in sec.Columns)
@@ -580,6 +591,7 @@ public static class PrintService
         string L(string en) => Loc.T(en);
         bool rtl = Loc.IsRtl;
         const double margin = 44;
+        double W = pageSize.Width - 2 * margin;
         var doc = new FlowDocument
         {
             PageWidth = pageSize.Width, PageHeight = pageSize.Height, ColumnWidth = pageSize.Width,
@@ -592,9 +604,7 @@ public static class PrintService
 
         // ---- Letterhead: logo + shop on one side, INVOICE + number on the other ----
         var head = new Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 16) };
-        head.Columns.Add(new TableColumn { Width = new GridLength(74) });
-        head.Columns.Add(new TableColumn { Width = new GridLength(1.4, GridUnitType.Star) });
-        head.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        Cols(head, W, -74, 1.4, 1);
         var hg = new TableRowGroup();
         var hr = new TableRow();
         var logo = Branding.ScreenLogo();
@@ -632,9 +642,8 @@ public static class PrintService
 
         // ---- Bill to / invoice details ----
         var info = new Table { CellSpacing = 0, Margin = new Thickness(0, 0, 0, 16) };
-        info.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
-        info.Columns.Add(new TableColumn { Width = new GridLength(16) });
-        info.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        Cols(info, W, 1, -16, 1);
+        double half = info.Columns[2].Width.Value;
         var ig = new TableRowGroup();
         var ir = new TableRow();
         var billTo = P(lh: 16);
@@ -646,8 +655,7 @@ public static class PrintService
         ir.Cells.Add(new TableCell(billTo) { Background = Soft, Padding = new Thickness(12, 10, 12, 10) });
         ir.Cells.Add(new TableCell(new Paragraph()));
         var det = new Table { CellSpacing = 0 };
-        det.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
-        det.Columns.Add(new TableColumn { Width = new GridLength(1.3, GridUnitType.Star) });
+        Cols(det, half - 26, 1, 1.3);
         var dg = new TableRowGroup();
         void D(string k, string v, bool bold = false)
         {
@@ -670,7 +678,7 @@ public static class PrintService
         // ---- Items ----
         var items = new Table { CellSpacing = 0 };
         double[] widths = { 0.35, 2.6, 0.95, 0.9, 0.95, 0.85, 1.1 };
-        foreach (var w in widths) items.Columns.Add(new TableColumn { Width = new GridLength(w, GridUnitType.Star) });
+        Cols(items, W, widths);
         var ihead = new TableRowGroup();
         var ihr = new TableRow { Background = HeadBg };
         string[] heads = { "#", L("ITEM"), L("CODE"), L("QTY"), L("RATE"), L("DISCOUNT"), L("AMOUNT") };
@@ -713,9 +721,7 @@ public static class PrintService
 
         // ---- Totals (right) + amount in words (left) ----
         var tot = new Table { CellSpacing = 0, Margin = new Thickness(0, 14, 0, 0) };
-        tot.Columns.Add(new TableColumn { Width = new GridLength(1.2, GridUnitType.Star) });
-        tot.Columns.Add(new TableColumn { Width = new GridLength(18) });
-        tot.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        Cols(tot, W, 1.2, -18, 1);
         var tg = new TableRowGroup();
         var tr = new TableRow();
         var words = P(lh: 15);
@@ -735,8 +741,7 @@ public static class PrintService
         tr.Cells.Add(new TableCell(words) { Padding = new Thickness(0, 4, 0, 0) });
         tr.Cells.Add(new TableCell(new Paragraph()));
         var sums = new Table { CellSpacing = 0 };
-        sums.Columns.Add(new TableColumn { Width = new GridLength(1.2, GridUnitType.Star) });
-        sums.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        Cols(sums, tot.Columns[2].Width.Value - 2, 1.2, 1);
         var sg = new TableRowGroup();
         void S(string k, string v, bool strong = false, Brush? fg = null, Brush? bg = null)
         {
@@ -775,9 +780,7 @@ public static class PrintService
 
         // ---- Signatures + footer ----
         var sig = new Table { CellSpacing = 0, Margin = new Thickness(0, 54, 0, 0) };
-        sig.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
-        sig.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
-        sig.Columns.Add(new TableColumn { Width = new GridLength(1, GridUnitType.Star) });
+        Cols(sig, W, 1, 1, 1);
         var sgg = new TableRowGroup();
         var sr = new TableRow();
         TableCell Sign(string label, TextAlignment a) => new(new Paragraph(R(label, 9, FontWeights.SemiBold, Muted)) { Margin = new Thickness(0), TextAlignment = a })

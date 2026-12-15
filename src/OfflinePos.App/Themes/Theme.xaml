@@ -363,10 +363,10 @@
     <!-- Sidebar navigation (RadioButton so exactly one is checked) -->
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource Brush.SidebarText}" />
-        <Setter Property="Height" Value="38" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-        <Setter Property="Margin" Value="10,1" />
+        <Setter Property="Margin" Value="10,0.5" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">

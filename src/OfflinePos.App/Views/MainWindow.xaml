@@ -29,7 +29,7 @@
         <!-- Sidebar -->
         <Border Background="{StaticResource Brush.Sidebar}">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,18,14,16">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,16,14,12">
                     <Grid Width="44" Height="44">
                         <Border CornerRadius="12" Background="{StaticResource Brush.Accent}" Visibility="{Binding S.Logo, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                             <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="19" Foreground="{StaticResource Brush.Sidebar}" HorizontalAlignment="Center" />
