@@ -87,6 +87,8 @@
                                     <ComboBox ItemsSource="{Binding ReceiptCodes}" SelectedItem="{Binding ReceiptCode}" />
                                 </StackPanel>
                             </Grid>
+                            <CheckBox Content="Cut the paper after each receipt" IsChecked="{Binding ReceiptCut}" Margin="0,12,0,0" />
+                            <TextBlock Text="For printers with a cutter. If the printer driver already cuts, or cuts twice, turn this off." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" TextWrapping="Wrap" />
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                 <Button Content="Preview receipt" Style="{StaticResource Btn}" Margin="0,0,8,0" Command="{Binding PreviewReceiptCommand}" />
                                 <Button Content="Print test receipt" Style="{StaticResource Btn}" Command="{Binding TestReceiptCommand}" />

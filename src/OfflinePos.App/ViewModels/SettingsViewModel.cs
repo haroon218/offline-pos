@@ -26,6 +26,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _autoPrintReceipt;
     [ObservableProperty] private string? _labelPrinter;
     [ObservableProperty] private bool _cashDrawer;
+    [ObservableProperty] private bool _receiptCut = true;
     [ObservableProperty] private string? _a4Printer;
     [ObservableProperty] private bool _askPrinter = true;
     [ObservableProperty] private string? _zoom;
@@ -93,6 +94,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         ReceiptWidth = G(SettingKeys.ReceiptWidthMm) == "58" ? "58" : "80";
         AutoPrintReceipt = G(SettingKeys.AutoPrintReceipt) == "true";
         CashDrawer = G(SettingKeys.CashDrawer) == "on";
+        ReceiptCut = G(SettingKeys.ReceiptCut) != "off";
         LabelWidth = G(SettingKeys.LabelWidthMm);
         LabelHeight = G(SettingKeys.LabelHeightMm);
         BackupFolder = G(SettingKeys.BackupFolder);
@@ -157,6 +159,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 [SettingKeys.ReceiptWidthMm] = ReceiptWidth,
                 [SettingKeys.AutoPrintReceipt] = AutoPrintReceipt ? "true" : "false",
                 [SettingKeys.CashDrawer] = CashDrawer ? "on" : "off",
+                [SettingKeys.ReceiptCut] = ReceiptCut ? "on" : "off",
                 [SettingKeys.LabelPrinter] = LabelPrinter == NoPrinter || LabelPrinter == null ? "" : LabelPrinter,
                 [SettingKeys.A4Printer] = A4Printer == NoPrinter || A4Printer == null ? "" : A4Printer,
                 [SettingKeys.AskPrinter] = AskPrinter ? "true" : "false",

@@ -42,6 +42,13 @@ public static class CashDrawer
         catch (Exception ex) { Ui.LogError(ex); }
     }
 
+    /// <summary>Cuts the receipt paper after a slip, if turned on in Settings. Never stops printing if it fails.</summary>
+    public static void CutPaper(string printer)
+    {
+        if (SmokeTest.Active || AppHost.Session.Setting(SettingKeys.ReceiptCut) == "off") return;
+        Quiet(() => { if (!SendRaw(printer, CashDrawerRules.CutCommand, "Cut paper")) Ui.LogError(new Exception($"Paper cut command failed on {printer}")); });
+    }
+
     /// <summary>The receipt printer chosen in Settings, or the Windows default printer.</summary>
     public static string PrinterName(string? chosen = null)
     {
@@ -83,12 +90,12 @@ public static class CashDrawer
     [DllImport("winspool.drv", SetLastError = true)]
     private static extern bool WritePrinter(IntPtr handle, byte[] bytes, int count, out int written);
 
-    private static bool SendRaw(string printer, byte[] bytes)
+    private static bool SendRaw(string printer, byte[] bytes, string docName = "Open cash drawer")
     {
         if (!OpenPrinter(printer, out var h, IntPtr.Zero)) return false;
         try
         {
-            if (StartDocPrinter(h, 1, new DocInfo()) == 0) return false;
+            if (StartDocPrinter(h, 1, new DocInfo { DocName = docName }) == 0) return false;
             try
             {
                 if (!StartPagePrinter(h)) return false;

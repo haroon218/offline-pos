@@ -115,8 +115,10 @@ public static partial class PrintService
         catch (Exception ex) { Ui.LogError(ex); }
 
         var body = doc.Thermal(content);
-        var outer = new Border { Padding = new Thickness(left, 2 * MmToDip, Math.Max(0, paper - left - content), 10 * MmToDip), Child = body, Background = Brushes.White };
-        PrintVisualPage(outer, paper, dlg, doc.Name);
+        // Hardly any space above; a little below so the last line clears the tear bar / cutter.
+        var outer = new Border { Padding = new Thickness(left, 0.5 * MmToDip, Math.Max(0, paper - left - content), 4 * MmToDip), Child = body, Background = Brushes.White };
+        PrintVisualPage(outer, paper, dlg, doc.Name, rollPaper: true);
+        CashDrawer.CutPaper(dlg.PrintQueue.FullName);
     }
 
     /// <summary>Prints A4 pages on the A4 printer from Settings (or the Windows default printer).</summary>

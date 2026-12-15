@@ -11,6 +11,12 @@ public static class CashDrawerRules
     /// ESC/POS "pulse": ESC p m t1 t2, sent for both drawer connectors (pin 2 and pin 5) so it works with
     /// whichever one the drawer uses. Understood by practically every thermal receipt printer.
     /// </summary>
+    /// <summary>
+    /// ESC/POS "feed and cut": feeds the paper just past the cutter blade and cuts (partial cut, so the slip
+    /// does not fall). Printers without a cutter ignore it.
+    /// </summary>
+    public static byte[] CutCommand { get; } = { 0x1D, 0x56, 0x42, 0x00 };
+
     public static byte[] KickCommand { get; } =
     {
         0x1B, 0x40,                   // initialise (no paper is fed)

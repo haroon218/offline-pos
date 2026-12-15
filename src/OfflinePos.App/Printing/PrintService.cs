@@ -56,7 +56,7 @@ public static partial class PrintService
     private static void PrintVisualPage(FrameworkElement content, double widthDip, string? printer, string jobName) =>
         PrintVisualPage(content, widthDip, CreateDialog(printer), jobName);
 
-    private static void PrintVisualPage(FrameworkElement content, double widthDip, PrintDialog dlg, string jobName)
+    private static void PrintVisualPage(FrameworkElement content, double widthDip, PrintDialog dlg, string jobName, bool rollPaper = false)
     {
         content.Width = widthDip;
         content.Measure(new Size(widthDip, double.PositiveInfinity));
@@ -71,6 +71,19 @@ public static partial class PrintService
         var doc = new FixedDocument();
         doc.DocumentPaginator.PageSize = new Size(widthDip, height);
         doc.Pages.Add(pc);
+        if (rollPaper)
+        {
+            // Tell the driver the slip is exactly this long; otherwise it uses its default page
+            // length and feeds blank paper above and below the receipt.
+            try
+            {
+                dlg.PrintTicket.PageMediaSize = new PageMediaSize(widthDip, height);
+                dlg.PrintTicket.PageOrientation = PageOrientation.Portrait;
+                var merged = dlg.PrintQueue.MergeAndValidatePrintTicket(dlg.PrintQueue.UserPrintTicket, dlg.PrintTicket);
+                dlg.PrintTicket = merged.ValidatedPrintTicket;
+            }
+            catch (Exception ex) { Ui.LogError(ex); }
+        }
         dlg.PrintDocument(doc.DocumentPaginator, jobName);
     }
 

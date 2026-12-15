@@ -1364,3 +1364,5 @@ Paid is more than the bill total.	ادا شدہ رقم بل سے زیادہ ہے
 Choose a supplier to buy on credit, or pay the full amount.	ادھار خریدنے کے لیے سپلائر منتخب کریں، یا پوری رقم ادا کریں۔
 {0} will be added to what you owe {1}.	{0} آپ کے {1} کے واجبات میں شامل ہوگا۔
 Scan or search the items you received above. For a part that is not in the list yet, press New item.	موصول شدہ آئٹم اوپر اسکین یا تلاش کریں۔ جو پرزہ فہرست میں نہیں، اس کے لیے نیا آئٹم دبائیں۔
+Cut the paper after each receipt	ہر رسید کے بعد کاغذ کاٹیں
+For printers with a cutter. If the printer driver already cuts, or cuts twice, turn this off.	کٹر والے پرنٹرز کے لیے۔ اگر پرنٹر ڈرائیور پہلے سے کاٹتا ہے یا دو بار کاٹتا ہے تو اسے بند کریں۔

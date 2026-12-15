@@ -92,6 +92,13 @@ There is one cash drawer, so only one shift is open at a time, and it belongs to
 
 Pages fit the screen by themselves: on small laptops (for example 1366 × 768 at 125 %) the menu shows icons only and pages zoom out a little; on big monitors they zoom in a little. If text looks too small or too big, choose a fixed size in **Settings → Screen size**.
 
+## Receipt printer
+
+Receipts are printed exactly as long as the slip, with almost no blank paper above or below.
+After each receipt the program sends the paper-cut command, so printers with a cutter cut the slip off.
+If your printer driver already cuts (or cuts twice), turn off **Settings → Cut the paper after each receipt**.
+In the printer's own Windows settings, choose the roll paper size (for example 80 mm × receipt or 72 mm × 3276 mm), not A4 or Letter.
+
 ## Cash drawer
 
 1. Plug the drawer's cable (RJ11/RJ12) into the **DK / Cash Drawer** port on the back of the receipt printer.
