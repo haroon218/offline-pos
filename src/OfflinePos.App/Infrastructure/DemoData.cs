@@ -112,7 +112,8 @@ public static class DemoData
                 if (day == 0) clock.Offset = TimeSpan.Zero;
                 bool today = day == 0;
                 // First morning: a 50,000 float in the drawer.
-                AppHost.Shifts.Open(actor, first || AppHost.Shifts.SystemCash() < 0 ? 50000 : AppHost.Shifts.SystemCash(), null);
+                if (first) AppHost.Accounts.RecordOther(actor, cash, MoneyTxnType.OwnerDeposit, 300000, "Starting cash for the shop");
+                AppHost.Shifts.Open(actor, Math.Max(0, AppHost.Shifts.SystemCash()), null);
                 bool payRent = first || date.Day == 1;
                 first = false;
                 try
@@ -120,9 +121,12 @@ public static class DemoData
                     // Restock every week from the wholesaler.
                     if (day % 7 == 5)
                     {
-                        var restock = new PurchaseRequest { SupplierId = suppliers[0], PaidAccountId = cash, PaidAmount = 0 };
+                        var restock = new PurchaseRequest { SupplierId = suppliers[0], PaidAccountId = cash };
                         foreach (var p in Parts.Where(p => p.Code != "AC02" && p.Code != "BC04"))
                             restock.Lines.Add(new PurchaseLineRequest { ItemId = ids[p.Code], Qty = Math.Max(2, Math.Round(p.Opening / 2)), UnitCost = p.Cost });
+                        // Pay most of the bill in cash; the rest stays on the supplier's account.
+                        var bill = restock.Lines.Sum(l => l.Qty * l.UnitCost);
+                        restock.PaidAmount = Math.Min(Math.Floor(bill * 0.7m / 1000) * 1000, Math.Max(0, AppHost.Shifts.SystemCash() - 20000));
                         AppHost.Purchases.CreatePurchase(actor, restock);
                     }
 
