@@ -77,8 +77,8 @@ public static partial class PrintService
     // =====================================================================
     // Receipt
     // =====================================================================
-    public static void PrintReceipt(Sale sale, decimal? previousBalance = null, bool copy = false) =>
-        PrintThermal(new SaleDoc(sale, previousBalance, copy));
+    public static void PrintReceipt(Sale sale, decimal? previousBalance = null, bool copy = false, bool? ask = null) =>
+        PrintThermal(new SaleDoc(sale, previousBalance, copy), ask);
 
     public static FrameworkElement BuildReceipt(Sale sale, double width, decimal? previousBalance, bool copy)
     {
@@ -303,7 +303,8 @@ public static partial class PrintService
                 page.Children.Add(BuildLabel(item, wMm, hMm, showPrice, showShop));
                 AddPage(doc, page);
             }
-            CreateDialog(labelPrinter).PrintDocument(doc.DocumentPaginator, "Barcode labels");
+            var ldlg = ChoosePrinter(labelPrinter, null);
+            ldlg?.PrintDocument(doc.DocumentPaginator, "Barcode labels");
             return;
         }
 
@@ -325,8 +326,9 @@ public static partial class PrintService
             }
             AddPage(doc, page);
         }
-        var dlg = new PrintDialog();
-        if (dlg.ShowDialog() == true) dlg.PrintDocument(doc.DocumentPaginator, "Barcode labels");
+        // Sticker sheets always go through the printer choice: they are printed on whichever printer has the sheets loaded.
+        var dlg = ChoosePrinter(AppHost.Session.Setting(SettingKeys.A4Printer), true);
+        dlg?.PrintDocument(doc.DocumentPaginator, "Barcode labels");
     }
 
     private static void AddPage(FixedDocument doc, FixedPage page)
@@ -339,7 +341,7 @@ public static partial class PrintService
     // =====================================================================
     // Reports (A4 via FlowDocument)
     // =====================================================================
-    public static void PrintReport(ReportResult report) => PrintA4(new ReportDoc(report), ask: true);
+    public static void PrintReport(ReportResult report) => PrintA4(new ReportDoc(report));
 
     /// <summary>Pages of a report with the shop name and title at the top and "Page x of y" at the bottom.</summary>
     public static DocumentPaginator ReportPaginator(FlowDocument doc, ReportResult report) =>
@@ -524,14 +526,12 @@ public static partial class PrintService
     // A4 invoice
     // =====================================================================
     /// <summary>Prints the receipt or the A4 invoice, as chosen in Settings (Invoice paper).</summary>
-    public static void PrintInvoice(Sale sale, decimal? previousBalance = null, bool copy = false)
-    {
-        if (AppHost.Session.Setting(SettingKeys.InvoicePaper) == "a4") PrintInvoiceA4(sale, previousBalance, copy);
-        else PrintReceipt(sale, previousBalance, copy);
-    }
+    /// <summary>Prints the sale on the paper chosen in Settings. ask: null = the Settings choice, false = straight to the printer (after a sale).</summary>
+    public static void PrintInvoice(Sale sale, decimal? previousBalance = null, bool copy = false, bool? ask = null) =>
+        Print(new SaleDoc(sale, previousBalance, copy), AppHost.Session.Setting(SettingKeys.InvoicePaper) == "a4", ask);
 
-    public static void PrintInvoiceA4(Sale sale, decimal? previousBalance = null, bool copy = false) =>
-        PrintA4(new SaleDoc(sale, previousBalance, copy)); // Windows default printer (normally the A4 printer)
+    public static void PrintInvoiceA4(Sale sale, decimal? previousBalance = null, bool copy = false, bool? ask = null) =>
+        PrintA4(new SaleDoc(sale, previousBalance, copy), ask);
 
     public static DocumentPaginator InvoicePaginator(FlowDocument doc, Sale sale) =>
         new BrandedPaginator(((IDocumentPaginatorSource)doc).DocumentPaginator, AppHost.Session.ShopName, Loc.T("Invoice") + " " + sale.InvoiceNo,

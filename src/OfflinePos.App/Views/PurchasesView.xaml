@@ -44,14 +44,14 @@
             <DataGrid ItemsSource="{Binding Purchases}" SelectedItem="{Binding Selected}" MouseDoubleClick="Grid_DoubleClick"
                       Visibility="{Binding ShowReturns, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="PURCHASE" Width="126"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding PurchaseNo}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding PurchaseNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="PURCHASE" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding PurchaseNo}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding PurchaseNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="BILL NO." Binding="{Binding SupplierInvoiceNo}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="PAID" Binding="{Binding PaidAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="CREDIT" Binding="{Binding CreditAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
-                    <DataGridTemplateColumn Width="56">
+                    <DataGridTemplateColumn Header="VIEW" Width="64">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Button Style="{StaticResource Btn.Icon}" Content="&#xE7B3;" ToolTip="View / return"
@@ -63,9 +63,9 @@
             </DataGrid>
             <DataGrid ItemsSource="{Binding Returns}" Visibility="{Binding ShowReturns, Converter={StaticResource BoolToVis}}">
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="RETURN" Width="126"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding ReturnNo}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding ReturnNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="RETURN" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding ReturnNo}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding ReturnNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTemplateColumn Header="PURCHASE" Width="126"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding Purchase.PurchaseNo, TargetNullValue='—'}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding Purchase.PurchaseNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="PURCHASE" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding Purchase.PurchaseNo, TargetNullValue='—'}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding Purchase.PurchaseNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="REFUND" Binding="{Binding RefundAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />

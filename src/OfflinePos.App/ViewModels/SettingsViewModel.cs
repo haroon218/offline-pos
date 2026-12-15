@@ -26,6 +26,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _autoPrintReceipt;
     [ObservableProperty] private string? _labelPrinter;
     [ObservableProperty] private bool _cashDrawer;
+    [ObservableProperty] private string? _a4Printer;
+    [ObservableProperty] private bool _askPrinter = true;
     [ObservableProperty] private string _labelWidth = "38";
     [ObservableProperty] private string _labelHeight = "25";
     [ObservableProperty] private string _backupFolder = "";
@@ -60,7 +62,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     public string DataFolder => AppHost.DataFolder;
     public string DefaultBackupFolder => AppHost.Backup.DefaultFolder;
 
-    private const string NoPrinter = "(Ask / Windows default)";
+    private const string NoPrinter = "(Windows default printer)";
 
     public override void OnActivated() => Load();
 
@@ -94,6 +96,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
         catch (Exception ex) { Ui.LogError(ex); }
         ReceiptPrinter = Pick(G(SettingKeys.ReceiptPrinter));
         LabelPrinter = Pick(G(SettingKeys.LabelPrinter));
+        A4Printer = Pick(G(SettingKeys.A4Printer));
+        AskPrinter = G(SettingKeys.AskPrinter) != "false";
         LoadBackups();
     });
 
@@ -143,6 +147,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 [SettingKeys.AutoPrintReceipt] = AutoPrintReceipt ? "true" : "false",
                 [SettingKeys.CashDrawer] = CashDrawer ? "on" : "off",
                 [SettingKeys.LabelPrinter] = LabelPrinter == NoPrinter || LabelPrinter == null ? "" : LabelPrinter,
+                [SettingKeys.A4Printer] = A4Printer == NoPrinter || A4Printer == null ? "" : A4Printer,
+                [SettingKeys.AskPrinter] = AskPrinter ? "true" : "false",
                 [SettingKeys.LabelWidthMm] = lw.ToString(),
                 [SettingKeys.LabelHeightMm] = lh.ToString(),
                 [SettingKeys.BackupFolder] = BackupFolder.Trim(),

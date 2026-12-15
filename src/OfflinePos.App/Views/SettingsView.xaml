@@ -88,13 +88,17 @@
                                 <Button Content="Preview receipt" Style="{StaticResource Btn}" Margin="0,0,8,0" Command="{Binding PreviewReceiptCommand}" />
                                 <Button Content="Print test receipt" Style="{StaticResource Btn}" Command="{Binding TestReceiptCommand}" />
                             </StackPanel>
+                            <TextBlock Text="A4 PRINTER (INVOICES, SLIPS, REPORTS)" Style="{StaticResource Text.Label}" Margin="0,18,0,5" />
+                            <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding A4Printer}" />
+                            <CheckBox Content="Show the printer choice before printing" IsChecked="{Binding AskPrinter}" Margin="0,10,0,0" />
+                            <TextBlock Text="The right printer is already selected; press Print to confirm or pick another. Receipts printed automatically after a sale always go straight to the receipt printer." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" TextWrapping="Wrap" />
                             <TextBlock Text="CASH DRAWER" Style="{StaticResource Text.Label}" Margin="0,18,0,5" />
                             <CheckBox Content="Open the cash drawer for cash sales, refunds and payments" IsChecked="{Binding CashDrawer}" />
                             <TextBlock Text="The drawer cable goes into the receipt printer's drawer port. If the printer driver also opens the drawer, turn that off." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" TextWrapping="Wrap" />
                             <Button Content="Test drawer" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,10,0,0" Command="{Binding TestDrawerCommand}" />
                             <TextBlock Text="LABEL PRINTER (BARCODE STICKERS)" Style="{StaticResource Text.Label}" Margin="0,18,0,5" />
                             <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding LabelPrinter}" />
-                            <TextBlock Text="Leave on 'Ask' to print labels on A4 sticker sheets with any printer." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" />
+                            <TextBlock Text="Leave on Windows default printer to print labels on A4 sticker sheets." Style="{StaticResource Text.Muted}" FontSize="11.5" Margin="0,5,0,0" />
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                 <StackPanel Width="120">
                                     <TextBlock Text="LABEL WIDTH MM" Style="{StaticResource Text.Label}" />

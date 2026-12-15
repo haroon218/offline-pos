@@ -211,14 +211,14 @@ public sealed class ReportViewer : ContentControl
             {
                 grid.Columns.Add(new DataGridTemplateColumn
                 {
-                    Header = col.Header.ToUpperInvariant(), CellTemplate = LinkTemplate(c),
+                    Header = Loc.T(col.Header).ToUpperInvariant(), CellTemplate = LinkTemplate(c),
                     Width = new DataGridLength(1, DataGridLengthUnitType.Auto), MinWidth = 120
                 });
                 continue;
             }
             grid.Columns.Add(new DataGridTextColumn
             {
-                Header = col.Header.ToUpperInvariant(),
+                Header = Loc.T(col.Header).ToUpperInvariant(),
                 Binding = new Binding($"Cells[{c}]"),
                 Width = col.Kind == ColKind.Text ? new DataGridLength(Math.Max(col.Width, 1), DataGridLengthUnitType.Star) : new DataGridLength(1, DataGridLengthUnitType.Auto),
                 MinWidth = num ? 90 : 70,

@@ -32,7 +32,7 @@ Print receipt after every sale	ہر فروخت کے بعد رسید پرنٹ ک�
 Preview receipt	رسید کا پیش منظر
 Print test receipt	آزمائشی رسید پرنٹ کریں
 LABEL PRINTER (BARCODE STICKERS)	لیبل پرنٹر (بارکوڈ اسٹیکر)
-Leave on 'Ask' to print labels on A4 sticker sheets with any printer.	کسی بھی پرنٹر سے A4 اسٹیکر شیٹ پر لیبل کے لیے 'پوچھیں' رہنے دیں۔
+Leave on Windows default printer to print labels on A4 sticker sheets.	A4 اسٹیکر شیٹ پر لیبل کے لیے ونڈوز ڈیفالٹ پرنٹر رہنے دیں۔
 LABEL WIDTH MM	لیبل چوڑائی ملی میٹر
 LABEL HEIGHT MM	لیبل اونچائی ملی میٹر
 Sales rules	فروخت کے اصول
@@ -1223,3 +1223,11 @@ TRANSFER VOUCHER	ٹرانسفر واؤچر
 Wallet	والٹ
 was not found.	نہیں ملا۔
 View invoice / PDF	انوائس دیکھیں / پی ڈی ایف
+ACTIONS	کارروائی
+VIEW	دیکھیں
+EDIT	تبدیل
+DELETE	حذف
+A4 PRINTER (INVOICES, SLIPS, REPORTS)	اے فور پرنٹر (انوائس، سلپ، رپورٹس)
+Show the printer choice before printing	پرنٹ سے پہلے پرنٹر کا انتخاب دکھائیں
+The right printer is already selected; press Print to confirm or pick another. Receipts printed automatically after a sale always go straight to the receipt printer.	درست پرنٹر پہلے سے منتخب ہوتا ہے؛ تصدیق کے لیے پرنٹ دبائیں یا دوسرا چنیں۔ سیل کے بعد خودکار رسید ہمیشہ سیدھی رسید پرنٹر پر جاتی ہے۔
+(Windows default printer)	(ونڈوز کا ڈیفالٹ پرنٹر)

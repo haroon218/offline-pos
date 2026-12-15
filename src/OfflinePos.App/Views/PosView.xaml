@@ -217,7 +217,7 @@
                             <DataGridTextColumn Header="PRICE" Binding="{Binding Price, StringFormat=N2}" Width="88" ElementStyle="{StaticResource Cell.Right}" />
                             <DataGridTextColumn Header="DISCOUNT" Binding="{Binding DiscountText}" Width="82" ElementStyle="{StaticResource Cell.Right}" />
                             <DataGridTextColumn Header="AMOUNT" Binding="{Binding LineTotal, StringFormat=N2}" Width="104" ElementStyle="{StaticResource Cell.RightBold}" />
-                            <DataGridTemplateColumn Width="44">
+                            <DataGridTemplateColumn Header="" Width="44">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" Foreground="{StaticResource Brush.Danger}" ToolTip="Remove line"

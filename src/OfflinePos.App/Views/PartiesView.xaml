@@ -53,7 +53,7 @@
                                    FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
                     </DataTemplate></DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Width="140">
+                <DataGridTemplateColumn Header="ACTIONS" Width="140">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                         <StackPanel Orientation="Horizontal">
                             <Button Style="{StaticResource Btn.Icon}" Content="&#xE8C7;" ToolTip="Receive / pay"

@@ -29,7 +29,7 @@
                 <DataGridTextColumn Header="ROLE" Binding="{Binding Role}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="80" />
                 <DataGridTextColumn Header="CREATED" Binding="{Binding CreatedAt, StringFormat='dd-MMM-yyyy'}" Width="120" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTemplateColumn Width="56">
+                <DataGridTemplateColumn Header="EDIT" Width="64">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                         <Button Style="{StaticResource Btn.Icon}" Content="&#xE70F;" ToolTip="Edit"
                                 Command="{Binding DataContext.EditUserCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />

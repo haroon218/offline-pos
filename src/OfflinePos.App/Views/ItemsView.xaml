@@ -109,7 +109,7 @@
                         <DataGridTextColumn x:Name="CostColumn" Header="AVG COST" Binding="{Binding AverageCost, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />
                         <DataGridTextColumn Header="MIN PRICE" Binding="{Binding MinimumSalePrice, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
-                        <DataGridTemplateColumn Width="150">
+                        <DataGridTemplateColumn Header="ACTIONS" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -139,7 +139,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="CATEGORY" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                         <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="80" />
-                        <DataGridTemplateColumn Width="200">
+                        <DataGridTemplateColumn Header="ACTIONS" Width="200">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -165,7 +165,7 @@
                         <DataGridTextColumn Header="SYMBOL" Binding="{Binding Symbol}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridCheckBoxColumn Header="DECIMALS" Binding="{Binding AllowDecimal}" Width="90" />
                         <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="80" />
-                        <DataGridTemplateColumn Width="90">
+                        <DataGridTemplateColumn Header="ACTIONS" Width="90">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Button Content="Edit" Style="{StaticResource Btn.Ghost}" Command="{Binding DataContext.EditUnitCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />

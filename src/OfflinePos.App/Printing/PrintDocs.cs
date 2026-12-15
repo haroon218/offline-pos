@@ -78,12 +78,27 @@ public static partial class PrintService
         return (paper, printable);
     }
 
+    /// <summary>Whether Print buttons show the printer choice first (Settings → Printers).</summary>
+    public static bool AskPrinter => AppHost.Session.Setting(SettingKeys.AskPrinter) != "false";
+
+    /// <summary>
+    /// The print dialog with the right printer already selected. When asking, the user can pick another printer
+    /// or cancel (returns null). Everything prints through here, so every Print button behaves the same.
+    /// </summary>
+    private static PrintDialog? ChoosePrinter(string? printer, bool? ask)
+    {
+        var dlg = CreateDialog(printer);
+        if ((ask ?? AskPrinter) && dlg.ShowDialog() != true) return null;
+        return dlg;
+    }
+
     /// <summary>Prints on the receipt printer: one page exactly as long as the content, centred in what the printer can print.</summary>
-    public static void PrintThermal(PrintDoc doc)
+    public static void PrintThermal(PrintDoc doc, bool? ask = null)
     {
         var s = AppHost.Session;
         var (paperMm, printableMm) = ThermalPaper();
-        var dlg = CreateDialog(s.Setting(SettingKeys.ReceiptPrinter));
+        var dlg = ChoosePrinter(s.Setting(SettingKeys.ReceiptPrinter), ask);
+        if (dlg == null) return;
         double paper = paperMm * MmToDip, content = printableMm * MmToDip, left = (paper - content) / 2;
         try
         {
@@ -104,11 +119,11 @@ public static partial class PrintService
         PrintVisualPage(outer, paper, dlg, doc.Name);
     }
 
-    /// <summary>Prints A4 pages on the Windows default printer (or the one picked in the print dialog when asked).</summary>
-    public static void PrintA4(PrintDoc doc, bool ask = false)
+    /// <summary>Prints A4 pages on the A4 printer from Settings (or the Windows default printer).</summary>
+    public static void PrintA4(PrintDoc doc, bool? ask = null)
     {
-        var dlg = new PrintDialog();
-        if (ask && dlg.ShowDialog() != true) return;
+        var dlg = ChoosePrinter(AppHost.Session.Setting(SettingKeys.A4Printer), ask);
+        if (dlg == null) return;
         var size = new Size(dlg.PrintableAreaWidth > 0 ? dlg.PrintableAreaWidth : A4.Width, dlg.PrintableAreaHeight > 0 ? dlg.PrintableAreaHeight : A4.Height);
         if (doc.Landscape && size.Width < size.Height)
         {
@@ -118,10 +133,10 @@ public static partial class PrintService
         dlg.PrintDocument(doc.A4(size), doc.Name);
     }
 
-    public static void Print(PrintDoc doc, bool a4)
+    public static void Print(PrintDoc doc, bool a4, bool? ask = null)
     {
-        if (a4 || !doc.HasThermal) PrintA4(doc, ask: !doc.HasThermal);
-        else PrintThermal(doc);
+        if (a4 || !doc.HasThermal) PrintA4(doc, ask);
+        else PrintThermal(doc, ask);
     }
 
     // =====================================================================

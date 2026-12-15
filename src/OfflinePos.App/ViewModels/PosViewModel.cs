@@ -662,7 +662,7 @@ public sealed partial class PosViewModel : ViewModelBase
         {
             try
             {
-                PrintService.PrintInvoice(sale, previousBalance);
+                PrintService.PrintInvoice(sale, previousBalance, ask: false); // straight to the printer: the customer is waiting
             }
             catch (Exception ex)
             {

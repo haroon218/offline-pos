@@ -187,6 +187,10 @@ public static class SettingKeys
     public const string ShopTaxNo = "ShopTaxNo";
     /// <summary>"off" or "on": open the cash drawer (connected to the receipt printer) for cash in/out.</summary>
     public const string CashDrawer = "CashDrawer";
+    /// <summary>Printer for A4 invoices, slips and reports ("" = Windows default printer).</summary>
+    public const string A4Printer = "A4Printer";
+    /// <summary>"true": every Print button shows the printer choice first (with the right printer selected). "false": print straight away.</summary>
+    public const string AskPrinter = "AskPrinter";
 
     public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
     {
@@ -201,6 +205,8 @@ public static class SettingKeys
         [InvoicePaper] = "receipt",
         [ShopTaxNo] = "",
         [CashDrawer] = "off",
+        [A4Printer] = "",
+        [AskPrinter] = "true",
         [CurrencySymbol] = "Rs",
         [ReceiptPrinter] = "",
         [ReceiptWidthMm] = "80",
