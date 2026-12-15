@@ -10,7 +10,7 @@ On customer's account (credit)	گاہک کے کھاتے میں (ادھار)
 CHANGE TO GIVE	واپس دینے والی رقم
 Print receipt	رسید پرنٹ کریں
 Cancel  Esc	منسوخ  Esc
-Complete sale  ⏎	فروخت مکمل کریں  ⏎
+Complete sale	فروخت مکمل کریں
 Save settings	ترتیبات محفوظ کریں
 Settings	ترتیبات
 Shop details, printers, backups and data checks.	دکان کی تفصیل، پرنٹر، بیک اپ اور ڈیٹا کی جانچ۔
@@ -148,7 +148,7 @@ Add another after saving	محفوظ کرنے کے بعد اور شامل کری�
 Save item	آئٹم محفوظ کریں
 Find item	آئٹم تلاش کریں
 Search by name, code or barcode	نام، کوڈ یا بارکوڈ سے تلاش
-Select  ⏎	منتخب  ⏎
+Select	منتخب کریں
 CODE	کوڈ
 CATEGORY	کیٹیگری
 STOCK	اسٹاک

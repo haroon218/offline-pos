@@ -12,7 +12,7 @@
             <TextBlock x:Name="CountText" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Content="Cancel" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
-                <Button Content="Select  ⏎" Style="{StaticResource Btn.Primary}" MinWidth="110" Click="Select_Click" />
+                <Button Content="Select" Style="{StaticResource Btn.Primary}" MinWidth="110" Click="Select_Click" />
             </StackPanel>
         </DockPanel>
         <DataGrid x:Name="Grid" MouseDoubleClick="Grid_MouseDoubleClick" PreviewKeyDown="Grid_PreviewKeyDown">

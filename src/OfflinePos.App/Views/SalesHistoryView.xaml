@@ -60,7 +60,7 @@
                       Visibility="{Binding ShowReturns, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="INVOICE" Binding="{Binding InvoiceNo}" Width="110" ElementStyle="{StaticResource Cell.Bold}" />
-                    <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer.Name, TargetNullValue='Walk-in'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="DISCOUNT" Binding="{Binding TotalDiscount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
@@ -85,7 +85,7 @@
             <DataGrid ItemsSource="{Binding Returns}" Visibility="{Binding ShowReturns, Converter={StaticResource BoolToVis}}">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="RETURN" Binding="{Binding ReturnNo}" Width="110" ElementStyle="{StaticResource Cell.Bold}" />
-                    <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="INVOICE" Binding="{Binding Sale.InvoiceNo, TargetNullValue='—'}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer.Name, TargetNullValue='Walk-in'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
