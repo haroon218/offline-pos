@@ -262,8 +262,10 @@ public sealed class ReportService
         r.Sections.Add(st);
 
         // ---- Items sold ----
+        var conv = new UnitConverter(db);
         var lines = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= start && l.Sale.Date < end)
-            .Select(l => new { l.ItemId, l.ItemName, l.UnitSymbol, l.Qty, l.LineTotal, l.CostTotal }).ToList();
+            .Select(l => new { l.ItemId, l.ItemName, l.UnitSymbol, l.Qty, l.LineTotal, l.CostTotal, l.Sale!.Date }).ToList()
+            .Select(l => new { l.ItemId, l.ItemName, UnitSymbol = conv.CurrentUnit(l.ItemId) ?? l.UnitSymbol, Qty = conv.ToCurrent(l.ItemId, l.Date, l.UnitSymbol, l.Qty), l.LineTotal, l.CostTotal }).ToList();
         var items = new ReportSection("Items Sold", new ReportColumn("Item", Width: 3), new ReportColumn("Qty", ColKind.Qty),
             new ReportColumn("Unit"), new ReportColumn("Sales", ColKind.Money, true), new ReportColumn("Cost", ColKind.Money, true),
             new ReportColumn("Profit", ColKind.Money, true));
@@ -334,8 +336,10 @@ public sealed class ReportService
             d.Last7Days.Add((day, sales, profit));
         }
 
+        var conv = new UnitConverter(db);
         d.TopItemsToday = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= today)
-            .Select(l => new { l.ItemId, l.ItemName, l.Qty, l.LineTotal }).ToList()
+            .Select(l => new { l.ItemId, l.ItemName, l.Qty, l.LineTotal, l.UnitSymbol, l.Sale!.Date }).ToList()
+            .Select(l => new { l.ItemId, l.ItemName, Qty = conv.ToCurrent(l.ItemId, l.Date, l.UnitSymbol, l.Qty), l.LineTotal })
             .GroupBy(l => l.ItemId)
             .Select(g => (g.First().ItemName, g.Sum(x => x.Qty), g.Sum(x => x.LineTotal)))
             .OrderByDescending(x => x.Item3).Take(5).ToList();
@@ -386,11 +390,22 @@ public sealed class ReportService
 
     private static List<ItemAgg> AggregateItems(PosDbContext db, DateTime start, DateTime end)
     {
+        var conv = new UnitConverter(db);
         var lines = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= start && l.Sale.Date < end)
-            .Select(l => new { l.ItemId, l.Qty, l.LineTotal, l.CostTotal }).ToList();
-        var rets = db.SaleReturnLines.AsNoTracking()
-            .Join(db.SaleReturns, l => l.SaleReturnId, r => r.Id, (l, r) => new { l.ItemId, l.Qty, l.LineTotal, l.CostTotal, r.Date })
+            .Select(l => new { l.ItemId, l.Qty, l.LineTotal, l.CostTotal, l.UnitSymbol, l.Sale!.Date }).ToList()
+            .Select(l => new { l.ItemId, Qty = conv.ToCurrent(l.ItemId, l.Date, l.UnitSymbol, l.Qty), l.LineTotal, l.CostTotal }).ToList();
+        var retRaw = db.SaleReturnLines.AsNoTracking()
+            .Join(db.SaleReturns, l => l.SaleReturnId, r => r.Id, (l, r) => new { l.ItemId, l.SaleLineId, l.Qty, l.LineTotal, l.CostTotal, r.Date })
             .Where(x => x.Date >= start && x.Date < end).ToList();
+        // A return is counted in the unit of the invoice line it came from.
+        var lineIds = retRaw.Where(x => x.SaleLineId != null).Select(x => x.SaleLineId!.Value).Distinct().ToList();
+        var origin = db.SaleLines.AsNoTracking().Where(l => lineIds.Contains(l.Id))
+            .Select(l => new { l.Id, l.UnitSymbol, l.Sale!.Date }).ToList().ToDictionary(l => l.Id);
+        var rets = retRaw.Select(x =>
+        {
+            var (date, unit) = x.SaleLineId != null && origin.TryGetValue(x.SaleLineId.Value, out var o) ? (o.Date, o.UnitSymbol) : (x.Date, (string?)null);
+            return new { x.ItemId, Qty = conv.ToCurrent(x.ItemId, date, unit, x.Qty), x.LineTotal, x.CostTotal };
+        }).ToList();
         var ids = lines.Select(l => l.ItemId).Concat(rets.Select(r => r.ItemId)).Distinct().ToList();
         var items = db.Items.AsNoTracking().Include(i => i.Category).Include(i => i.Unit).Where(i => ids.Contains(i.Id)).ToDictionary(i => i.Id);
         return ids.Select(id =>
@@ -581,8 +596,10 @@ public sealed class ReportService
         // Average daily sales over the last 30 days help decide how much to order.
         var since = _clock.Now.Date.AddDays(-30);
         var ids = items.Select(i => i.Id).ToList();
+        var conv = new UnitConverter(db);
         var sold = db.SaleLines.AsNoTracking().Where(l => ids.Contains(l.ItemId) && l.Sale!.Date >= since)
-            .Select(l => new { l.ItemId, l.Qty }).ToList().GroupBy(x => x.ItemId).ToDictionary(g => g.Key, g => g.Sum(x => x.Qty));
+            .Select(l => new { l.ItemId, l.Qty, l.UnitSymbol, l.Sale!.Date }).ToList()
+            .GroupBy(x => x.ItemId).ToDictionary(g => g.Key, g => g.Sum(x => conv.ToCurrent(x.ItemId, x.Date, x.UnitSymbol, x.Qty)));
         var r = new ReportResult { Title = "Low Stock / Reorder", Period = $"As of {_clock.Now:dd MMM yyyy HH:mm}" };
         var s = new ReportSection("Items to reorder", new ReportColumn("Code"), new ReportColumn("Item", Width: 2.4),
             new ReportColumn("Category", Width: 1.3), new ReportColumn("In stock", ColKind.Qty), new ReportColumn("Reorder level", ColKind.Qty),
@@ -936,4 +953,37 @@ public sealed class ReportService
         AdjustmentReason.Found => "Found",
         _ => "Other"
     };
+}
+
+/// <summary>
+/// Converts quantities on old documents into the item's current unit, following its unit changes
+/// (e.g. 2 box sold before "1 box = 100 pcs" counts as 200 pcs), so totals never mix units.
+/// </summary>
+internal sealed class UnitConverter
+{
+    private readonly Dictionary<int, List<ItemUnitChange>> _changes;
+
+    public UnitConverter(PosDbContext db) =>
+        _changes = db.ItemUnitChanges.AsNoTracking().OrderBy(c => c.Id).ToList().GroupBy(c => c.ItemId).ToDictionary(g => g.Key, g => g.ToList());
+
+    public string? CurrentUnit(int itemId) => _changes.TryGetValue(itemId, out var list) ? list[^1].ToUnit : null;
+
+    public decimal ToCurrent(int itemId, DateTime documentDate, string? unit, decimal qty)
+    {
+        if (!_changes.TryGetValue(itemId, out var list)) return qty;
+        decimal f = 1;
+        if (string.IsNullOrEmpty(unit))
+            foreach (var c in list.Where(c => c.Date > documentDate)) f *= c.Factor;
+        else
+        {
+            var u = unit;
+            foreach (var c in list.Where(c => c.Date >= documentDate))
+            {
+                if (!string.Equals(c.FromUnit, u, StringComparison.OrdinalIgnoreCase)) continue;
+                f *= c.Factor;
+                u = c.ToUnit;
+            }
+        }
+        return f == 1 ? qty : Money.RoundQty(qty * f);
+    }
 }

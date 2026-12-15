@@ -16,7 +16,7 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
   (scan the existing one or generate an in-store EAN-13), sale price, cost, reorder level and barcode label printing.
 - **Exact stock.** Every change is a stock movement (sale, return, purchase, purchase return, adjustment). Stock can never go negative.
   Cost uses the moving weighted average, and purchase discount and freight are included in the landed cost.
-- **Profit.** The cost is recorded on every sale line, so profit per item, category, invoice and day is exact.
+- **Profit.** The cost is recorded on every sale line, so profit per item, category, invoice and day is exact. See [docs/PROFIT.md](docs/PROFIT.md) for how cost and profit are worked out across units.
 - **Low-stock warnings.** These show on the dashboard, in the item list, in the POS after a sale, and in the Low Stock / Reorder report with suggested order quantities.
 - **Money.** Cash drawer and bank or wallet accounts, transfers, owner deposits and withdrawals, other income, and expenses by category.
 - **Customers and suppliers.** Running balances, receive and pay, opening balances, statements.
