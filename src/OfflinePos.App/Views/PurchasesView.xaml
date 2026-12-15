@@ -7,9 +7,13 @@
             <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Primary}" Command="{Binding NewCommand}" VerticalAlignment="Center" Height="40">
                 <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="New purchase (stock in)" Margin="8,0,0,0" /></StackPanel>
             </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Btn}" Command="{Binding ReturnToSupplierCommand}" VerticalAlignment="Center" Height="40" Margin="0,0,10,0"
+                    ToolTip="Send damaged, wrong or extra goods back to a supplier">
+                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7A7;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="Return to supplier" Margin="8,0,0,0" /></StackPanel>
+            </Button>
             <StackPanel>
                 <TextBlock Text="Purchases" Style="{StaticResource Text.H1}" />
-                <TextBlock Text="Receive stock from suppliers. Cost is averaged automatically; returns go back against the purchase." Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+                <TextBlock Text="Receive stock from suppliers and send back damaged, wrong or extra goods. Cost is averaged automatically." TextWrapping="Wrap" Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
             </StackPanel>
         </DockPanel>
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14" Margin="0,0,0,14">
@@ -20,7 +24,7 @@
                         <RadioButton Style="{StaticResource Segment}" Content="Returns to supplier" GroupName="PurTab" IsChecked="{Binding ShowReturns}" />
                     </StackPanel>
                 </Border>
-                <StackPanel Orientation="Horizontal">
+                <WrapPanel Orientation="Horizontal">
                     <TextBlock Text="From" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="0,0,8,0" />
                     <DatePicker SelectedDate="{Binding From}" Width="140" />
                     <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="14,0,8,0" />
@@ -29,7 +33,7 @@
                         <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding LoadCommand}" /></TextBox.InputBindings>
                     </TextBox>
                     <Button Content="Search" Style="{StaticResource Btn.Dark}" Margin="10,0,0,0" Command="{Binding LoadCommand}" />
-                </StackPanel>
+                </WrapPanel>
             </DockPanel>
         </Border>
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
@@ -67,6 +71,7 @@
                     <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTemplateColumn Header="PURCHASE" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding Purchase.PurchaseNo, TargetNullValue='—'}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding Purchase.PurchaseNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="SUPPLIER" Binding="{Binding Supplier.Name, TargetNullValue='—'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="REASON" Binding="{Binding Reason, TargetNullValue='—'}" Width="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="REFUND" Binding="{Binding RefundAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="ADJUSTED" Binding="{Binding CreditAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />

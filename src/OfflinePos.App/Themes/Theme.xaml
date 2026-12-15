@@ -144,7 +144,7 @@
                         <DockPanel>
                             <ContentControl DockPanel.Dock="Top" Template="{StaticResource DialogTitleBar}" Focusable="False" />
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                                <AdornerDecorator>
+                                <AdornerDecorator LayoutTransform="{DynamicResource Dialog.Scale}">
                                     <ContentPresenter />
                                 </AdornerDecorator>
                             </ScrollViewer>
@@ -162,7 +162,7 @@
                             <Border Background="{TemplateBinding Background}" BorderBrush="{StaticResource Brush.BorderStrong}" BorderThickness="1">
                                 <DockPanel>
                                     <ContentControl DockPanel.Dock="Top" Template="{StaticResource DialogTitleBar}" Focusable="False" />
-                                    <AdornerDecorator>
+                                    <AdornerDecorator LayoutTransform="{DynamicResource Dialog.Scale}">
                                         <ContentPresenter />
                                     </AdornerDecorator>
                                 </DockPanel>
@@ -439,6 +439,51 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.Surface}" />
                             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Big selectable tile (payment method, refund method, account choice). -->
+    <Style x:Key="Choice.Tile" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1.5"
+                            CornerRadius="10" Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                            <Border x:Name="Tick" Width="18" Height="18" CornerRadius="9" Background="{StaticResource Brush.Accent}" Visibility="Collapsed"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-6,0">
+                                <TextBlock Text="&#xE73E;" FontFamily="{StaticResource Font.Icon}" FontSize="10" Foreground="{StaticResource Brush.Text}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.AccentHover}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.AccentSoft}" />
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.45" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

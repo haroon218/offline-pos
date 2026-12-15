@@ -132,6 +132,7 @@ public class PosDbContext : DbContext
             e.HasIndex(x => x.ReturnNo).IsUnique();
             e.HasIndex(x => x.Date);
             e.HasMany(x => x.Lines).WithOne().HasForeignKey(x => x.PurchaseReturnId);
+            e.Property(x => x.Reason).HasMaxLength(60);
             e.Ignore(x => x.Difference);
         });
 

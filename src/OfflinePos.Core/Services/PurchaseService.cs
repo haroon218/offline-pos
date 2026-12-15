@@ -42,6 +42,8 @@ public sealed class PurchaseReturnRequest
     public int? RefundAccountId { get; set; }
     /// <summary>Received back in cash/bank now. The rest reduces the amount owed to the supplier.</summary>
     public decimal RefundAmount { get; set; }
+    /// <summary>Why the goods go back; one of <see cref="PurchaseReturnReasons.All"/> or the shop's own words.</summary>
+    public string? Reason { get; set; }
     public string? Notes { get; set; }
 }
 
@@ -183,7 +185,8 @@ public sealed class PurchaseService
             var ret = new PurchaseReturn
             {
                 ReturnNo = Ledger.NextNumber(db, "PR"),
-                Date = now, PurchaseId = purchase?.Id, SupplierId = supplier?.Id, UserId = actor.UserId, Notes = req.Notes
+                Date = now, PurchaseId = purchase?.Id, SupplierId = supplier?.Id, UserId = actor.UserId,
+                Reason = CleanText(req.Reason, 60), Notes = CleanText(req.Notes, 200)
             };
 
             var stockFactor = new Dictionary<int, decimal>();
@@ -249,13 +252,20 @@ public sealed class PurchaseService
             if (supplier != null)
             {
                 Ledger.PartyEntry(db, supplier, ret.Total, 0, PartyTxnType.PurchaseReturn, now, actor.UserId, ret.Id, ret.ReturnNo,
-                    purchase != null ? $"Return against {purchase.PurchaseNo}" : "Purchase return");
+                    (purchase != null ? $"Return against {purchase.PurchaseNo}" : "Purchase return") + (ret.Reason != null ? $" · {ret.Reason}" : ""));
                 if (ret.RefundAmount > 0)
                     Ledger.PartyEntry(db, supplier, 0, ret.RefundAmount, PartyTxnType.Receipt, now, actor.UserId, ret.Id, ret.ReturnNo, "Refund received");
             }
-            Ledger.Audit(db, actor.UserId, "PurchaseReturn", $"{ret.ReturnNo} total {ret.Total:N2}", now);
+            Ledger.Audit(db, actor.UserId, "PurchaseReturn", $"{ret.ReturnNo} total {ret.Total:N2}" + (ret.Reason != null ? $" · {ret.Reason}" : ""), now);
             return ret;
         });
+    }
+
+    private static string? CleanText(string? text, int max)
+    {
+        var t = text?.Trim();
+        if (string.IsNullOrEmpty(t)) return null;
+        return t.Length > max ? t[..max] : t;
     }
 
     public PurchaseReturn? GetPurchaseReturn(int id)

@@ -27,11 +27,11 @@
                     <TextBlock Text="Total balance" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding TotalBalance, Converter={StaticResource Money}}" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal">
+                <WrapPanel Orientation="Horizontal">
                     <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" Style="{StaticResource Input.Search}" Width="300" Tag="Search name or phone" />
                     <CheckBox Content="With balance only" IsChecked="{Binding OnlyWithBalance}" Margin="16,0,0,0" />
                     <CheckBox Content="Show inactive" IsChecked="{Binding ShowInactive}" Margin="16,0,0,0" />
-                </StackPanel>
+                </WrapPanel>
             </DockPanel>
         </Border>
         <DataGrid ItemsSource="{Binding Parties}" SelectedItem="{Binding Selected}" MouseDoubleClick="Grid_DoubleClick">

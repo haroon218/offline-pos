@@ -61,7 +61,7 @@
                                     </TextBlock.Style>
                                 </TextBlock>
                                 <DatePicker SelectedDate="{Binding From}" Width="140" />
-                                <StackPanel Orientation="Horizontal" Visibility="{Binding Selected.SingleDate, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
+                                <WrapPanel Orientation="Horizontal" Visibility="{Binding Selected.SingleDate, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                                     <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="12,0,8,0" />
                                     <DatePicker SelectedDate="{Binding To}" Width="140" />
                                     <ComboBox Width="130" Margin="10,0,0,0" SelectedIndex="0" SelectionChanged="Preset_Changed">
@@ -73,7 +73,7 @@
                                         <ComboBoxItem Tag="lastmonth">Last month</ComboBoxItem>
                                         <ComboBoxItem Tag="year">This year</ComboBoxItem>
                                     </ComboBox>
-                                </StackPanel>
+                                </WrapPanel>
                             </StackPanel>
                             <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Name" Width="190" Margin="0,0,16,8"
                                       Visibility="{Binding Selected.UsesCategory, Converter={StaticResource BoolToVis}}" />

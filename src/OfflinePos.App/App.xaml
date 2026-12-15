@@ -9,6 +9,8 @@
                 <ResourceDictionary Source="Themes/Logo.xaml" />
                 <ResourceDictionary Source="Themes/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <!-- Dialog zoom on small screens; replaced at run time by MainWindow.Relayout. -->
+            <ScaleTransform x:Key="Dialog.Scale" ScaleX="1" ScaleY="1" />
             <inf:InverseBoolConverter x:Key="InverseBool" />
             <inf:HasValueToVisibilityConverter x:Key="HasValueToVis" />
             <inf:SignToBrushConverter x:Key="SignToBrush" />

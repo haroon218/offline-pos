@@ -37,6 +37,16 @@ public partial class PosView : UserControl
 
     private void OnFocusSearch(object? sender, EventArgs e) => FocusSearch();
 
+    /// <summary>The bill panel takes about a third of the screen: narrower on small laptops, wider on big monitors.</summary>
+    private void Root_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var w = e.NewSize.Width;
+        SideCol.Width = new GridLength(Math.Clamp(Math.Round(w * 0.3), 290, 440));
+        var small = w < 1000;
+        LeftPane.Margin = small ? new Thickness(14, 14, 12, 12) : new Thickness(24, 20, 20, 16);
+        SidePane.Margin = small ? new Thickness(14, 14, 14, 12) : new Thickness(22, 20, 22, 16);
+    }
+
     private void FocusSearch() =>
         Dispatcher.BeginInvoke(() =>
         {

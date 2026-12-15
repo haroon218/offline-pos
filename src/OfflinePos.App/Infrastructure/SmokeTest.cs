@@ -266,6 +266,51 @@ public static class SmokeTest
             foreach (var nav in main.Items.ToList())
                 Step($"page {nav.Key} (again)", () => main.Navigate(nav.Key), 800);
 
+            // POS with a bill on it, then put on hold so the till is empty again.
+            Step("pos with bill", () =>
+            {
+                main.Navigate("pos");
+                if (main.Current is not PosViewModel pos) return;
+                pos.PickResult(AppHost.Catalog.GetItem(itemId));
+                pos.PickResult(AppHost.Catalog.GetItem(itemId));
+                pos.PickResult(AppHost.Catalog.GetItem(item2));
+                Pump(800);
+                if (pos.Lines.Count != 2) Errors.Add($"[pos with bill] expected 2 lines, got {pos.Lines.Count}");
+                Shot(Application.Current.MainWindow, "page pos with bill");
+                pos.HoldCommand.Execute(null);
+                Pump(300);
+                if (pos.HasItems) Errors.Add("[pos with bill] bill was not cleared after hold");
+            });
+
+            // Small laptop (1366 × 768 at 125 %) and big monitor: everything must fit and nothing may be cut off.
+            if (ShotsFolder != null && Application.Current.MainWindow is Views.MainWindow sizeWin)
+            {
+                foreach (var (label, w, h) in new[] { ("small", 1093.0, 614.0), ("large", 1920.0, 1040.0) })
+                {
+                    Step($"screen {label}", () =>
+                    {
+                        sizeWin.WindowState = WindowState.Normal;
+                        sizeWin.Width = w;
+                        sizeWin.Height = h;
+                        Pump(600);
+                        Line($"   {label}: window {sizeWin.ActualWidth:0}x{sizeWin.ActualHeight:0} compact={sizeWin.IsCompact} zoom={UiScale.Current:0.00}");
+                        foreach (var key in new[] { "dashboard", "pos", "items", "sales", "purchases", "customers", "shift", "settings", "reports" })
+                        {
+                            main.Navigate(key);
+                            Pump(700);
+                            Shot(sizeWin, $"{label} page {key}");
+                        }
+                        ShowWindow($"{label} dialog payment", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Split));
+                    }, 400);
+                }
+                Step("screen normal", () =>
+                {
+                    sizeWin.Width = 1366;
+                    sizeWin.Height = 768;
+                    Pump(600);
+                });
+            }
+
             // Pages with tabs / modes
             Step("sales page returns tab", () =>
             {
@@ -298,6 +343,10 @@ public static class SmokeTest
             ShowWindow("dialog party editor supplier", () => new PartyEditorWindow(PartyType.Supplier, supplierId));
             ShowWindow("dialog payment", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId)));
             ShowWindow("dialog payment walk-in", () => new PaymentWindow(250, null));
+            ShowWindow("dialog payment online", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Online));
+            ShowWindow("dialog payment split", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Split));
+            ShowWindow("dialog payment credit", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Credit));
+            ShowWindow("dialog supplier return", () => new SupplierReturnWindow());
             ShowWindow("dialog label print", () => new LabelPrintWindow(new[] { item, AppHost.Catalog.GetItem(item2)! }));
             ShowWindow("dialog stock adjustment", () => new StockAdjustmentWindow(item));
             ShowWindow("dialog purchase entry", () => new PurchaseEntryWindow());

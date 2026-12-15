@@ -62,7 +62,22 @@ More in [docs/screenshots](docs/screenshots).
 
 ## Card, bank and wallet payments
 
-Add each card machine, bank account or wallet (JazzCash, Easypaisa) in **Cash & Bank → New account**. They all appear in the payment window. Type the machine's **slip / ref no.** or the transaction ID in the optional box. It is printed on the receipt and invoice, shown in that account's book, and you can type it in the Sales search to find the invoice. Card numbers are refused and never stored.
+The payment window has four choices: **Cash**, **Online / Bank**, **Cash + Online** and **Credit** (on the customer's account). The POS also has quick **Cash**, **Online** and **Credit** buttons above *Take payment*.
+
+Add each card machine, bank account or wallet (JazzCash, Easypaisa) in **Cash & Bank → New account**. They appear as buttons under *Online / Bank*; the last one used is picked for the next sale. Type the machine's **slip / ref no.** or the transaction ID in the optional box. It is printed on the receipt and invoice, shown in that account's book, and you can type it in the Sales search to find the invoice. Card numbers are refused and never stored.
+
+## Returning goods to a supplier
+
+**Purchases → Return to supplier.** Type the purchase number from the bill to return against it (the price you paid is used and the quantity is checked), or choose the supplier and add the items when there is no bill. Choose a **reason** (damaged, wrong item, extra quantity, expired, warranty, price difference, slow-moving or your own words) and how the supplier settles it:
+
+- **Deduct from balance**: you owe the supplier less (or the supplier owes you, if you had already paid).
+- **Money received now**: cash or bank, the full amount or part of it; the rest comes off the balance.
+
+Stock goes down at its average cost. The reason is printed on the return slip and shown in the Purchases list and the *Purchase Returns* report.
+
+## Small and large screens
+
+Pages fit the screen by themselves: on small laptops (for example 1366 × 768 at 125 %) the menu shows icons only and pages zoom out a little; on big monitors they zoom in a little. If text looks too small or too big, choose a fixed size in **Settings → Screen size**.
 
 ## Cash drawer
 

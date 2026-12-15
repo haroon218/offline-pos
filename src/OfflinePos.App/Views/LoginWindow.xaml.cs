@@ -29,12 +29,63 @@ public partial class LoginWindow : Window
         {
             var users = AppHost.Users.GetUsers();
             if (users.Count == 1 && users[0].MustChangePassword) FirstRunHint.Visibility = Visibility.Visible;
+            // Staff tap their name instead of typing it (like a till); the password is still required.
+            var active = users.Where(u => u.IsActive).OrderBy(u => u.FullName).ToList();
+            if (active.Count is >= 2 and <= 8)
+            {
+                UsersList.ItemsSource = active.Select(u => new LoginUser(u.Username, FirstName(u.FullName, u.Username))).ToList();
+                UsersPanel.Visibility = Visibility.Visible;
+            }
         }
         catch (Exception ex)
         {
             Ui.LogError(ex);
         }
         Loaded += (_, _) => UsernameBox.Focus();
+
+        UpdateClock();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
+        timer.Tick += (_, _) => UpdateClock();
+        timer.Start();
+        Closed += (_, _) => timer.Stop();
+        FitToScreen();
+    }
+
+    public sealed record LoginUser(string Username, string Name)
+    {
+        public string Initials => string.Concat(Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    }
+
+    private static string FirstName(string? full, string username)
+    {
+        var f = (full ?? "").Trim();
+        return f.Length == 0 ? username : f.Split(' ', StringSplitOptions.RemoveEmptyEntries)[0];
+    }
+
+    private void UpdateClock()
+    {
+        var now = DateTime.Now;
+        ClockText.Text = now.ToString("hh:mm tt");
+        DateText.Text = now.ToString("dddd, d MMMM yyyy");
+    }
+
+    /// <summary>Shrinks the sign-in window on small screens, keeping its shape.</summary>
+    private void FitToScreen()
+    {
+        var wa = SystemParameters.WorkArea;
+        var scale = Math.Min(1, Math.Min((wa.Width - 24) / Width, (wa.Height - 24) / Height));
+        if (scale >= 1) return;
+        Width *= scale;
+        Height *= scale;
+    }
+
+    private void UserChip_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not string username) return;
+        UsernameBox.Text = username;
+        ErrorBox.Visibility = Visibility.Collapsed;
+        PasswordBox.Clear();
+        PasswordBox.Focus();
     }
 
     private void SignIn_Click(object sender, RoutedEventArgs e)

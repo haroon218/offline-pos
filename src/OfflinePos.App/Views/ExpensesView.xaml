@@ -16,7 +16,7 @@
             </StackPanel>
         </DockPanel>
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14" Margin="0,0,0,14">
-            <StackPanel Orientation="Horizontal">
+            <WrapPanel Orientation="Horizontal">
                 <TextBlock Text="From" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="0,0,8,0" />
                 <DatePicker SelectedDate="{Binding From}" Width="140" />
                 <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="14,0,8,0" />
@@ -24,7 +24,7 @@
                 <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding CategoryFilter}" DisplayMemberPath="Name" Width="190" Margin="14,0,0,0" />
                 <Button Content="Show" Style="{StaticResource Btn.Dark}" Margin="10,0,0,0" Command="{Binding LoadCommand}" />
                 <Button Content="Today" Style="{StaticResource Btn.Ghost}" Margin="4,0,0,0" Command="{Binding TodayCommand}" />
-            </StackPanel>
+            </WrapPanel>
         </Border>
         <Border DockPanel.Dock="Right" Width="300" Margin="16,0,0,0" Style="{StaticResource Card}">
             <StackPanel>

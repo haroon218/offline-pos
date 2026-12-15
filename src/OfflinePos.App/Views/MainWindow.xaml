@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:OfflinePos.App.ViewModels"
         xmlns:v="clr-namespace:OfflinePos.App.Views"
-        Title="{Binding S.ShopName, StringFormat='{}{0} — Offline POS'}" Width="1280" Height="760" MinWidth="1100" MinHeight="640"
+        Title="{Binding S.ShopName, StringFormat='{}{0} — Point of Sale'}" Width="1280" Height="760" MinWidth="900" MinHeight="560"
         WindowState="Maximized" WindowStartupLocation="CenterScreen" Style="{StaticResource Window.App}" Icon="/Assets/app.ico">
     <Window.Resources>
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView /></DataTemplate>
@@ -22,28 +22,55 @@
     </Window.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="236" />
+            <ColumnDefinition x:Name="SideColumn" Width="236" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
         <Border Background="{StaticResource Brush.Sidebar}">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,16,14,12">
+                <StackPanel x:Name="BrandRow" DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,16,14,12">
                     <Grid Width="44" Height="44">
                         <Border CornerRadius="12" Background="{StaticResource Brush.Accent}" Visibility="{Binding S.Logo, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                             <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="19" Foreground="{StaticResource Brush.Sidebar}" HorizontalAlignment="Center" />
                         </Border>
                         <Image Source="{Binding S.Logo}" Stretch="Uniform" />
                     </Grid>
-                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="150">
+                    <StackPanel x:Name="BrandText" Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="150">
                         <TextBlock Text="{Binding S.ShopName}" Foreground="White" FontWeight="Bold" FontSize="15" TextTrimming="CharacterEllipsis" />
                         <TextBlock Text="{Binding S.Tagline}" Foreground="{StaticResource Brush.SidebarText}" FontSize="11" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                 </StackPanel>
 
+                <!-- User card (narrow sidebar) -->
+                <Border x:Name="UserCardCompact" DockPanel.Dock="Bottom" Margin="10" Padding="0,8" CornerRadius="10" Background="{StaticResource Brush.SidebarHover}" Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center">
+                        <Grid HorizontalAlignment="Center" ToolTip="{Binding UserName}">
+                            <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource Brush.SidebarActive}">
+                                <TextBlock Text="{Binding Initials}" Foreground="{StaticResource Brush.Accent}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Ellipse Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Bottom" ToolTip="{Binding ShiftText}">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{StaticResource Brush.Danger}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding ShiftOpen}" Value="True">
+                                                <Setter Property="Fill" Value="#32D583" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                        </Grid>
+                        <Button Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE72E;" Margin="0,6,0,0"
+                                ToolTip="Change password" Command="{Binding ChangePasswordCommand}" />
+                        <Button Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE7E8;"
+                                ToolTip="Sign out" Command="{Binding SignOutCommand}" />
+                    </StackPanel>
+                </Border>
+
                 <!-- User card -->
-                <Border DockPanel.Dock="Bottom" Margin="12" Padding="12,10" CornerRadius="10" Background="{StaticResource Brush.SidebarHover}">
+                <Border x:Name="UserCard" DockPanel.Dock="Bottom" Margin="12" Padding="12,10" CornerRadius="10" Background="{StaticResource Brush.SidebarHover}">
                     <StackPanel>
                         <DockPanel>
                             <Border Width="34" Height="34" CornerRadius="17" Background="{StaticResource Brush.SidebarActive}" DockPanel.Dock="Left">
@@ -82,10 +109,12 @@
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <RadioButton Style="{StaticResource NavButton}" GroupName="Nav" IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                             Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                             Command="{Binding DataContext.GoCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                             ToolTip="{Binding Title}" ToolTipService.IsEnabled="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Icon}" FontSize="16" Width="22" />
-                                        <TextBlock Text="{Binding Title}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="13.5" />
+                                        <TextBlock Text="{Binding Title}" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="13.5"
+                                                   Visibility="{Binding IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}" />
                                     </StackPanel>
                                 </RadioButton>
                             </DataTemplate>
@@ -96,6 +125,6 @@
         </Border>
 
         <!-- Page -->
-        <ContentControl Grid.Column="1" Content="{Binding Current}" Focusable="False" />
+        <ContentControl x:Name="PageHost" Grid.Column="1" Content="{Binding Current}" Focusable="False" />
     </Grid>
 </Window>

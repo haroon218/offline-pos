@@ -567,6 +567,10 @@ namespace OfflinePos.Core.Data.Migrations
                     b.Property<int?>("PurchaseId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Reason")
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("RefundAccountId")
                         .HasColumnType("INTEGER");
 

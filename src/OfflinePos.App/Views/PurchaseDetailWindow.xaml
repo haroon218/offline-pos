@@ -1,7 +1,8 @@
 <Window x:Class="OfflinePos.App.Views.PurchaseDetailWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Purchase" Width="1000" Height="680" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
+        xmlns:local="clr-namespace:OfflinePos.App.Views"
+        Title="Purchase" Width="1040" Height="760" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
     <DockPanel Margin="24">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
             <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
@@ -13,23 +14,29 @@
                 <TextBlock x:Name="SubHeading" Style="{StaticResource Text.Muted}" Margin="0,4,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </DockPanel>
-        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="14">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
-                    <Button Style="{StaticResource Btn}" Click="View_Click" Margin="0,0,8,0">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print / PDF" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                    <Button x:Name="ReturnButton" Content="Return to supplier" Style="{StaticResource Btn.Danger}" Click="Return_Click" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Return value" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
-                    <TextBlock x:Name="ReturnTotalText" FontWeight="Bold" Margin="8,0,20,0" VerticalAlignment="Center" />
-                    <TextBlock Text="Received back now" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
-                    <TextBox x:Name="RefundBox" Style="{StaticResource Input.Number}" Width="110" Margin="8,0,8,0" Text="0" />
-                    <ComboBox x:Name="AccountBox" DisplayMemberPath="Name" Width="150" />
-                </StackPanel>
-            </DockPanel>
+        <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="16,14">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,10">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Return value" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ReturnTotalText" FontWeight="Bold" FontSize="18" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Text="Return to supplier" Style="{StaticResource Text.H3}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock x:Name="ReturnHint" Style="{StaticResource Text.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Type the quantity going back in the RETURN QTY column, choose the reason and how the supplier settles it." />
+                <local:SupplierRefundPanel x:Name="Refund" />
+                <DockPanel Margin="0,14,0,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Close" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+                        <Button Style="{StaticResource Btn}" Click="View_Click" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Print / PDF" Margin="8,0,0,0" /></StackPanel>
+                        </Button>
+                        <Button x:Name="ReturnButton" Content="Return to supplier" Style="{StaticResource Btn.Danger}" Click="Return_Click" />
+                    </StackPanel>
+                    <TextBlock />
+                </DockPanel>
+            </StackPanel>
         </Border>
         <DataGrid x:Name="Grid" IsReadOnly="False">
             <DataGrid.Columns>

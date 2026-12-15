@@ -28,6 +28,15 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private bool _cashDrawer;
     [ObservableProperty] private string? _a4Printer;
     [ObservableProperty] private bool _askPrinter = true;
+    [ObservableProperty] private string? _zoom;
+
+    /// <summary>Screen size choices: automatic fit, or a fixed zoom.</summary>
+    public static readonly (string Key, string Label)[] ZoomChoices =
+    {
+        ("auto", "Automatic (fits the screen)"), ("80", "80% (very small screen)"), ("90", "90%"), ("100", "100%"),
+        ("110", "110%"), ("125", "125% (big screen)"), ("150", "150% (very big screen)"),
+    };
+    public List<string> Zooms { get; } = ZoomChoices.Select(z => Loc.T(z.Label)).ToList();
     [ObservableProperty] private string _labelWidth = "38";
     [ObservableProperty] private string _labelHeight = "25";
     [ObservableProperty] private string _backupFolder = "";
@@ -98,6 +107,8 @@ public sealed partial class SettingsViewModel : ViewModelBase
         LabelPrinter = Pick(G(SettingKeys.LabelPrinter));
         A4Printer = Pick(G(SettingKeys.A4Printer));
         AskPrinter = G(SettingKeys.AskPrinter) != "false";
+        var zi = Array.FindIndex(ZoomChoices, z => z.Key == G(SettingKeys.UiZoom));
+        Zoom = Zooms[zi < 0 ? 0 : zi];
         LoadBackups();
     });
 
@@ -149,6 +160,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 [SettingKeys.LabelPrinter] = LabelPrinter == NoPrinter || LabelPrinter == null ? "" : LabelPrinter,
                 [SettingKeys.A4Printer] = A4Printer == NoPrinter || A4Printer == null ? "" : A4Printer,
                 [SettingKeys.AskPrinter] = AskPrinter ? "true" : "false",
+                [SettingKeys.UiZoom] = ZoomChoices[Math.Max(0, Zooms.IndexOf(Zoom ?? ""))].Key,
                 [SettingKeys.LabelWidthMm] = lw.ToString(),
                 [SettingKeys.LabelHeightMm] = lh.ToString(),
                 [SettingKeys.BackupFolder] = BackupFolder.Trim(),
@@ -163,6 +175,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 ((App)System.Windows.Application.Current).Restart();
                 return;
             }
+            (System.Windows.Application.Current.MainWindow as Views.MainWindow)?.Relayout();
             Dialogs.Success("Settings saved.");
         });
     }
@@ -258,7 +271,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     private void Restore(string file)
     {
-        if (!Dialogs.Confirm($"Restore the database from\n{Path.GetFileName(file)}?\n\nAll data entered after this backup will be replaced. " +
+        if (!Dialogs.Confirm($"Restore the shop data from\n{Path.GetFileName(file)}?\n\nAll data entered after this backup will be replaced. " +
                              "A backup of the current data is made first. The program will restart.", "Restore backup", "Restore", "Cancel")) return;
         if (Try(() => AppHost.Backup.Restore(Session.Actor, file)))
         {
@@ -286,7 +299,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
             var list = string.Join("\n", issues.Take(15).Select(i => $"• {i.Area} – {i.Name}: expected {i.Expected:N3}, found {i.Found:N3}"));
             IntegrityText = Loc.T($"{issues.Count} difference(s) found.");
             if (Dialogs.Confirm($"{issues.Count} cached balance(s) differ from the ledger:\n\n{list}\n\nRepair now? Cached balances will be rebuilt from the ledgers (a backup is made first).",
-                    "Integrity check", "Repair", "Not now"))
+                    "Data check", "Repair", "Not now"))
             {
                 AppHost.Backup.BackupNow("before-repair");
                 var fixedIssues = AppHost.Integrity.Repair(Session.Actor);

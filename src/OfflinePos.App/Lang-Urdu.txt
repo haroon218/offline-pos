@@ -1231,3 +1231,103 @@ A4 PRINTER (INVOICES, SLIPS, REPORTS)	اے فور پرنٹر (انوائس، س�
 Show the printer choice before printing	پرنٹ سے پہلے پرنٹر کا انتخاب دکھائیں
 The right printer is already selected; press Print to confirm or pick another. Receipts printed automatically after a sale always go straight to the receipt printer.	درست پرنٹر پہلے سے منتخب ہوتا ہے؛ تصدیق کے لیے پرنٹ دبائیں یا دوسرا چنیں۔ سیل کے بعد خودکار رسید ہمیشہ سیدھی رسید پرنٹر پر جاتی ہے۔
 (Windows default printer)	(ونڈوز کا ڈیفالٹ پرنٹر)
+PAYMENT METHOD	ادائیگی کا طریقہ
+Online / Bank	آن لائن / بینک
+Cash + Online	نقد + آن لائن
+Online	آن لائن
+Customer pays in cash. Change is worked out for you.	گاہک نقد ادا کرتا ہے۔ بقایا خود حساب ہو جاتا ہے۔
+Card machine, bank transfer, JazzCash, Easypaisa…	کارڈ مشین، بینک ٹرانسفر، جاز کیش، ایزی پیسہ…
+Part in cash and part online.	کچھ نقد اور کچھ آن لائن۔
+Put the bill on the customer's account (udhaar). A customer must be chosen.	بل گاہک کے کھاتے میں (اُدھار) ڈالیں۔ گاہک منتخب کرنا ضروری ہے۔
+PAID INTO	کس کھاتے میں آئے
+No bank, card or wallet accounts yet. An admin can add them in Cash & Bank → New account (for example Meezan Bank, JazzCash, Easypaisa).	ابھی کوئی بینک، کارڈ یا والیٹ کھاتہ نہیں۔ ایڈمن نقد و بینک ← نیا کھاتہ میں شامل کر سکتا ہے (مثلاً میزان بینک، جاز کیش، ایزی پیسہ)۔
+ONLINE AMOUNT	آن لائن رقم
+Choose a customer on the bill to sell on credit.	اُدھار پر بیچنے کے لیے بل پر گاہک منتخب کریں۔
+CASH PART	نقد حصہ
+PAID NOW IN CASH (OPTIONAL)	ابھی نقد ادا (اختیاری)
+Type the cash the customer hands over; the change is shown below.	گاہک جو نقد دے وہ لکھیں؛ بقایا نیچے نظر آئے گا۔
+Choose the bank, card machine or wallet the money went into.	وہ بینک، کارڈ مشین یا والیٹ منتخب کریں جس میں رقم آئی۔
+Type the cash part; the rest is taken online.	نقد حصہ لکھیں؛ باقی آن لائن لیا جائے گا۔
+The unpaid amount goes on {0}'s account and shows in their ledger.	باقی رقم {0} کے کھاتے میں جائے گی اور ان کے لیجر میں نظر آئے گی۔
+Complete on credit	اُدھار پر مکمل کریں
+Still to pay	ابھی ادا کرنا باقی
+There is no bank or wallet account yet. Use Cash, or ask an admin to add one in Cash & Bank.	ابھی کوئی بینک یا والیٹ کھاتہ نہیں۔ نقد استعمال کریں یا ایڈمن سے نقد و بینک میں شامل کروائیں۔
+Choose the bank, card machine or wallet.	بینک، کارڈ مشین یا والیٹ منتخب کریں۔
+The online amount cannot be more than the bill. Change is only given in cash.	آن لائن رقم بل سے زیادہ نہیں ہو سکتی۔ بقایا صرف نقد میں دیا جاتا ہے۔
+Choose the customer first to sell on credit.	اُدھار پر بیچنے کے لیے پہلے گاہک منتخب کریں۔
+QUICK PAYMENT	فوری ادائیگی
+Customer pays cash	گاہک نقد ادا کرتا ہے
+Card, bank transfer, JazzCash, Easypaisa	کارڈ، بینک ٹرانسفر، جاز کیش، ایزی پیسہ
+Put the bill on the customer's account	بل گاہک کے کھاتے میں ڈالیں
+Current bill	موجودہ بل
+· in stock	· اسٹاک میں
+One less	ایک کم
+One more	ایک زیادہ
+BILLS ON HOLD	روکے گئے بل
+REASON FOR RETURN	واپسی کی وجہ
+Choose a reason or type your own	وجہ منتخب کریں یا خود لکھیں
+NOTE (OPTIONAL)	نوٹ (اختیاری)
+e.g. sent back with driver, gate pass 112	مثلاً ڈرائیور کے ساتھ واپس بھیجا، گیٹ پاس 112
+HOW DOES THE SUPPLIER SETTLE IT?	سپلائر حساب کیسے برابر کرے گا؟
+Deduct from balance	بقایا میں سے کاٹیں
+We owe the supplier less	سپلائر کو کم دینا ہوگا
+Choose a supplier first	پہلے سپلائر منتخب کریں
+Money received now	رقم ابھی واپس ملی
+Supplier pays back cash / bank	سپلائر نقد / بینک میں واپس کرتا ہے
+INTO	کس کھاتے میں
+comes off the supplier's balance.	سپلائر کے بقایا میں سے کٹ جائے گا۔
+more comes off the supplier's balance.	مزید سپلائر کے بقایا میں سے کٹ جائے گا۔
+still to receive — without a supplier the full amount must come back.	ابھی وصول کرنا باقی — سپلائر کے بغیر پوری رقم واپس آنی چاہیے۔
+More than the return value.	واپسی کی مالیت سے زیادہ۔
+Full amount received back.	پوری رقم واپس مل گئی۔
+Enter a valid amount.	درست رقم لکھیں۔
+Choose the reason for the return.	واپسی کی وجہ منتخب کریں۔
+Choose the account the money went into.	وہ کھاتہ منتخب کریں جس میں رقم آئی۔
+Damaged / defective	خراب / ٹوٹا ہوا
+Wrong item sent	غلط چیز بھیجی گئی
+Extra quantity / not ordered	زیادہ مقدار / آرڈر نہیں کی
+Expired or old stock	میعاد ختم یا پرانا مال
+Warranty claim	وارنٹی کلیم
+Price difference	قیمت کا فرق
+Slow-moving stock sent back	نہ بکنے والا مال واپس
+Type the quantity going back in the RETURN QTY column, choose the reason and how the supplier settles it.	واپسی کی تعداد کالم میں تعداد لکھیں، وجہ اور حساب کا طریقہ منتخب کریں۔
+Everything on this purchase has already been returned.	اس خریداری کا سارا مال پہلے ہی واپس ہو چکا ہے۔
+You do not have permission to return goods to suppliers.	آپ کو سپلائر کو مال واپس کرنے کی اجازت نہیں۔
+Send goods back to a supplier: damaged, wrong or extra items. Stock goes down and the supplier either pays back or the amount comes off what you owe them.	خراب، غلط یا زائد مال سپلائر کو واپس بھیجیں۔ اسٹاک کم ہو گا اور سپلائر یا تو رقم واپس کرے گا یا آپ کے بقایا میں سے کٹ جائے گی۔
+HAVE THE PURCHASE BILL?	خریداری کا بل موجود ہے؟
+Open purchase	خریداری کھولیں
+Purchase no., e.g. PUR-000012	خریداری نمبر، مثلاً PUR-000012
+Best choice: returning against the bill uses the price you paid and checks the quantity.	بہتر طریقہ: بل کے مطابق واپسی میں ادا کردہ قیمت لگتی ہے اور تعداد کی جانچ ہوتی ہے۔
+NO BILL? CHOOSE THE SUPPLIER	بل نہیں؟ سپلائر منتخب کریں
+No supplier selected	کوئی سپلائر منتخب نہیں
+Then add the items going back below.	پھر نیچے واپس جانے والی اشیاء شامل کریں۔
+Items going back	واپس جانے والی اشیاء
+Add item	چیز شامل کریں
+Price the supplier gives back for one unit	ایک یونٹ کی وہ قیمت جو سپلائر واپس دے گا
+REMOVE	ہٹائیں
+You owe	آپ کو دینا ہے
+Supplier owes you	سپلائر کو آپ کو دینا ہے
+Nothing owed either way.	دونوں طرف کچھ باقی نہیں۔
+Type the purchase number from the bill, e.g. PUR-000012.	بل سے خریداری نمبر لکھیں، مثلاً PUR-000012۔
+No purchase {0} was found. Check the number, or choose the supplier and add the items.	خریداری {0} نہیں ملی۔ نمبر چیک کریں یا سپلائر منتخب کر کے اشیاء شامل کریں۔
+Choose the supplier the goods are going back to, or open the purchase bill.	وہ سپلائر منتخب کریں جسے مال واپس جا رہا ہے، یا خریداری کا بل کھولیں۔
+Add the items going back.	واپس جانے والی اشیاء شامل کریں۔
+Send damaged, wrong or extra goods back to a supplier	خراب، غلط یا زائد مال سپلائر کو واپس بھیجیں
+Receive stock from suppliers and send back damaged, wrong or extra goods. Cost is averaged automatically.	سپلائرز سے مال وصول کریں اور خراب، غلط یا زائد مال واپس بھیجیں۔ لاگت خودبخود اوسط ہوتی ہے۔
+No purchase bill	خریداری کا بل نہیں
+SCREEN SIZE	اسکرین سائز
+Automatic (fits the screen)	خودکار (اسکرین کے مطابق)
+80% (very small screen)	80٪ (بہت چھوٹی اسکرین)
+125% (big screen)	125٪ (بڑی اسکرین)
+150% (very big screen)	150٪ (بہت بڑی اسکرین)
+Automatic makes everything fit small laptop screens and a little bigger on large monitors. Choose a size if text looks too small or too big.	خودکار سیٹنگ چھوٹی لیپ ٹاپ اسکرین پر سب کچھ پورا دکھاتی ہے اور بڑی اسکرین پر تھوڑا بڑا۔ اگر تحریر بہت چھوٹی یا بڑی لگے تو سائز منتخب کریں۔
+Sign in to start your day	دن شروع کرنے کے لیے سائن ان کریں
+WHO IS SIGNING IN?	کون سائن ان کر رہا ہے؟
+First time? Sign in with username admin and password admin, then choose your own password.	پہلی بار؟ یوزر نیم admin اور پاس ورڈ admin سے سائن ان کریں، پھر اپنا پاس ورڈ منتخب کریں۔
+Data folder:	ڈیٹا فولڈر:
+Open the till	کاؤنٹر کھولیں
+From a customer	گاہک سے
+Stock in	مال آمد
+Purchases & returns	خریداری اور واپسی
+Rent, bills, tea…	کرایہ، بل، چائے…
+Profit, stock, ledgers	منافع، اسٹاک، کھاتے

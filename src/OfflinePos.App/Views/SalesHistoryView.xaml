@@ -26,7 +26,7 @@
                         <RadioButton Style="{StaticResource Segment}" Content="Returns" GroupName="SalesTab" IsChecked="{Binding ShowReturns}" />
                     </StackPanel>
                 </Border>
-                <StackPanel Orientation="Horizontal">
+                <WrapPanel Orientation="Horizontal">
                     <TextBlock Text="From" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="0,0,8,0" />
                     <DatePicker SelectedDate="{Binding From}" Width="140" />
                     <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="14,0,8,0" />
@@ -36,7 +36,7 @@
                     </TextBox>
                     <Button Content="Search" Style="{StaticResource Btn.Dark}" Margin="10,0,0,0" Command="{Binding LoadCommand}" />
                     <Button Content="Today" Style="{StaticResource Btn.Ghost}" Margin="4,0,0,0" Command="{Binding TodayCommand}" />
-                </StackPanel>
+                </WrapPanel>
             </DockPanel>
         </Border>
 

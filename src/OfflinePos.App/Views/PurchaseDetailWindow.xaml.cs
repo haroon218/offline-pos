@@ -40,11 +40,15 @@ public partial class PurchaseDetailWindow : Window
         foreach (var r in _rows) r.PropertyChanged += (_, _) => UpdateReturn();
         Grid.ItemsSource = _rows;
 
-        var accounts = AppHost.Accounts.GetAccounts();
-        AccountBox.ItemsSource = accounts;
-        AccountBox.SelectedItem = accounts.FirstOrDefault(a => a.Id == p.PaidAccountId) ?? accounts.FirstOrDefault(a => a.IsSystem);
+        Refund.PreferAccount(p.PaidAccountId);
         if (!_rows.Any(r => r.CanReturn) || !AppHost.Session.Can(Permission.ManagePurchases))
-            ReturnButton.IsEnabled = RefundBox.IsEnabled = AccountBox.IsEnabled = false;
+        {
+            ReturnButton.IsEnabled = false;
+            Refund.SetEnabled(false);
+            ReturnHint.Text = !_rows.Any(r => r.CanReturn)
+                ? Loc.T("Everything on this purchase has already been returned.")
+                : Loc.T("You do not have permission to return goods to suppliers.");
+        }
         UpdateReturn();
     }
 
@@ -54,7 +58,7 @@ public partial class PurchaseDetailWindow : Window
     private void UpdateReturn()
     {
         ReturnTotalText.Text = Ui.Money(ReturnTotal);
-        if (_purchase.SupplierId == null) RefundBox.Text = ReturnTotal.ToString("0.##");
+        Refund.SetTotal(ReturnTotal, _purchase.SupplierId != null);
     }
 
     private void Return_Click(object sender, RoutedEventArgs e)
@@ -75,14 +79,14 @@ public partial class PurchaseDetailWindow : Window
                 });
             }
             if (lines.Count == 0) throw new BusinessException("Enter the quantity to return in the RETURN QTY column.");
-            var refund = Ui.ParseDecimal(RefundBox.Text, "Received back");
-            if (!Dialogs.Confirm($"Return {lines.Count} item(s) worth {Ui.Money(ReturnTotal)} to the supplier?" +
+            var (refund, accountId) = Refund.Read();
+            if (!Dialogs.Confirm($"Return {lines.Count} item(s) worth {Ui.Money(ReturnTotal)} to the supplier?\nReason: {Refund.Reason}" +
                                  (refund > 0 ? $"\n{Ui.Money(refund)} received back." : "") +
                                  (ReturnTotal - refund > 0 ? $"\n{Ui.Money(ReturnTotal - refund)} deducted from the supplier's balance." : ""))) return;
             var ret = AppHost.Purchases.ReturnPurchase(AppHost.Session.Actor, new PurchaseReturnRequest
             {
-                PurchaseId = _purchase.Id, Lines = lines, RefundAmount = refund,
-                RefundAccountId = (AccountBox.SelectedItem as PaymentAccount)?.Id
+                PurchaseId = _purchase.Id, Lines = lines, RefundAmount = refund, RefundAccountId = accountId,
+                Reason = Refund.ReasonForStorage(), Notes = Refund.Note
             });
             DialogResult = true;
             var full = AppHost.Purchases.GetPurchaseReturn(ret.Id);

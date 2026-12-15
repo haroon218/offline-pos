@@ -747,12 +747,12 @@ public sealed class ReportService
             .Where(p => p.Date >= start && p.Date < end).OrderBy(p => p.Id).AsSplitQuery().ToList();
         var r = new ReportResult { Title = "Purchase Returns", Period = PeriodText(from, to) };
         var s = new ReportSection("Returns", new ReportColumn("No."), new ReportColumn("Date / time", ColKind.DateTime, Width: 1.3),
-            new ReportColumn("Supplier", Width: 1.5), new ReportColumn("Purchase"), new ReportColumn("Items", Width: 2.4),
+            new ReportColumn("Supplier", Width: 1.5), new ReportColumn("Purchase"), new ReportColumn("Items", Width: 2.4), new ReportColumn("Reason", Width: 1.4),
             new ReportColumn("Total", ColKind.Money, true), new ReportColumn("Refund", ColKind.Money, true), new ReportColumn("Adjusted", ColKind.Money, true),
             new ReportColumn("Stock cost", ColKind.Money, true), new ReportColumn("Difference", ColKind.Money, true));
         foreach (var p in list)
             s.Add(p.ReturnNo, p.Date, p.Supplier?.Name ?? "-", p.Purchase?.PurchaseNo ?? "-",
-                string.Join(", ", p.Lines.Select(l => $"{l.ItemName} ×{l.Qty:0.###}")), p.Total, p.RefundAmount, p.CreditAmount, p.CostTotal, p.Total - p.CostTotal);
+                string.Join(", ", p.Lines.Select(l => $"{l.ItemName} ×{l.Qty:0.###}")), p.Reason ?? "-", p.Total, p.RefundAmount, p.CreditAmount, p.CostTotal, p.Total - p.CostTotal);
         r.Sections.Add(s);
         return r;
     }

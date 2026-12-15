@@ -128,4 +128,5 @@ public sealed partial class DashboardViewModel : ViewModelBase
     [RelayCommand] private void OpenLowStock() => MainViewModel.Instance?.Navigate("items");
     [RelayCommand] private void OpenCustomers() => MainViewModel.Instance?.Navigate("customers");
     [RelayCommand] private void Refresh() => OnActivated();
+    [RelayCommand] private void Go(string key) => MainViewModel.Instance?.Navigate(key);
 }

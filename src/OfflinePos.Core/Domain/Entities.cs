@@ -270,6 +270,8 @@ public class PurchaseReturn
     public decimal CreditAmount { get; set; }
     public int UserId { get; set; }
     public User? User { get; set; }
+    /// <summary>Why the goods went back, e.g. "Damaged / defective" (see <see cref="PurchaseReturnReasons"/>).</summary>
+    public string? Reason { get; set; }
     public string? Notes { get; set; }
     public List<PurchaseReturnLine> Lines { get; set; } = new();
 
@@ -433,4 +435,20 @@ public class DocumentSequence
 {
     public string Prefix { get; set; } = "";
     public int NextNumber { get; set; } = 1;
+}
+
+/// <summary>Standard reasons offered when goods go back to a supplier.</summary>
+public static class PurchaseReturnReasons
+{
+    public static readonly IReadOnlyList<string> All = new[]
+    {
+        "Damaged / defective",
+        "Wrong item sent",
+        "Extra quantity / not ordered",
+        "Expired or old stock",
+        "Warranty claim",
+        "Price difference",
+        "Slow-moving stock sent back",
+        "Other",
+    };
 }

@@ -43,6 +43,14 @@ public sealed partial class PurchasesViewModel : ViewModelBase
         if (Dialogs.ShowDialog(w) == true) Load();
     }
 
+    /// <summary>Goods going back to a supplier, with or without the purchase bill.</summary>
+    [RelayCommand]
+    private void ReturnToSupplier()
+    {
+        Dialogs.ShowDialog(new SupplierReturnWindow());
+        Load();
+    }
+
     [RelayCommand]
     private void Open(Purchase? p)
     {

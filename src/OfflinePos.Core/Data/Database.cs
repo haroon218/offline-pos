@@ -191,6 +191,8 @@ public static class SettingKeys
     public const string A4Printer = "A4Printer";
     /// <summary>"true": every Print button shows the printer choice first (with the right printer selected). "false": print straight away.</summary>
     public const string AskPrinter = "AskPrinter";
+    /// <summary>Screen size of the app: "auto" fits the screen; "80" … "125" is a fixed zoom in percent.</summary>
+    public const string UiZoom = "UiZoom";
 
     public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
     {
@@ -207,6 +209,7 @@ public static class SettingKeys
         [CashDrawer] = "off",
         [A4Printer] = "",
         [AskPrinter] = "true",
+        [UiZoom] = "auto",
         [CurrencySymbol] = "Rs",
         [ReceiptPrinter] = "",
         [ReceiptWidthMm] = "80",

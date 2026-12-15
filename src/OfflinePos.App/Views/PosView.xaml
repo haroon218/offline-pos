@@ -4,12 +4,66 @@
              xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
              xmlns:vm="clr-namespace:OfflinePos.App.ViewModels">
     <UserControl.Resources>
+        <!-- Action bar: icon over label, all the same size, fits any width. -->
         <Style x:Key="PosAction" TargetType="Button" BasedOn="{StaticResource Btn}">
-            <Setter Property="Height" Value="44" />
-            <Setter Property="Padding" Value="14,0" />
-            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Height" Value="58" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="PosActionIcon" TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="PosActionText" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,5,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- Quick payment tiles on the dark panel. -->
+        <Style x:Key="PayTile" TargetType="Button" BasedOn="{StaticResource Btn.Dark}">
+            <Setter Property="Background" Value="{StaticResource Brush.SidebarHover}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Brush.SidebarActive}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Height" Value="58" />
+            <Setter Property="Padding" Value="4,0" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="13" />
+        </Style>
+        <!-- One bill line as a card. -->
+        <Style x:Key="CartItem" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" CornerRadius="10">
+                            <Grid>
+                                <Border x:Name="Bar" Width="4" HorizontalAlignment="Left" CornerRadius="10,0,0,10" Background="Transparent" />
+                                <ContentPresenter Margin="{TemplateBinding Padding}" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.BorderStrong}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Brush.Accent}" />
+                                <Setter TargetName="Bd" Property="Background" Value="#FFFDF7EA" />
+                                <Setter TargetName="Bar" Property="Background" Value="{StaticResource Brush.Accent}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding HasWarning}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Brush.DangerSoft}" />
+                                <Setter TargetName="Bar" Property="Background" Value="{StaticResource Brush.Danger}" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
         <Style x:Key="SideRow" TargetType="DockPanel">
             <Setter Property="Margin" Value="0,5" />
@@ -32,14 +86,14 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid>
+    <Grid x:Name="Root" SizeChanged="Root_SizeChanged" Background="{StaticResource Brush.Bg}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="372" />
+            <ColumnDefinition x:Name="SideCol" Width="372" />
         </Grid.ColumnDefinitions>
 
         <!-- ================= Left: scan + cart ================= -->
-        <DockPanel Margin="24,22,20,18">
+        <DockPanel x:Name="LeftPane" Margin="24,20,20,16">
             <!-- Scan box -->
             <Grid DockPanel.Dock="Top">
                 <Grid.ColumnDefinitions>
@@ -126,131 +180,135 @@
             </Border>
 
             <!-- Bill actions -->
-            <ScrollViewer DockPanel.Dock="Bottom" Margin="0,12,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                <StackPanel Orientation="Horizontal">
-                    <Button Style="{StaticResource PosAction}" Command="{Binding EditQtyCommand}" ToolTip="Change the quantity of the selected line">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EF;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Quantity" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PosAction}" Command="{Binding EditLineDiscountCommand}" ToolTip="Discount on the selected line">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EC;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Item discount" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PosAction}" Command="{Binding EditBillDiscountCommand}" ToolTip="Discount on the whole bill">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Bill discount" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PosAction}" Command="{Binding HoldCommand}" ToolTip="Put this bill aside and serve the next customer">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE769;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Hold" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PosAction}" Command="{Binding RecallCommand}" CommandParameter="{x:Null}" ToolTip="Bring back a held bill">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7A7;" Style="{StaticResource Text.Icon}" />
-                            <TextBlock Text="Recall" Margin="8,0,0,0" />
-                            <Border Background="{StaticResource Brush.Accent}" CornerRadius="9" MinWidth="18" Height="18" Margin="8,0,0,0" Padding="5,0"
-                                    Visibility="{Binding HeldBills.Count, Converter={StaticResource HasValueToVis}}">
-                                <TextBlock Text="{Binding HeldBills.Count}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PosAction}" Command="{Binding OpenDrawerCommand}" ToolTip="Open the cash drawer without a sale. Every opening is recorded."
-                            Visibility="{Binding CanOpenDrawer, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Open drawer" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource PosAction}" Command="{Binding ClearBillCommand}" ToolTip="Start again" Foreground="{StaticResource Brush.Danger}" Margin="0">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE894;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Clear bill" Margin="8,0,0,0" /></StackPanel>
-                    </Button>
-                </StackPanel>
-            </ScrollViewer>
+            <UniformGrid x:Name="ActionBar" DockPanel.Dock="Bottom" Rows="1" Margin="0,12,-6,0">
+                <Button Style="{StaticResource PosAction}" Command="{Binding EditQtyCommand}" ToolTip="Change the quantity of the selected line">
+                    <StackPanel><TextBlock Text="&#xE8EF;" Style="{StaticResource PosActionIcon}" /><TextBlock Text="Quantity" Style="{StaticResource PosActionText}" /></StackPanel>
+                </Button>
+                <Button Style="{StaticResource PosAction}" Command="{Binding EditLineDiscountCommand}" ToolTip="Discount on the selected line">
+                    <StackPanel><TextBlock Text="&#xE8EC;" Style="{StaticResource PosActionIcon}" /><TextBlock Text="Item discount" Style="{StaticResource PosActionText}" /></StackPanel>
+                </Button>
+                <Button Style="{StaticResource PosAction}" Command="{Binding EditBillDiscountCommand}" ToolTip="Discount on the whole bill">
+                    <StackPanel><TextBlock Text="&#xE8C7;" Style="{StaticResource PosActionIcon}" /><TextBlock Text="Bill discount" Style="{StaticResource PosActionText}" /></StackPanel>
+                </Button>
+                <Button Style="{StaticResource PosAction}" Command="{Binding HoldCommand}" ToolTip="Put this bill aside and serve the next customer">
+                    <StackPanel><TextBlock Text="&#xE769;" Style="{StaticResource PosActionIcon}" /><TextBlock Text="Hold" Style="{StaticResource PosActionText}" /></StackPanel>
+                </Button>
+                <Button Style="{StaticResource PosAction}" Command="{Binding RecallCommand}" CommandParameter="{x:Null}" ToolTip="Bring back a held bill">
+                    <Grid>
+                        <StackPanel><TextBlock Text="&#xE7A7;" Style="{StaticResource PosActionIcon}" /><TextBlock Text="Recall" Style="{StaticResource PosActionText}" /></StackPanel>
+                        <Border Background="{StaticResource Brush.Accent}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-14,0"
+                                Visibility="{Binding HeldBills.Count, Converter={StaticResource HasValueToVis}}">
+                            <TextBlock Text="{Binding HeldBills.Count}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                </Button>
+                <Button Style="{StaticResource PosAction}" Command="{Binding OpenDrawerCommand}" ToolTip="Open the cash drawer without a sale. Every opening is recorded."
+                        Visibility="{Binding CanOpenDrawer, Converter={StaticResource BoolToVis}}">
+                    <StackPanel><TextBlock Text="&#xE8A7;" Style="{StaticResource PosActionIcon}" /><TextBlock Text="Open drawer" Style="{StaticResource PosActionText}" /></StackPanel>
+                </Button>
+                <Button Style="{StaticResource PosAction}" Command="{Binding ClearBillCommand}" ToolTip="Start again" Foreground="{StaticResource Brush.Danger}">
+                    <StackPanel><TextBlock Text="&#xE894;" Style="{StaticResource PosActionIcon}" Foreground="{StaticResource Brush.Danger}" /><TextBlock Text="Clear bill" Style="{StaticResource PosActionText}" /></StackPanel>
+                </Button>
+            </UniformGrid>
+
+            <!-- Cart heading -->
+            <DockPanel DockPanel.Dock="Top" Margin="4,16,4,8">
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.Muted}" FontSize="12" VerticalAlignment="Center">
+                    <Run Text="{Binding Lines.Count, Mode=OneWay}" /> <Run Text="lines ·" /> <Run Text="{Binding QtyCount, StringFormat='0.###', Mode=OneWay}" /> <Run Text="qty" />
+                </TextBlock>
+                <TextBlock Text="Current bill" Style="{StaticResource Text.H3}" VerticalAlignment="Center" />
+            </DockPanel>
 
             <!-- Cart -->
-            <Border Margin="0,14,0,0" Style="{StaticResource Card}" Padding="0">
-                <Grid>
-                    <DataGrid x:Name="CartGrid" ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}" BorderThickness="0"
-                              Background="Transparent" IsReadOnly="True" RowHeight="52">
-                        <DataGrid.RowStyle>
-                            <Style TargetType="DataGridRow" BasedOn="{StaticResource GridRow}">
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasWarning}" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource Brush.DangerSoft}" />
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DataGrid.RowStyle>
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="40" ElementStyle="{StaticResource Cell.Left}" />
-                            <DataGridTemplateColumn Header="ITEM" Width="*" MinWidth="190">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock FontSize="12">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
-                                                        <Setter Property="Text" Value="{Binding Code}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding HasWarning}" Value="True">
-                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
-                                                                <Setter Property="Text" Value="{Binding Warning}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="QTY" Width="136">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <Button Style="{StaticResource Btn.Icon}" Content="&#xE738;" Width="28" Height="28" MinHeight="28" FontSize="11"
-                                                    Command="{Binding DataContext.DecreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                            <TextBlock MinWidth="44" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="15">
-                                                <Run Text="{Binding Qty, StringFormat='0.###', Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}" FontWeight="Normal" />
-                                            </TextBlock>
-                                            <Button Style="{StaticResource Btn.Icon}" Content="&#xE710;" Width="28" Height="28" MinHeight="28" FontSize="11"
-                                                    Command="{Binding DataContext.IncreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="PRICE" Binding="{Binding Price, StringFormat=N2}" Width="88" ElementStyle="{StaticResource Cell.Right}" />
-                            <DataGridTextColumn Header="DISCOUNT" Binding="{Binding DiscountText}" Width="82" ElementStyle="{StaticResource Cell.Right}" />
-                            <DataGridTextColumn Header="AMOUNT" Binding="{Binding LineTotal, StringFormat=N2}" Width="104" ElementStyle="{StaticResource Cell.RightBold}" />
-                            <DataGridTemplateColumn Header="" Width="44">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" Foreground="{StaticResource Brush.Danger}" ToolTip="Remove line"
-                                                Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                    <!-- Empty state -->
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
-                                Visibility="{Binding HasItems, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
-                        <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource Brush.AccentSoft}" HorizontalAlignment="Center">
-                            <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="30" Foreground="{StaticResource Brush.AccentPressed}" HorizontalAlignment="Center" />
+            <Grid>
+                <ListBox x:Name="CartGrid" ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}" BorderThickness="0" Background="Transparent"
+                         ItemContainerStyle="{StaticResource CartItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0"
+                         VirtualizingPanel.ScrollUnit="Pixel">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" MinWidth="96" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <!-- Badge -->
+                                <Border Width="40" Height="40" CornerRadius="10" Background="{StaticResource Brush.AccentSoft}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Initials}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource Brush.AccentPressed}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <!-- Name, code, price -->
+                                <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                                                <Setter Property="Text" Value="{Binding PriceLine}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HasWarning}" Value="True">
+                                                        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
+                                                        <Setter Property="Text" Value="{Binding Warning}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock FontSize="11" Foreground="{StaticResource Brush.TextFaint}" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding Code, Mode=OneWay}" /> <Run Text="· in stock" /> <Run Text="{Binding StockQty, StringFormat='0.###', Mode=OneWay}" /> <Run Text="{Binding Unit, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <!-- Qty stepper -->
+                                <Border Grid.Column="2" Background="{StaticResource Brush.SurfaceAlt}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                                        CornerRadius="20" Padding="3" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE738;" Width="30" Height="30" MinHeight="30" FontSize="11" ToolTip="One less"
+                                                Command="{Binding DataContext.DecreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        <TextBlock MinWidth="50" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="15">
+                                            <Run Text="{Binding Qty, StringFormat='0.###', Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Unit, Mode=OneWay}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}" FontWeight="Normal" />
+                                        </TextBlock>
+                                        <Button Style="{StaticResource Btn.Icon}" Content="&#xE710;" Width="30" Height="30" MinHeight="30" FontSize="11" ToolTip="One more"
+                                                Command="{Binding DataContext.IncreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- Amount -->
+                                <StackPanel Grid.Column="3" Margin="12,0,4,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding LineTotal, StringFormat=N2}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding DiscountText}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}" HorizontalAlignment="Right" />
+                                </StackPanel>
+                                <Button Grid.Column="4" Style="{StaticResource Btn.Icon}" Content="&#xE74D;" Foreground="{StaticResource Brush.Danger}" ToolTip="Remove line"
+                                        VerticalAlignment="Center" Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <!-- Empty state -->
+                <Border Style="{StaticResource Card}" IsHitTestVisible="False"
+                        Visibility="{Binding HasItems, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border Width="76" Height="76" CornerRadius="38" Background="{StaticResource Brush.AccentSoft}" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE7BF;" Style="{StaticResource Text.Icon}" FontSize="32" Foreground="{StaticResource Brush.AccentPressed}" HorizontalAlignment="Center" />
                         </Border>
                         <TextBlock Text="Ready for the next customer" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,16,0,4" />
-                        <TextBlock Text="Scan a barcode or type an item name to start the bill." Style="{StaticResource Text.Muted}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Scan a barcode or type an item name to start the bill." Style="{StaticResource Text.Muted}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
                     </StackPanel>
-                </Grid>
-            </Border>
+                </Border>
+            </Grid>
         </DockPanel>
 
         <!-- ================= Right: bill summary ================= -->
         <Border Grid.Column="1" Background="{StaticResource Brush.Sidebar}">
-            <DockPanel Margin="22,22,22,18">
+            <DockPanel x:Name="SidePane" Margin="22,20,22,16">
                 <!-- Customer -->
-                <Border DockPanel.Dock="Top" Background="{StaticResource Brush.SidebarHover}" CornerRadius="10" Padding="14,12">
+                <Border DockPanel.Dock="Top" Background="{StaticResource Brush.SidebarHover}" CornerRadius="12" Padding="14,12">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE711;"
                                 ToolTip="Walk-in customer" Command="{Binding ClearCustomerCommand}" Visibility="{Binding Customer, Converter={StaticResource HasValueToVis}}" />
                         <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.Accent}" Content="&#xE70F;"
                                 ToolTip="Choose customer" Command="{Binding ChooseCustomerCommand}" />
-                        <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource Brush.SidebarActive}" DockPanel.Dock="Left">
+                        <Border Width="38" Height="38" CornerRadius="19" Background="{StaticResource Brush.SidebarActive}" DockPanel.Dock="Left">
                             <TextBlock Text="&#xE77B;" Style="{StaticResource Text.Icon}" Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Center" FontSize="15" />
                         </Border>
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
@@ -260,20 +318,32 @@
                     </DockPanel>
                 </Border>
 
-                <!-- Bottom actions -->
+                <!-- Bottom: payment -->
                 <StackPanel DockPanel.Dock="Bottom">
-                    <Button Style="{StaticResource Btn.Primary}" Height="68" FontSize="20" Command="{Binding PayCommand}" HorizontalContentAlignment="Stretch" Padding="22,0">
+                    <TextBlock Text="QUICK PAYMENT" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" Margin="0,0,0,8" />
+                    <UniformGrid Rows="1" Margin="0,0,-8,10">
+                        <Button Style="{StaticResource PayTile}" Margin="0,0,8,0" Command="{Binding PayCommand}" CommandParameter="Cash" ToolTip="Customer pays cash">
+                            <StackPanel><TextBlock Text="&#xE8C7;" Style="{StaticResource PosActionIcon}" Foreground="{StaticResource Brush.Accent}" /><TextBlock Text="Cash" Style="{StaticResource PosActionText}" /></StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PayTile}" Margin="0,0,8,0" Command="{Binding PayCommand}" CommandParameter="Online" ToolTip="Card, bank transfer, JazzCash, Easypaisa">
+                            <StackPanel><TextBlock Text="&#xE825;" Style="{StaticResource PosActionIcon}" Foreground="{StaticResource Brush.Accent}" /><TextBlock Text="Online" Style="{StaticResource PosActionText}" /></StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PayTile}" Margin="0,0,8,0" Command="{Binding PayCommand}" CommandParameter="Credit" ToolTip="Put the bill on the customer's account">
+                            <StackPanel><TextBlock Text="&#xE77B;" Style="{StaticResource PosActionIcon}" Foreground="{StaticResource Brush.Accent}" /><TextBlock Text="Credit" Style="{StaticResource PosActionText}" /></StackPanel>
+                        </Button>
+                    </UniformGrid>
+                    <Button Style="{StaticResource Btn.Primary}" Height="64" FontSize="19" Command="{Binding PayCommand}" HorizontalContentAlignment="Stretch" Padding="20,0">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontWeight="Bold">
                                 <Run Text="{Binding Currency, Mode=OneWay, Source={x:Static inf:AppHost.Session}}" FontSize="13" /> <Run Text="{Binding Total, StringFormat=N2, Mode=OneWay}" />
                             </TextBlock>
-                            <TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" FontSize="20" />
-                            <TextBlock Text="Take payment" Margin="12,0,0,0" FontWeight="Bold" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource Text.Icon}" FontSize="18" VerticalAlignment="Center" />
+                            <TextBlock Text="Take payment" Margin="12,0,8,0" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                     </Button>
 
                     <!-- Last sale -->
-                    <Border Margin="0,14,0,0" Background="{StaticResource Brush.SidebarHover}" CornerRadius="10" Padding="14,10"
+                    <Border Margin="0,12,0,0" Background="{StaticResource Brush.SidebarHover}" CornerRadius="10" Padding="14,8"
                             Visibility="{Binding LastSale, Converter={StaticResource HasValueToVis}}">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.SidebarText}" Content="&#xE749;"
@@ -292,61 +362,62 @@
                     </Border>
                 </StackPanel>
 
-                <!-- Totals -->
-                <StackPanel Margin="0,22,0,0">
-                    <TextBlock Text="BILL SUMMARY" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" Margin="0,0,0,8" />
-                    <DockPanel Style="{StaticResource SideRow}">
-                        <TextBlock Style="{StaticResource SideValue}">
-                            <Run Text="{Binding Lines.Count, Mode=OneWay}" /> <Run Text="lines ·" /> <Run Text="{Binding QtyCount, StringFormat='0.###', Mode=OneWay}" /> <Run Text="qty" />
-                        </TextBlock>
-                        <TextBlock Text="Items" Style="{StaticResource SideLabel}" />
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SideRow}">
-                        <TextBlock Text="{Binding Gross, StringFormat=N2}" Style="{StaticResource SideValue}" />
-                        <TextBlock Text="Sub-total" Style="{StaticResource SideLabel}" />
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SideRow}">
-                        <TextBlock Text="{Binding LineDiscount, StringFormat='−{0:N2}'}" Style="{StaticResource SideValue}" />
-                        <TextBlock Text="Item discounts" Style="{StaticResource SideLabel}" />
-                    </DockPanel>
-                    <DockPanel Style="{StaticResource SideRow}">
-                        <TextBlock Text="{Binding AppliedBillDiscount, StringFormat='−{0:N2}'}" Style="{StaticResource SideValue}" />
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.Accent}" Content="&#xE70F;"
-                                Height="24" MinHeight="24" Width="28" FontSize="12" Command="{Binding EditBillDiscountCommand}" ToolTip="Bill discount" />
-                        <TextBlock Style="{StaticResource SideLabel}">
-                            <Run Text="Bill discount" /> <Run Text="{Binding MaxBillDiscount, StringFormat='(max {0:N2})', Mode=OneWay}" FontSize="11" />
-                        </TextBlock>
-                    </DockPanel>
+                <!-- Totals (scrolls on short screens) -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,18,0,12">
+                    <StackPanel>
+                        <TextBlock Text="BILL SUMMARY" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" Margin="0,0,0,6" />
+                        <DockPanel Style="{StaticResource SideRow}">
+                            <TextBlock Text="{Binding Gross, StringFormat=N2}" Style="{StaticResource SideValue}" />
+                            <TextBlock Text="Sub-total" Style="{StaticResource SideLabel}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SideRow}">
+                            <TextBlock Text="{Binding LineDiscount, StringFormat='−{0:N2}'}" Style="{StaticResource SideValue}" />
+                            <TextBlock Text="Item discounts" Style="{StaticResource SideLabel}" />
+                        </DockPanel>
+                        <DockPanel Style="{StaticResource SideRow}">
+                            <TextBlock Text="{Binding AppliedBillDiscount, StringFormat='−{0:N2}'}" Style="{StaticResource SideValue}" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Icon}" Foreground="{StaticResource Brush.Accent}" Content="&#xE70F;"
+                                    Height="24" MinHeight="24" Width="28" FontSize="12" Command="{Binding EditBillDiscountCommand}" ToolTip="Bill discount" />
+                            <TextBlock Style="{StaticResource SideLabel}" TextTrimming="CharacterEllipsis">
+                                <Run Text="Bill discount" /> <Run Text="{Binding MaxBillDiscount, StringFormat='(max {0:N2})', Mode=OneWay}" FontSize="11" />
+                            </TextBlock>
+                        </DockPanel>
 
-                    <Border Height="1" Background="{StaticResource Brush.SidebarActive}" Margin="0,14" />
-                    <TextBlock Text="TOTAL PAYABLE" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" />
-                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,4,0,0">
-                        <TextBlock FontFamily="{StaticResource Font.Display}" FontSize="48" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}">
-                            <Run Text="{Binding Currency, Mode=OneWay, Source={x:Static inf:AppHost.Session}}" FontSize="22" /> <Run Text="{Binding Total, StringFormat=N2, Mode=OneWay}" />
-                        </TextBlock>
-                    </Viewbox>
+                        <Border Background="{StaticResource Brush.SidebarHover}" CornerRadius="12" Padding="16,12" Margin="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="TOTAL PAYABLE" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" />
+                                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,4,0,0">
+                                    <TextBlock FontFamily="{StaticResource Font.Display}" FontSize="44" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}">
+                                        <Run Text="{Binding Currency, Mode=OneWay, Source={x:Static inf:AppHost.Session}}" FontSize="20" /> <Run Text="{Binding Total, StringFormat=N2, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Viewbox>
+                            </StackPanel>
+                        </Border>
 
-                    <Border Margin="0,14,0,0" Background="#3A1F1F" CornerRadius="8" Padding="12,10"
-                            Visibility="{Binding Violations, Converter={StaticResource HasValueToVis}}">
-                        <TextBlock Text="{Binding Violations}" Foreground="#FDA29B" TextWrapping="Wrap" FontSize="12" />
-                    </Border>
+                        <Border Margin="0,12,0,0" Background="#3A1F1F" CornerRadius="8" Padding="12,10"
+                                Visibility="{Binding Violations, Converter={StaticResource HasValueToVis}}">
+                            <TextBlock Text="{Binding Violations}" Foreground="#FDA29B" TextWrapping="Wrap" FontSize="12" />
+                        </Border>
 
-                    <!-- Held bills -->
-                    <ItemsControl ItemsSource="{Binding HeldBills}" Margin="0,14,0,0">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource SideButton}" Margin="0,0,0,6" HorizontalContentAlignment="Stretch"
-                                        Command="{Binding DataContext.RecallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Amount, StringFormat=N2}" Foreground="{StaticResource Brush.Accent}" />
-                                        <TextBlock Text="&#xE823;" Style="{StaticResource Text.Icon}" FontSize="12" Foreground="{StaticResource Brush.SidebarText}" />
-                                        <TextBlock Text="{Binding Title}" Margin="8,0" Foreground="White" TextTrimming="CharacterEllipsis" />
-                                    </DockPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                        <!-- Held bills -->
+                        <TextBlock Text="BILLS ON HOLD" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" Margin="0,16,0,6"
+                                   Visibility="{Binding HeldBills.Count, Converter={StaticResource HasValueToVis}}" />
+                        <ItemsControl ItemsSource="{Binding HeldBills}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource SideButton}" Margin="0,0,0,6" HorizontalContentAlignment="Stretch"
+                                            Command="{Binding DataContext.RecallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Amount, StringFormat=N2}" Foreground="{StaticResource Brush.Accent}" />
+                                            <TextBlock Text="&#xE823;" Style="{StaticResource Text.Icon}" FontSize="12" Foreground="{StaticResource Brush.SidebarText}" />
+                                            <TextBlock Text="{Binding Title}" Margin="8,0" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
     </Grid>

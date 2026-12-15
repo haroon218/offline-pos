@@ -137,6 +137,8 @@ public static class SlipModels
         };
         m.Info.Add((L("Date"), r.Date.ToString("dd MMM yyyy, hh:mm tt")));
         if (r.Purchase != null) m.Info.Add((L("Against purchase"), r.Purchase.PurchaseNo));
+        else m.Info.Add((L("Against purchase"), L("No purchase bill")));
+        if (!string.IsNullOrWhiteSpace(r.Reason)) m.Info.Add((L("Reason"), L(r.Reason)));
         if (r.User != null) m.Info.Add((L("By"), r.User.FullName));
         foreach (var l in r.Lines)
             m.Lines.Add(new SlipLine(l.ItemName, $"{Ui.Qty(l.Qty)} {l.Item?.Unit?.Symbol}".Trim(), l.UnitPrice.ToString("N2"), l.LineTotal.ToString("N2")));

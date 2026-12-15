@@ -28,6 +28,18 @@ public sealed partial class CartLine : ObservableObject
     public decimal Price => Item.SalePrice;
     public decimal MaxDiscount => Item.MaxDiscountPerUnit;
     public bool AllowDecimal => Item.Unit?.AllowDecimal == true;
+    public decimal StockQty => Item.StockQty;
+    /// <summary>Two letters for the round badge on the bill line.</summary>
+    public string Initials
+    {
+        get
+        {
+            var words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => char.IsLetterOrDigit(w[0])).ToList();
+            var s = words.Count >= 2 ? $"{words[0][0]}{words[1][0]}" : Name.Length >= 2 ? Name[..2] : Name;
+            return s.ToUpperInvariant();
+        }
+    }
+    public string PriceLine => DiscountPerUnit > 0 ? $"{Price:N2} × {Qty:0.###}  ·  less {DiscountPerUnit:N2} each" : $"{Price:N2} × {Qty:0.###}";
 
     [ObservableProperty] private int _index;
     [ObservableProperty] private decimal _qty;
@@ -45,9 +57,14 @@ public sealed partial class CartLine : ObservableObject
     {
         OnPropertyChanged(nameof(Gross));
         OnPropertyChanged(nameof(TotalDiscount));
+        OnPropertyChanged(nameof(PriceLine));
     }
 
-    partial void OnDiscountPerUnitChanged(decimal value) => OnPropertyChanged(nameof(DiscountText));
+    partial void OnDiscountPerUnitChanged(decimal value)
+    {
+        OnPropertyChanged(nameof(DiscountText));
+        OnPropertyChanged(nameof(PriceLine));
+    }
     partial void OnLineTotalChanged(decimal value) => OnPropertyChanged(nameof(TotalDiscount));
     partial void OnWarningChanged(string? value) => OnPropertyChanged(nameof(HasWarning));
 }
@@ -132,7 +149,19 @@ public sealed partial class PosViewModel : ViewModelBase
         Session.RefreshShift();
         ShiftOpen = Session.OpenShift != null || !Session.SettingBool(SettingKeys.RequireShiftForSales);
         ReloadItems();
-        if (!ShiftOpen) ShowBanner("No shift is open. Open a shift to start selling (Shift / Day Close).", BannerKind.Warning);
+        if (!ShiftOpen)
+        {
+            ShowBanner("No shift is open. Open a shift to start selling (Shift / Day Close).", BannerKind.Warning);
+            _shiftBanner = true;
+        }
+        else if (_shiftBanner || (Banner != null && BannerKind is BannerKind.Warning or BannerKind.Error && !HasItems))
+        {
+            // The shift was opened on another page: the old message no longer applies.
+            ShowBanner(null, BannerKind.None);
+            _shiftBanner = false;
+        }
+        // Customer balances may have changed (payments, other sales) while away from the till.
+        if (Customer != null) Customer = AppHost.Parties.GetParty(Customer.Id);
         RequestFocus();
     }
 
@@ -170,8 +199,11 @@ public sealed partial class PosViewModel : ViewModelBase
 
     private void RequestFocus() => FocusSearchRequested?.Invoke(this, EventArgs.Empty);
 
+    private bool _shiftBanner;
+
     private void ShowBanner(string? text, BannerKind kind)
     {
+        _shiftBanner = false;
         Banner = text == null ? null : Loc.T(text);
         BannerKind = text == null ? BannerKind.None : kind;
         if (kind == BannerKind.Error) SystemSounds.Beep.Play();
@@ -211,7 +243,7 @@ public sealed partial class PosViewModel : ViewModelBase
         var raw = SearchText.Trim();
         if (raw.Length == 0)
         {
-            if (HasItems) Pay();
+            if (HasItems) Pay(null);
             return;
         }
         decimal qty = 1;
@@ -583,8 +615,9 @@ public sealed partial class PosViewModel : ViewModelBase
     // ------------------------------------------------------------------
     // Payment
     // ------------------------------------------------------------------
+    /// <param name="mode">"Cash", "Online" or "Credit" from the quick payment buttons; null opens on Cash.</param>
     [RelayCommand]
-    private void Pay()
+    private void Pay(string? mode)
     {
         Ui.CommitEdits();
         if (!HasItems)
@@ -628,7 +661,14 @@ public sealed partial class PosViewModel : ViewModelBase
             return;
         }
 
-        var payWin = new PaymentWindow(calc.Total, Customer);
+        var payMode = Enum.TryParse<PayMode>(mode, out var pm) ? pm : PayMode.Cash;
+        if (payMode == PayMode.Credit && Customer == null)
+        {
+            ShowBanner("Choose the customer first to sell on credit.", BannerKind.Warning);
+            ChooseCustomer();
+            if (Customer == null) { RequestFocus(); return; }
+        }
+        var payWin = new PaymentWindow(calc.Total, Customer, payMode);
         if (Dialogs.ShowDialog(payWin) != true)
         {
             RequestFocus();

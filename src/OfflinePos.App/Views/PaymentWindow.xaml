@@ -2,10 +2,22 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
-        Title="Payment" Width="520" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}">
+        Title="Payment" Width="580" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}">
+    <Window.Resources>
+        <Style x:Key="TileIcon" TargetType="TextBlock" BasedOn="{StaticResource Text.Icon}">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+        </Style>
+        <Style x:Key="TileText" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+        </Style>
+    </Window.Resources>
     <StackPanel>
         <!-- Header -->
-        <Border Background="{StaticResource Brush.Sidebar}" Padding="26,20">
+        <Border Background="{StaticResource Brush.Sidebar}" Padding="26,18">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
                     <TextBlock Text="AMOUNT DUE" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" HorizontalAlignment="Right" />
@@ -13,39 +25,83 @@
                 </StackPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="Payment" Foreground="White" FontSize="20" FontWeight="SemiBold" />
-                    <TextBlock x:Name="CustomerText" Foreground="{StaticResource Brush.SidebarText}" Margin="0,4,0,0" />
+                    <TextBlock x:Name="CustomerText" Foreground="{StaticResource Brush.SidebarText}" Margin="0,4,0,0" TextWrapping="Wrap" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <StackPanel Margin="26,20,26,22">
-            <TextBlock Text="CASH RECEIVED" Style="{StaticResource Text.Label}" />
-            <TextBox x:Name="CashBox" Style="{StaticResource Input.Number}" FontSize="24" MinHeight="54" FontWeight="SemiBold"
-                     inf:FocusBehavior.SelectAll="True" TextChanged="Amounts_Changed" />
-            <WrapPanel x:Name="QuickCash" Margin="0,8,0,0" />
+        <StackPanel Margin="26,18,26,22">
+            <!-- How is the customer paying? -->
+            <TextBlock Text="PAYMENT METHOD" Style="{StaticResource Text.Label}" />
+            <UniformGrid Rows="1" Margin="0,0,0,4">
+                <RadioButton x:Name="ModeCash" GroupName="PayMode" Style="{StaticResource Choice.Tile}" Margin="0,0,8,0" Checked="Mode_Checked"
+                             ToolTip="Customer pays in cash. Change is worked out for you.">
+                    <StackPanel><TextBlock Text="&#xE8C7;" Style="{StaticResource TileIcon}" /><TextBlock Text="Cash" Style="{StaticResource TileText}" /></StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ModeOnline" GroupName="PayMode" Style="{StaticResource Choice.Tile}" Margin="0,0,8,0" Checked="Mode_Checked"
+                             ToolTip="Card machine, bank transfer, JazzCash, Easypaisa…">
+                    <StackPanel><TextBlock Text="&#xE825;" Style="{StaticResource TileIcon}" /><TextBlock Text="Online / Bank" Style="{StaticResource TileText}" /></StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ModeSplit" GroupName="PayMode" Style="{StaticResource Choice.Tile}" Margin="0,0,8,0" Checked="Mode_Checked"
+                             ToolTip="Part in cash and part online.">
+                    <StackPanel><TextBlock Text="&#xE8AB;" Style="{StaticResource TileIcon}" /><TextBlock Text="Cash + Online" Style="{StaticResource TileText}" /></StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ModeCredit" GroupName="PayMode" Style="{StaticResource Choice.Tile}" Checked="Mode_Checked"
+                             ToolTip="Put the bill on the customer's account (udhaar). A customer must be chosen.">
+                    <StackPanel><TextBlock Text="&#xE77B;" Style="{StaticResource TileIcon}" /><TextBlock Text="Credit" Style="{StaticResource TileText}" /></StackPanel>
+                </RadioButton>
+            </UniformGrid>
+            <TextBlock x:Name="ModeHint" Style="{StaticResource Text.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
 
-            <Grid Margin="0,16,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="12" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <StackPanel>
-                    <TextBlock Text="CARD / BANK / WALLET" Style="{StaticResource Text.Label}" />
-                    <ComboBox x:Name="OtherAccount" DisplayMemberPath="Name" SelectionChanged="OtherAccount_SelectionChanged" />
-                </StackPanel>
-                <StackPanel Grid.Column="2">
-                    <TextBlock Text="AMOUNT" Style="{StaticResource Text.Label}" />
-                    <TextBox x:Name="OtherBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" TextChanged="Amounts_Changed" />
-                </StackPanel>
-            </Grid>
-            <TextBlock Text="SLIP / REF NO. (OPTIONAL)" Style="{StaticResource Text.Label}" Margin="0,10,0,5" />
-            <TextBox x:Name="RefBox" MaxLength="40" IsEnabled="False" TextChanged="Amounts_Changed"
-                     ToolTip="Card machine slip number, bank transfer or JazzCash / Easypaisa transaction ID. Never the card number." />
-            <Button x:Name="AllOtherButton" Content="Pay full amount by card / bank" Style="{StaticResource Btn.Ghost}" HorizontalAlignment="Left"
-                    Margin="-10,4,0,0" Foreground="{StaticResource Brush.Info}" Click="AllOther_Click" />
+            <!-- Cash -->
+            <StackPanel x:Name="CashPanel" Margin="0,14,0,0">
+                <TextBlock x:Name="CashLabel" Text="CASH RECEIVED" Style="{StaticResource Text.Label}" />
+                <TextBox x:Name="CashBox" Style="{StaticResource Input.Number}" FontSize="24" MinHeight="54" FontWeight="SemiBold"
+                         inf:FocusBehavior.SelectAll="True" TextChanged="Cash_Changed" />
+                <WrapPanel x:Name="QuickCash" Margin="0,8,0,0" />
+            </StackPanel>
 
-            <Border Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="10" Padding="16,12" Margin="0,14,0,0">
+            <!-- Online -->
+            <StackPanel x:Name="OnlinePanel" Margin="0,14,0,0">
+                <TextBlock Text="PAID INTO" Style="{StaticResource Text.Label}" />
+                <ItemsControl x:Name="AccountList">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton GroupName="PayAccount" Style="{StaticResource Choice.Tile}" MinHeight="46" MinWidth="120" Padding="14,8" Margin="0,0,8,8"
+                                         IsChecked="{Binding IsChecked, Mode=TwoWay}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE825;" Style="{StaticResource Text.Icon}" FontSize="14" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border x:Name="NoAccountsNote" Background="{StaticResource Brush.InfoSoft}" CornerRadius="8" Padding="12,10" Margin="0,0,0,8">
+                    <TextBlock Foreground="{StaticResource Brush.Info}" TextWrapping="Wrap"
+                               Text="No bank, card or wallet accounts yet. An admin can add them in Cash &amp; Bank → New account (for example Meezan Bank, JazzCash, Easypaisa)." />
+                </Border>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="ONLINE AMOUNT" Style="{StaticResource Text.Label}" />
+                        <TextBox x:Name="OtherBox" Style="{StaticResource Input.Number}" FontSize="16" FontWeight="SemiBold" inf:FocusBehavior.SelectAll="True" TextChanged="Other_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="SLIP / REF NO. (OPTIONAL)" Style="{StaticResource Text.Label}" />
+                        <TextBox x:Name="RefBox" MaxLength="40" TextChanged="Amounts_Changed"
+                                 ToolTip="Card machine slip number, bank transfer or JazzCash / Easypaisa transaction ID. Never the card number." />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- Summary -->
+            <Border Background="{StaticResource Brush.SurfaceAlt}" CornerRadius="10" Padding="16,12" Margin="0,16,0,0">
                 <StackPanel>
                     <DockPanel Margin="0,2">
                         <TextBlock x:Name="PaidText" DockPanel.Dock="Right" FontWeight="SemiBold" />
@@ -64,7 +120,7 @@
 
             <TextBlock x:Name="ErrorText" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="Collapsed" FontWeight="SemiBold" />
 
-            <DockPanel Margin="0,20,0,0">
+            <DockPanel Margin="0,18,0,0">
                 <CheckBox x:Name="PrintCheck" Content="Print receipt" VerticalAlignment="Center" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Content="Cancel" Style="{StaticResource Btn}" IsCancel="True" MinWidth="110" Height="46" Margin="0,0,8,0" />
