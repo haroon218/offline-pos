@@ -52,6 +52,10 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 
 More in [docs/screenshots](docs/screenshots).
 
+## Card, bank and wallet payments
+
+Add each card machine, bank account or wallet (JazzCash, Easypaisa) in **Cash & Bank → New account**. They all appear in the payment window. Type the machine's **slip / ref no.** or the transaction ID in the optional box. It is printed on the receipt and invoice, shown in that account's book, and you can type it in the Sales search to find the invoice. Card numbers are refused and never stored.
+
 ## Cash drawer
 
 1. Plug the drawer's cable (RJ11/RJ12) into the **DK / Cash Drawer** port on the back of the receipt printer.

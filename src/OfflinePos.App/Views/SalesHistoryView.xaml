@@ -30,7 +30,7 @@
                     <DatePicker SelectedDate="{Binding From}" Width="140" />
                     <TextBlock Text="To" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="14,0,8,0" />
                     <DatePicker SelectedDate="{Binding To}" Width="140" />
-                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input.Search}" Width="300" Margin="14,0,0,0" Tag="Scan receipt or item, or type invoice / customer">
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input.Search}" Width="340" Margin="14,0,0,0" Tag="Scan receipt or item, or type invoice / customer / slip no.">
                         <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding LoadCommand}" /></TextBox.InputBindings>
                     </TextBox>
                     <Button Content="Search" Style="{StaticResource Btn.Dark}" Margin="10,0,0,0" Command="{Binding LoadCommand}" />

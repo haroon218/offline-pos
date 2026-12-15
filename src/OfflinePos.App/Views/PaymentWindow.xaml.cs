@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using OfflinePos.App.Infrastructure;
+using OfflinePos.Core.Common;
 using OfflinePos.Core.Data;
 using OfflinePos.Core.Domain;
 using OfflinePos.Core.Services;
@@ -88,6 +89,7 @@ public partial class PaymentWindow : Window
         var paid = cash + other;
         var change = Math.Max(0, paid - _due);
         var credit = Math.Max(0, _due - paid);
+        RefBox.IsEnabled = other > 0;
         PaidText.Text = Ui.Money(paid);
         ChangeText.Text = Ui.Money(change);
         CreditText.Text = Ui.Money(credit);
@@ -101,6 +103,11 @@ public partial class PaymentWindow : Window
             else if (credit > 0 && _customer!.CreditLimit > 0 && _customer.Balance + credit > _customer.CreditLimit)
                 error = $"This exceeds {_customer.Name}'s credit limit of {_customer.CreditLimit:N2}.";
             else if (other > 0 && OtherAccount.SelectedItem == null) error = "Choose the card / bank account.";
+            else if (other > 0)
+            {
+                try { SalesService.CleanReference(RefBox.Text); }
+                catch (BusinessException ex) { error = ex.Message; }
+            }
         }
         ErrorText.Text = error ?? "";
         ErrorText.Visibility = error == null ? Visibility.Collapsed : Visibility.Visible;
@@ -113,7 +120,7 @@ public partial class PaymentWindow : Window
         if (Update() != null || !Read(out var cash, out var other)) return;
         Payments.Clear();
         if (cash > 0) Payments.Add(new PaymentRequest { AccountId = _cash.Id, Amount = cash });
-        if (other > 0 && OtherAccount.SelectedItem is PaymentAccount acc) Payments.Add(new PaymentRequest { AccountId = acc.Id, Amount = other });
+        if (other > 0 && OtherAccount.SelectedItem is PaymentAccount acc) Payments.Add(new PaymentRequest { AccountId = acc.Id, Amount = other, Reference = RefBox.Text });
         DialogResult = true;
     }
 }

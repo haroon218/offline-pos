@@ -152,7 +152,7 @@ public static class DemoData
                             req.CustomerId = customers[rnd.Next(customers.Count)];
                             req.Payments.Add(new PaymentRequest { AccountId = cash, Amount = Math.Floor(total / 2 / 100) * 100 });
                         }
-                        else if (roll == 1) req.Payments.Add(new PaymentRequest { AccountId = bank, Amount = total });
+                        else if (roll == 1) req.Payments.Add(new PaymentRequest { AccountId = bank, Amount = total, Reference = $"{rnd.Next(100000, 999999)}" });
                         else req.Payments.Add(new PaymentRequest { AccountId = cash, Amount = Math.Ceiling(total / 100) * 100 });
                         try { AppHost.Sales.CompleteSale(actor, req); sales++; }
                         catch (BusinessException ex) { skipped++; if (skipped < 5) log.Add("demo sale skipped: " + ex.Message); }

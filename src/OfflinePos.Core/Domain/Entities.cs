@@ -168,6 +168,8 @@ public class SalePayment
     public int AccountId { get; set; }
     public PaymentAccount? Account { get; set; }
     public decimal Amount { get; set; }
+    /// <summary>Card slip / bank transfer / wallet transaction number (optional). Never a card number.</summary>
+    public string? Reference { get; set; }
 }
 
 public class SaleReturn

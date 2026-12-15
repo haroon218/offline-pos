@@ -31,7 +31,7 @@ public partial class SaleDetailWindow : Window
         InvoiceText.Text = _sale.InvoiceNo;
         MetaText.Text = $"{_sale.Date:dddd, dd MMM yyyy  hh:mm tt}  ·  {_sale.Customer?.Name ?? "Walk-in customer"}  ·  by {_sale.User?.FullName}";
         TotalText.Text = Ui.Money(_sale.Total);
-        var pays = string.Join(", ", _sale.Payments.Select(p => $"{p.Account?.Name} {p.Amount:N2}"));
+        var pays = string.Join(", ", _sale.Payments.Select(p => $"{p.Account?.Name} {p.Amount:N2}" + (p.Reference != null ? $" (Ref {p.Reference})" : "")));
         PaymentText.Text = $"Paid: {(pays.Length == 0 ? "—" : pays)}" + (_sale.CreditAmount > 0 ? $"  ·  Credit {_sale.CreditAmount:N2}" : "")
                            + (_sale.Change > 0 ? $"  ·  Change {_sale.Change:N2}" : "") + (_sale.ReturnedAmount > 0 ? $"  ·  Returned {_sale.ReturnedAmount:N2}" : "")
                            + (_sale.TotalDiscount > 0 ? $"  ·  Discount {_sale.TotalDiscount:N2}" : "");

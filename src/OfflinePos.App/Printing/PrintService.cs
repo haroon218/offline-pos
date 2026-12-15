@@ -184,7 +184,10 @@ public static class PrintService
         panel.Children.Add(new Border { Background = Brushes.Black, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 5, 0, 5), Child = totalRow });
 
         foreach (var p in sale.Payments)
+        {
             panel.Children.Add(Row($"{L("Paid")} ({p.Account?.Name})", p.Amount.ToString("N2")));
+            if (p.Reference != null) panel.Children.Add(Row($"  {L("Ref")}: {p.Reference}", ""));
+        }
         if (sale.Change > 0)
         {
             panel.Children.Add(Row(L("Cash received"), (sale.Payments.Where(p => p.Account?.IsSystem == true).Sum(p => p.Amount) + sale.Change).ToString("N2")));
@@ -755,7 +758,8 @@ public static class PrintService
         if (sale.LineDiscount > 0) S(L("Item discounts"), "−" + sale.LineDiscount.ToString("N2"));
         if (sale.BillDiscount > 0) S(L("Bill discount"), "−" + sale.BillDiscount.ToString("N2"));
         S(L("TOTAL") + $" ({s.Currency})", sale.Total.ToString("N2"), true, Brushes.White, HeadBg);
-        foreach (var p in sale.Payments) S($"{L("Paid")} · {p.Account?.Name}", p.Amount.ToString("N2"));
+        foreach (var p in sale.Payments)
+            S($"{L("Paid")} · {p.Account?.Name}" + (p.Reference != null ? $" · {L("Ref")} {p.Reference}" : ""), p.Amount.ToString("N2"));
         if (sale.Change > 0) S(L("Change returned"), sale.Change.ToString("N2"));
         if (sale.ReturnedAmount > 0)
         {

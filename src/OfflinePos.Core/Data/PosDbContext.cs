@@ -97,6 +97,7 @@ public class PosDbContext : DbContext
             e.Ignore(x => x.TotalDiscount);
             e.Ignore(x => x.Profit);
         });
+        b.Entity<SalePayment>(e => e.Property(x => x.Reference).HasMaxLength(40));
         b.Entity<SaleLine>(e =>
         {
             e.HasIndex(x => x.ItemId);

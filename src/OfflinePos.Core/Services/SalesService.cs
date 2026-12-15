@@ -17,6 +17,8 @@ public sealed class PaymentRequest
     public int AccountId { get; set; }
     /// <summary>Amount handed over. Cash may be more than the bill (change is returned).</summary>
     public decimal Amount { get; set; }
+    /// <summary>Optional slip / transaction number for card, bank and wallet payments.</summary>
+    public string? Reference { get; set; }
 }
 
 public sealed class SaleRequest
@@ -100,6 +102,7 @@ public sealed class SalesService
             // ---- payments ----
             var cashAccount = Ledger.CashAccount(db);
             var payments = new List<(PaymentAccount Account, decimal Amount)>();
+            var refs = new Dictionary<int, string>();
             foreach (var p in req.Payments.Where(p => p.Amount != 0))
             {
                 if (p.Amount < 0) throw new BusinessException("Payment amounts cannot be negative.");
@@ -107,6 +110,9 @@ public sealed class SalesService
                 var existing = payments.FindIndex(x => x.Account.Id == acc.Id);
                 if (existing >= 0) payments[existing] = (acc, payments[existing].Amount + Money.Round(p.Amount));
                 else payments.Add((acc, Money.Round(p.Amount)));
+                var r = CleanReference(p.Reference);
+                if (r != null && acc.Id != cashAccount.Id)
+                    refs[acc.Id] = refs.TryGetValue(acc.Id, out var prev) ? $"{prev}, {r}" : r;
             }
             decimal tendered = payments.Sum(p => p.Amount);
             decimal nonCash = payments.Where(p => p.Account.Id != cashAccount.Id).Sum(p => p.Amount);
@@ -157,7 +163,7 @@ public sealed class SalesService
             foreach (var (acc, amount) in payments)
             {
                 var net = acc.Id == cashAccount.Id ? amount - change : amount;
-                if (net > 0) sale.Payments.Add(new SalePayment { AccountId = acc.Id, Amount = net });
+                if (net > 0) sale.Payments.Add(new SalePayment { AccountId = acc.Id, Amount = net, Reference = refs.GetValueOrDefault(acc.Id) });
             }
             db.Sales.Add(sale);
             db.SaveChanges();
@@ -176,8 +182,10 @@ public sealed class SalesService
             foreach (var sp in sale.Payments)
             {
                 var acc = payments.First(p => p.Account.Id == sp.AccountId).Account;
+                var what = customer == null ? "Sale" : $"Sale to {customer.Name}";
+                if (sp.Reference != null) what += $" · Ref {sp.Reference}";
                 Ledger.MoneyEntry(db, acc, sp.Amount, 0, MoneyTxnType.Sale, now, actor.UserId, sale.Id, sale.InvoiceNo,
-                    customer?.Id, customer == null ? "Sale" : $"Sale to {customer.Name}", shiftId);
+                    customer?.Id, what, shiftId);
             }
 
             // ---- customer ledger ----
@@ -355,6 +363,20 @@ public sealed class SalesService
         return id == null ? null : GetSale(id.Value);
     }
 
+    public const int ReferenceMaxLength = 40;
+
+    /// <summary>Trims a slip / transaction number. Refuses anything that looks like a full card number, so card numbers are never stored.</summary>
+    public static string? CleanReference(string? reference)
+    {
+        if (string.IsNullOrWhiteSpace(reference)) return null;
+        var r = string.Join(' ', reference.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (r.Length > ReferenceMaxLength) throw new BusinessException($"The slip / ref no. can be at most {ReferenceMaxLength} characters.");
+        var digits = r.Count(char.IsDigit);
+        if (digits >= 13 && digits <= 19 && r.All(c => char.IsDigit(c) || c is ' ' or '-'))
+            throw new BusinessException("That looks like a card number. Enter the slip or transaction number instead, never the card number.");
+        return r;
+    }
+
     public List<Sale> Search(DateTime from, DateTime to, string? text, int? customerId = null)
     {
         using var db = _db.Create();
@@ -366,7 +388,8 @@ public sealed class SalesService
         if (!string.IsNullOrWhiteSpace(text))
         {
             var t = $"%{text.Trim()}%";
-            q = q.Where(s => EF.Functions.Like(s.InvoiceNo, t) || (s.Customer != null && EF.Functions.Like(s.Customer.Name, t)));
+            q = q.Where(s => EF.Functions.Like(s.InvoiceNo, t) || (s.Customer != null && EF.Functions.Like(s.Customer.Name, t))
+                             || s.Payments.Any(p => p.Reference != null && EF.Functions.Like(p.Reference, t)));
         }
         return q.OrderByDescending(s => s.Id).ToList();
     }
