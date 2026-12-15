@@ -1,6 +1,6 @@
-# Offline POS
+# CH Aslam Autos POS
 
-A fully offline point-of-sale and back-office system for a retail shop, built as a Windows desktop application.
+A fully offline point-of-sale and back-office system for a tractor and auto parts shop (it works for any retail shop), built as a Windows desktop application.
 It covers selling, stock, purchases, customers and suppliers, expenses, cash and bank accounts, shifts and day closing,
 and 22 reports. Everything is stored in one local SQLite database file. No internet or server is needed.
 
@@ -8,7 +8,7 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 
 ## Features
 
-- **Point of sale.** Barcode scanning (type `3*code` to sell 3), live search by name, code or barcode, F-key shortcuts,
+- **Point of sale.** Barcode scanning (type `3*code` to sell 3), live search by name, code or barcode, keyboard shortcuts for every action,
   hold and recall bills, split cash and card payment, credit sales to customers within a credit limit, thermal receipts with the invoice barcode.
 - **Discount control.** Each item has a maximum discount (fixed amount or percent). The cashier cannot sell below the
   item's minimum price, and a bill discount is spread so that no line goes under its minimum. Only an Admin can override, and every override is logged.
@@ -25,7 +25,13 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
   sales register, item-wise and category-wise sales and profit, stock summary (opening, in, out, closing), current stock valuation,
   low stock, item ledger, dead stock, purchases, returns, adjustments, expenses, cash and bank book, receivables, payables, party ledger,
   shifts, sales by user, and the audit log. Every report can be printed (A4) or exported to Excel.
-- **Receipts and returns.** The receipt prints the shop logo, the invoice details and a QR code plus a barcode of the invoice number.
+- **Invoices.** Thermal receipt (58 or 80 mm) or a full A4 invoice with letterhead, bill-to, amount in words and signature lines
+  (Settings → Print sales on). Both show the shop phone, address and optional NTN from Settings. The receipt can carry a barcode, a QR code, both or neither.
+- **Bulk import from Excel.** Items & Stock → Import from Excel. Download the template, fill items (only name and sale price are required),
+  customers and suppliers with opening balances, then choose the file. Every row is checked and shown first; nothing is saved until you click Import.
+  Importing again updates names and prices but never changes stock. Ready-made template: [docs/import](docs/import).
+- **Dashboard.** Today's sales against yesterday, a 7 or 30 day sales and profit chart, sales by category, best sellers and low stock.
+- **Receipts and returns.** The receipt prints the shop logo, the invoice details and the invoice barcode.
   When a customer comes back, scan the receipt in the POS or in Sales & Returns: the full order opens, and you pick which items and how many to return
   (or press "Return all"). Scanning an item in Sales & Returns lists every invoice that contains it.
 - **Unit change.** When an item's unit changes (for example box to pieces), the program asks "1 box = how many pcs?" and converts the stock, the cost and the history.
@@ -62,14 +68,16 @@ or to a folder you choose in Settings. Error logs are in `%LOCALAPPDATA%\Offline
 2. **Settings.** Enter the shop name, address, phone, currency and receipt footer. Choose the receipt and label printers, then print a test receipt.
    Set an extra backup folder on a USB drive or second disk.
 3. **Items & Stock → Categories and Units.** Add your categories and any extra units.
-4. **Items & Stock → New item.** Enter each item with its sale price, cost, maximum discount, reorder level and opening stock.
+4. **Items & Stock → Import from Excel** to load the whole stock list at once from the template, or **New item** to enter each item with its sale price, cost, maximum discount, reorder level and opening stock.
    Print barcode labels for items that have no barcode.
-5. **Customers / Suppliers.** Add credit customers and suppliers with their old balances.
+5. **Customers / Suppliers.** Add credit customers and suppliers with their old balances (or include them in the import file).
 6. **Cash & Bank.** Add your bank account or card machine.
 7. **Users.** Create a login for each cashier.
 8. **Shift.** Count the cash in the drawer, open a shift, and start selling.
 
 ## Keyboard shortcuts (POS)
+
+The screen shows buttons only; these keys do the same things for fast cashiers.
 
 | Key | Action |
 |-----|--------|

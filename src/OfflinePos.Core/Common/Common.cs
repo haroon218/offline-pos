@@ -77,5 +77,5 @@ public static class DateRange
     /// <summary>Start of the day (inclusive).</summary>
     public static DateTime From(DateTime d) => d.Date;
     /// <summary>Start of the next day (exclusive upper bound).</summary>
-    public static DateTime ToExclusive(DateTime d) => d.Date.AddDays(1);
+    public static DateTime ToExclusive(DateTime d) => d.Date >= DateTime.MaxValue.Date ? DateTime.MaxValue : d.Date.AddDays(1);
 }

@@ -1071,3 +1071,96 @@ Net profit: {0}	خالص منافع: {0}
 Opening cash {0} (system {1})	ابتدائی نقد {0} (سسٹم {1})
 Stock value ({0} items)	اسٹاک کی مالیت ({0} آئٹمز)
 Cash {0}	نقد {0}
+# --- v1.2: redesign, A4 invoice, Excel import ---
+1.  Download the template and send it to whoever fills the stock list.	1۔  ٹیمپلیٹ ڈاؤن لوڈ کریں اور اسے بھیجیں جو اسٹاک کی فہرست بھرے گا۔
+2.  They write one item per row in Excel (name and price are enough).	2۔  ایکسل میں ہر لائن میں ایک آئٹم لکھیں (نام اور قیمت کافی ہیں)۔
+3.  Choose the filled file here, check the rows and click Import.	3۔  بھری ہوئی فائل یہاں منتخب کریں، لائنیں چیک کریں اور امپورٹ دبائیں۔
+30 days	30 دن
+7 days	7 دن
+A4 invoice	A4 انوائس
+A4 invoice (normal printer)	A4 انوائس (عام پرنٹر)
+Receipt printer (thermal)	رسید پرنٹر (تھرمل)
+AMOUNT IN WORDS	رقم الفاظ میں
+Add many items, customers and suppliers at once. Fill the template in Excel, then choose the file. Nothing is saved until you click Import.	ایک ساتھ بہت سے آئٹم، گاہک اور سپلائر شامل کریں۔ ایکسل میں ٹیمپلیٹ بھریں، پھر فائل منتخب کریں۔ امپورٹ دبانے تک کچھ محفوظ نہیں ہوتا۔
+All items	تمام آئٹم
+All rows look good.	تمام لائنیں درست ہیں۔
+Authorised signature	مجاز دستخط
+Customer signature	گاہک کے دستخط
+BILL TO	بنام
+Balance due	واجب الادا بقایا
+Barcode	بارکوڈ
+QR code	کیو آر کوڈ
+QR code and barcode	کیو آر کوڈ اور بارکوڈ
+None	کوئی نہیں
+Bring back a held bill	روکا ہوا بل واپس لائیں
+Browse all items	تمام آئٹم دیکھیں
+Built-in tractor logo	ٹریکٹر والا لوگو
+CODE / PHONE	کوڈ / فون
+CODE ON RECEIPT	رسید پر کوڈ
+PRINT SALES ON	سیل کہاں پرنٹ کریں
+TAX NUMBER (NTN / STRN, OPTIONAL)	ٹیکس نمبر (این ٹی این / ایس ٹی آر این، اختیاری)
+THANK-YOU LINE (BOTTOM OF INVOICE)	شکریہ کی سطر (انوائس کے آخر میں)
+The phone number and address are printed on every receipt and invoice.	فون نمبر اور پتہ ہر رسید اور انوائس پر پرنٹ ہوتا ہے۔
+NTN	این ٹی این
+Change language / زبان تبدیل کریں	Change language / زبان تبدیل کریں
+Change the quantity of the selected line	منتخب لائن کی تعداد تبدیل کریں
+Discount on the selected line	منتخب لائن پر رعایت
+Discount on the whole bill	پورے بل پر رعایت
+Put this bill aside and serve the next customer	یہ بل روک کر اگلے گاہک کو سنبھالیں
+Clear bill	بل صاف کریں
+Take payment	ادائیگی لیں
+Scan a barcode or search by item name or code	بارکوڈ اسکین کریں یا آئٹم کے نام یا کوڈ سے تلاش کریں
+Scan barcode or type item code or name	بارکوڈ اسکین کریں یا آئٹم کوڈ یا نام لکھیں
+Choose Excel file	ایکسل فائل منتخب کریں
+Download template	ٹیمپلیٹ ڈاؤن لوڈ کریں
+Save import template	امپورٹ ٹیمپلیٹ محفوظ کریں
+Import	امپورٹ
+Import from Excel	ایکسل سے امپورٹ
+Import finished.	امپورٹ مکمل ہو گیا۔
+Not imported	امپورٹ نہیں ہوا
+No file chosen	کوئی فائل منتخب نہیں
+Sheets read: Items, Customers, Suppliers. Only item name and sale price are required.	پڑھی جانے والی شیٹس: آئٹم، گاہک، سپلائر۔ صرف آئٹم کا نام اور قیمتِ فروخت ضروری ہیں۔
+Show only rows with problems	صرف مسئلے والی لائنیں دکھائیں
+Rows with problems are skipped. Fix them in Excel and choose the file again, or import the good rows now.	مسئلے والی لائنیں چھوڑ دی جاتی ہیں۔ انہیں ایکسل میں درست کر کے فائل دوبارہ منتخب کریں، یا ابھی درست لائنیں امپورٹ کریں۔
+The file has no filled rows.	فائل میں کوئی بھری ہوئی لائن نہیں۔
+Only an administrator or manager can import from Excel.	صرف ایڈمن یا مینیجر ایکسل سے امپورٹ کر سکتا ہے۔
+SHEET	شیٹ
+ROW	لائن
+STATUS	حالت
+DETAILS	تفصیل
+NOTE	نوٹ
+already there	پہلے سے موجود
+customers added	گاہک شامل ہوئے
+suppliers added	سپلائر شامل ہوئے
+items added	آئٹم شامل ہوئے
+items updated	آئٹم اپ ڈیٹ ہوئے
+new categories	نئی کیٹیگریز
+to update	اپ ڈیٹ کے لیے
+with problems	مسئلے والی
+new	نئے
+GROSS PROFIT	مجموعی منافع
+INVOICE (COPY)	انوائس (کاپی)
+ITEMS	آئٹم
+TOTAL QTY	کل تعداد
+RATE	ریٹ
+Invoice no.	انوائس نمبر
+Part credit	جزوی ادھار
+Inventory	انوینٹری
+Point of sale	پوائنٹ آف سیل
+Manual	دستی
+Others	دیگر
+Sales & profit	سیل اور منافع
+Sales by category	کیٹیگری کے لحاظ سے سیل
+This month	اس مہینے
+No sales this month yet.	اس مہینے ابھی کوئی سیل نہیں۔
+vs yesterday	کل کے مقابلے میں
+Start again	دوبارہ شروع کریں
+View invoice	انوائس دیکھیں
+Works fully offline · data stays on this computer · backed up daily	مکمل آف لائن · ڈیٹا اسی کمپیوٹر پر · روزانہ بیک اپ
+generated	تیار کیا گیا
+rows	لائنیں
+Page	صفحہ
+of	از
+Good morning	صبح بخیر
+Good afternoon	سلام
+Good evening	شام بخیر
