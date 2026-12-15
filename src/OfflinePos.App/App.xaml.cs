@@ -38,15 +38,26 @@ public partial class App : Application
         try
         {
             AppHost.Initialize(SmokeTest.DataFolder);
-            Loc.Load(SmokeTest.Language ?? AppHost.Session.Setting(OfflinePos.Core.Data.SettingKeys.Language));
         }
         catch (Exception ex)
         {
             Ui.LogError(ex);
             if (SmokeTest.Active) { SmokeTest.Record(ex); SmokeTest.Finish(); }
             else MessageBox.Show("The database could not be opened.\n\n" + ex.Message, "Offline POS", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown();
+            Shutdown(SmokeTest.Active ? 1 : 0);
             return;
+        }
+
+        try
+        {
+            Loc.Load(SmokeTest.Language ?? AppHost.Session.Setting(OfflinePos.Core.Data.SettingKeys.Language));
+        }
+        catch (Exception ex)
+        {
+            // A language problem must never stop the shop: carry on in English.
+            Ui.LogError(ex);
+            if (SmokeTest.Active) SmokeTest.Record(ex);
+            try { Loc.Load("en"); } catch { }
         }
 
         try

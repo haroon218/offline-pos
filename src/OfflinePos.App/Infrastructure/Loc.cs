@@ -100,9 +100,9 @@ public static class Loc
         if (_hooked) return;
         _hooked = true;
         EventManager.RegisterClassHandler(typeof(FrameworkElement), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, _) => Translate(s as FrameworkElement)), true);
-        // Every window (and so every control inside it) is laid out right-to-left.
-        FrameworkElement.FlowDirectionProperty.OverrideMetadata(typeof(Window),
-            new FrameworkPropertyMetadata(FlowDirection.RightToLeft, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsArrange));
+        // Every window (and so every control inside it) is laid out right-to-left. Window already overrides
+        // FlowDirection metadata itself, so it is set on each window as it is created and loaded.
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.SizeChangedEvent, new SizeChangedEventHandler((s, _) => MakeRtl(s as Window)), true);
         // Tool tips and menus live in their own popups.
         EventManager.RegisterClassHandler(typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler((s, _) =>
         {
@@ -125,9 +125,15 @@ public static class Loc
         if (!ReferenceEquals(t, str) && t != str) d.SetValue(p, t);
     }
 
+    private static void MakeRtl(Window? w)
+    {
+        if (w != null && IsRtl && w.FlowDirection != FlowDirection.RightToLeft) w.FlowDirection = FlowDirection.RightToLeft;
+    }
+
     public static void Translate(FrameworkElement? e)
     {
         if (e == null || !IsUrdu) return;
+        if (e is Window win) MakeRtl(win);
         switch (e)
         {
             case TextBlock tb:
