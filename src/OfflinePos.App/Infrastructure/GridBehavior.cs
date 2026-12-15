@@ -29,6 +29,15 @@ public static class GridBehavior
     {
         if (d is not DataGrid g || e.NewValue is not true) return;
         g.Loaded += (_, _) => Schedule(g);
+        // Shift + mouse wheel scrolls a wide table sideways.
+        g.PreviewMouseWheel += (_, e) =>
+        {
+            if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Shift) == 0) return;
+            var sv = Ui.FindChild<ScrollViewer>(g);
+            if (sv == null || sv.ScrollableWidth <= 0) return;
+            sv.ScrollToHorizontalOffset(sv.HorizontalOffset - e.Delta);
+            e.Handled = true;
+        };
         g.Columns.CollectionChanged += (_, _) => Schedule(g);
         // Template columns are judged from their first real cell, so look again when rows arrive.
         ((System.Collections.Specialized.INotifyCollectionChanged)g.Items).CollectionChanged += (_, _) => Schedule(g);

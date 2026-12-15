@@ -175,6 +175,7 @@ public sealed class ReportViewer : ContentControl
         grid.PreviewMouseWheel += (sender, e) =>
         {
             // Let the outer page scroll when the grid has nothing more to scroll.
+            if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Shift) != 0) return;
             var sv = Infrastructure.Ui.FindChild<ScrollViewer>((DataGrid)sender);
             if (sv == null) return;
             bool atTop = sv.VerticalOffset <= 0 && e.Delta > 0;

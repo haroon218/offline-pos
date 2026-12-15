@@ -88,6 +88,14 @@ There is one cash drawer, so only one shift is open at a time, and it belongs to
 - In **Reports**, the Sales Register, Item-wise and Category-wise Sales, Sales Returns and Shift Report have a user filter.
   Sales by User compares all users side by side.
 
+## Tables and reports
+
+- In every table the headings of amount and quantity columns are right-aligned, exactly above their numbers, and no heading is cut off.
+- Report columns are as wide as their contents. When a report has more columns than fit, the table scrolls sideways:
+  use the scrollbar at the bottom of the table, or hold **Shift** and turn the mouse wheel. Long text shows in full when you point at it.
+- A long table scrolls inside itself with its heading row always visible.
+- Printed reports and PDFs: wide reports print landscape. Amounts, quantities and dates never break onto two lines; text columns share the rest of the page.
+
 ## Small and large screens
 
 Pages fit the screen by themselves: on small laptops (for example 1366 × 768 at 125 %) the menu shows icons only and pages zoom out a little; on big monitors they zoom in a little. If text looks too small or too big, choose a fixed size in **Settings → Screen size**.

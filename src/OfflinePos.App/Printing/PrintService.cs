@@ -411,7 +411,7 @@ public static partial class PrintService
             double valueLine = values.Select(t => PrintTextWidth(t, body, FontWeights.Bold)).DefaultIfEmpty(0).Max();
             double valueWord = values.SelectMany(t => t.Split(' ')).Where(x => x.Length > 0).OrderByDescending(x => x.Length).Take(5)
                 .Select(x => PrintTextWidth(x, body, FontWeights.Bold)).DefaultIfEmpty(0).Max();
-            natural[c] = Math.Max(valueLine, Math.Min(headLine, Math.Max(valueLine, headWord) * 1.6)) + pad;
+            natural[c] = (rigid[c] ? Math.Max(valueLine, headLine) : Math.Max(valueLine, Math.Min(headLine, Math.Max(valueLine, headWord) * 1.6))) + pad;
             natural[c] = Math.Max(natural[c], headWord + pad);
             minimum[c] = rigid[c] ? Math.Max(valueLine, headWord) + pad : Math.Max(Math.Min(valueWord, 110), headWord) + pad;
             if (rigid[c]) natural[c] = Math.Max(natural[c], minimum[c]);
@@ -426,10 +426,12 @@ public static partial class PrintService
         var w = new double[n];
         double fixedSum = 0, flexNatural = 0, flexMin = 0;
         for (int c = 0; c < n; c++)
-        {
-            if (rigid[c]) { w[c] = minimum[c]; fixedSum += w[c]; }
-            else { flexNatural += natural[c]; flexMin += minimum[c]; }
-        }
+            if (!rigid[c]) { flexNatural += natural[c]; flexMin += minimum[c]; }
+        // Number columns get their heading on one line when the page has room for it, else just their values.
+        double rigidNatural = Enumerable.Range(0, n).Where(c => rigid[c]).Sum(c => Math.Max(natural[c], minimum[c]));
+        bool roomy = rigidNatural + flexNatural <= total;
+        for (int c = 0; c < n; c++)
+            if (rigid[c]) { w[c] = roomy ? Math.Max(natural[c], minimum[c]) : minimum[c]; fixedSum += w[c]; }
         double room = Math.Max(0, total - fixedSum);
         if (flexNatural <= room)
         {
