@@ -42,6 +42,16 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 - **Data safety.** Automatic daily backups, plus a backup at every shift close and when the program exits. Backups can also be copied to a USB drive,
   restored with one click, and checked with a data check that rebuilds cached balances from the ledgers.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| ![Point of sale](docs/screenshots/03-point-of-sale.png) | ![A4 invoice](docs/screenshots/06-invoice-A4.png) |
+| ![Import from Excel](docs/screenshots/09-import-from-excel.png) | ![Printed profit and loss](docs/screenshots/16-profit-and-loss-printed.png) |
+
+More in [docs/screenshots](docs/screenshots).
+
 ## Requirements
 
 - Windows 10 or 11, 64-bit. A Core i3 with 4 GB RAM is enough.
