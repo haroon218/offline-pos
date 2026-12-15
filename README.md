@@ -21,6 +21,7 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 - **Money.** Cash drawer and bank or wallet accounts, transfers, owner deposits and withdrawals, other income, and expenses by category.
 - **Customers and suppliers.** Running balances, receive and pay, opening balances, statements.
 - **Shifts.** The cashier opens a shift with counted cash and closes it with counted cash. Expected cash, any short or excess amount, and a full breakdown are shown.
+  A shift belongs to the user who opened it; see "Shifts and users" below.
 - **Reports.** These include the daily report (opening and closing cash and bank, sales, profit, stock opening and closing, expenses), profit and loss,
   sales register, item-wise and category-wise sales and profit, stock summary (opening, in, out, closing), current stock valuation,
   low stock, item ledger, dead stock, purchases, returns, adjustments, expenses, cash and bank book, receivables, payables, party ledger,
@@ -74,6 +75,18 @@ Add each card machine, bank account or wallet (JazzCash, Easypaisa) in **Cash & 
 - **Money received now**: cash or bank, the full amount or part of it; the rest comes off the balance.
 
 Stock goes down at its average cost. The reason is printed on the return slip and shown in the Purchases list and the *Purchase Returns* report.
+
+## Shifts and users
+
+There is one cash drawer, so only one shift is open at a time, and it belongs to the user who opened it.
+
+- Only that user can sell on it. Another user who signs in sees "Shift of ... is open" in the sidebar and on the POS.
+- To start selling, the next user goes to **Shift / Day Close**, counts the cash in the drawer and presses **Take over shift**.
+  The previous shift is closed with that count, and any short or excess is recorded on it. A new shift then opens in the new user's name with the same cash.
+- A manager or administrator can also close somebody else's shift.
+- Cashiers see only their own shifts, sales and returns. Managers and administrators can see everybody's, and can filter the Sales & Returns page by user.
+- In **Reports**, the Sales Register, Item-wise and Category-wise Sales, Sales Returns and Shift Report have a user filter.
+  Sales by User compares all users side by side.
 
 ## Small and large screens
 

@@ -74,7 +74,7 @@ public sealed class TestShop : IDisposable
         PcsUnit = units.Single(u => u.Symbol == "pcs").Id;
         KgUnit = units.Single(u => u.Symbol == "kg").Id;
 
-        if (openShift) Shifts.Open(Admin, 0, null);
+        if (openShift) Shifts.Open(Cashier, 0, null);
     }
 
     public Item NewItem(string name, decimal salePrice, decimal openingQty = 0, decimal cost = 0,
@@ -86,6 +86,14 @@ public sealed class TestShop : IDisposable
             SalePrice = salePrice, CostPrice = cost, MaxDiscountType = discType, MaxDiscountValue = discValue,
             ReorderLevel = reorder, OpeningQty = openingQty
         });
+    }
+
+    /// <summary>The next user takes over the drawer (counting exactly what is expected), like at a real hand-over.</summary>
+    public void HandShiftTo(Actor actor)
+    {
+        var open = Shifts.GetOpenShift();
+        if (open == null) Shifts.Open(actor, Shifts.SystemCash(), null);
+        else if (open.UserId != actor.UserId) Shifts.TakeOver(actor, Shifts.GetSummary(open.Id).ExpectedCash, null);
     }
 
     public Item Item(int id) => Catalog.GetItem(id)!;

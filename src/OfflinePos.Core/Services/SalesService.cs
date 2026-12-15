@@ -81,9 +81,14 @@ public sealed class SalesService
         return Ledger.InTransaction(db, () =>
         {
             var now = _clock.Now;
-            var shiftId = Ledger.OpenShiftId(db);
-            if (shiftId == null && RequiresShift(db))
-                throw new BusinessException("No shift is open. Open a shift before selling.");
+            var open = Ledger.OpenShiftOwner(db);
+            var shiftId = open?.Id;
+            if (RequiresShift(db))
+            {
+                if (open == null) throw new BusinessException("No shift is open. Open a shift before selling.");
+                if (open.Value.UserId != actor.UserId)
+                    throw new BusinessException($"The shift is open in the name of {open.Value.UserName}. Take over the shift to start selling.");
+            }
 
             var items = Ledger.LoadItems(db, req.Lines.Select(l => l.ItemId));
             var inputs = new List<CalcLineInput>();
@@ -377,7 +382,7 @@ public sealed class SalesService
         return r;
     }
 
-    public List<Sale> Search(DateTime from, DateTime to, string? text, int? customerId = null)
+    public List<Sale> Search(DateTime from, DateTime to, string? text, int? customerId = null, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
@@ -385,6 +390,7 @@ public sealed class SalesService
         var q = db.Sales.AsNoTracking().Include(s => s.Customer).Include(s => s.User)
             .Where(s => s.Date >= start && s.Date < end);
         if (customerId != null) q = q.Where(s => s.CustomerId == customerId);
+        if (userId != null) q = q.Where(s => s.UserId == userId);
         if (!string.IsNullOrWhiteSpace(text))
         {
             var t = $"%{text.Trim()}%";
@@ -413,13 +419,13 @@ public sealed class SalesService
             .AsSplitQuery().FirstOrDefault(r => r.Id == id);
     }
 
-    public List<SaleReturn> SearchReturns(DateTime from, DateTime to)
+    public List<SaleReturn> SearchReturns(DateTime from, DateTime to, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
         var end = DateRange.ToExclusive(to);
         return db.SaleReturns.AsNoTracking().Include(r => r.Sale).Include(r => r.Customer).Include(r => r.User)
-            .Where(r => r.Date >= start && r.Date < end).OrderByDescending(r => r.Id).ToList();
+            .Where(r => r.Date >= start && r.Date < end && (userId == null || r.UserId == userId)).OrderByDescending(r => r.Id).ToList();
     }
 
     private static bool RequiresShift(PosDbContext db) =>

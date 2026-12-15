@@ -19,14 +19,7 @@
                 <Border Style="{StaticResource Card}" Padding="22">
                     <StackPanel>
                         <Border Style="{StaticResource Pill}" Margin="0,0,0,12">
-                            <TextBlock FontWeight="SemiBold" FontSize="12">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="SHIFT CLOSED" />
-                                        <Style.Triggers><DataTrigger Binding="{Binding IsOpen}" Value="True"><Setter Property="Text" Value="SHIFT OPEN" /></DataTrigger></Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <TextBlock FontWeight="SemiBold" FontSize="12" Text="{Binding StatusText}" />
                         </Border>
                         <TextBlock Text="EXPECTED CASH IN DRAWER" Style="{StaticResource Text.Overline}" />
                         <TextBlock Text="{Binding ExpectedCash, Converter={StaticResource Money}}" Style="{StaticResource Text.Kpi}" Margin="0,6,0,18" />
@@ -44,8 +37,25 @@
                         <TextBox Text="{Binding Notes}" />
                         <Button Content="Open shift" Style="{StaticResource Btn.Primary}" Height="48" FontSize="15" Margin="0,20,0,0" Command="{Binding OpenCommand}"
                                 Visibility="{Binding IsOpen, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}" />
-                        <Button Content="Close shift" Style="{StaticResource Btn.Dark}" Height="48" FontSize="15" Margin="0,20,0,0" Command="{Binding CloseCommand}"
-                                Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}" />
+                        <Border Background="{StaticResource Brush.WarningSoft}" CornerRadius="8" Padding="12,10" Margin="0,16,0,0"
+                                Visibility="{Binding IsOther, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding OtherNote}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Warning}" FontWeight="SemiBold" />
+                        </Border>
+                        <Button Content="Take over shift" Style="{StaticResource Btn.Primary}" Height="48" FontSize="15" Margin="0,16,0,0" Command="{Binding TakeOverCommand}"
+                                Visibility="{Binding IsOther, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource Btn.Dark}" Height="48" FontSize="15" Margin="0,12,0,0" Command="{Binding CloseCommand}"
+                                Visibility="{Binding CanClose, Converter={StaticResource BoolToVis}}">
+                            <Button.Content>
+                                <TextBlock>
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Close shift" />
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsOther}" Value="True"><Setter Property="Text" Value="Close this shift (manager)" /></DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Button.Content>
+                        </Button>
                     </StackPanel>
                 </Border>
                 <!-- Breakdown -->
@@ -69,7 +79,7 @@
             </StackPanel>
             <!-- Recent shifts -->
             <DockPanel Grid.Column="2">
-                <TextBlock DockPanel.Dock="Top" Text="Recent shifts" Style="{StaticResource Text.H3}" Margin="0,0,0,10" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding RecentTitle}" Style="{StaticResource Text.H3}" Margin="0,0,0,10" />
                 <DataGrid ItemsSource="{Binding Recent}">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="OPENED" Binding="{Binding OpenedAt, StringFormat='dd-MMM HH:mm'}" Width="SizeToCells" MinWidth="100" ElementStyle="{StaticResource Cell.Left}" />

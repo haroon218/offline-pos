@@ -77,16 +77,16 @@ public sealed class ReportService
         {
             ReportKind.DailyReport => DailyReport(p.From),
             ReportKind.ProfitAndLoss => ProfitAndLoss(p.From, p.To),
-            ReportKind.SalesRegister => SalesRegister(p.From, p.To),
-            ReportKind.ItemSales => ItemSales(p.From, p.To, p.CategoryId),
-            ReportKind.CategorySales => CategorySales(p.From, p.To),
+            ReportKind.SalesRegister => SalesRegister(p.From, p.To, p.UserId),
+            ReportKind.ItemSales => ItemSales(p.From, p.To, p.CategoryId, p.UserId),
+            ReportKind.CategorySales => CategorySales(p.From, p.To, p.UserId),
             ReportKind.StockSummary => StockSummary(p.From, p.To, p.CategoryId),
             ReportKind.CurrentStock => CurrentStock(p.CategoryId),
             ReportKind.LowStock => LowStock(p.CategoryId),
             ReportKind.ItemLedger => ItemLedger(p.ItemId ?? throw new BusinessException("Select an item."), p.From, p.To),
             ReportKind.DeadStock => DeadStock(p.Days),
             ReportKind.PurchaseRegister => PurchaseRegister(p.From, p.To),
-            ReportKind.SaleReturns => SaleReturns(p.From, p.To),
+            ReportKind.SaleReturns => SaleReturns(p.From, p.To, p.UserId),
             ReportKind.PurchaseReturns => PurchaseReturns(p.From, p.To),
             ReportKind.StockAdjustments => StockAdjustments(p.From, p.To),
             ReportKind.Expenses => Expenses(p.From, p.To),
@@ -94,11 +94,17 @@ public sealed class ReportService
             ReportKind.Receivables => PartyBalances(PartyType.Customer),
             ReportKind.Payables => PartyBalances(PartyType.Supplier),
             ReportKind.PartyLedger => PartyLedger(p.PartyId ?? throw new BusinessException("Select a customer or supplier."), p.From, p.To),
-            ReportKind.Shifts => Shifts(p.From, p.To),
+            ReportKind.Shifts => Shifts(p.From, p.To, p.UserId),
             ReportKind.Cashiers => Cashiers(p.From, p.To),
             ReportKind.AuditLog => Audit(p.From, p.To),
             _ => throw new BusinessException("Unknown report.")
         };
+        if (p.UserId != null && (ReportCatalog.All.FirstOrDefault(i => i.Kind == p.Kind)?.UsesUser ?? false))
+        {
+            using var db = _db.Create();
+            var name = db.Users.AsNoTracking().Where(u => u.Id == p.UserId).Select(u => u.FullName).FirstOrDefault();
+            r.Period = $"{r.Period}  ·  User: {name}";
+        }
         r.GeneratedAt = _clock.Now;
         return r;
     }
@@ -369,13 +375,13 @@ public sealed class ReportService
     // =====================================================================
     // Sales reports
     // =====================================================================
-    public ReportResult SalesRegister(DateTime from, DateTime to)
+    public ReportResult SalesRegister(DateTime from, DateTime to, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
         var end = DateRange.ToExclusive(to);
         var sales = db.Sales.AsNoTracking().Include(s => s.Customer).Include(s => s.User)
-            .Where(s => s.Date >= start && s.Date < end).OrderBy(s => s.Id).ToList();
+            .Where(s => s.Date >= start && s.Date < end && (userId == null || s.UserId == userId)).OrderBy(s => s.Id).ToList();
         var r = new ReportResult { Title = "Sales Register", Period = PeriodText(from, to) };
         var s = new ReportSection("Invoices", new ReportColumn("Invoice"), new ReportColumn("Date / time", ColKind.DateTime, Width: 1.3),
             new ReportColumn("Customer", Width: 1.6), new ReportColumn("User"), new ReportColumn("Gross", ColKind.Money, true),
@@ -408,15 +414,15 @@ public sealed class ReportService
         public decimal Margin => NetSales == 0 ? 0 : Math.Round(Profit / NetSales * 100, 2);
     }
 
-    private static List<ItemAgg> AggregateItems(PosDbContext db, DateTime start, DateTime end)
+    private static List<ItemAgg> AggregateItems(PosDbContext db, DateTime start, DateTime end, int? userId = null)
     {
         var conv = new UnitConverter(db);
-        var lines = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= start && l.Sale.Date < end)
+        var lines = db.SaleLines.AsNoTracking().Where(l => l.Sale!.Date >= start && l.Sale.Date < end && (userId == null || l.Sale.UserId == userId))
             .Select(l => new { l.ItemId, l.Qty, l.LineTotal, l.CostTotal, l.UnitSymbol, l.Sale!.Date }).ToList()
             .Select(l => new { l.ItemId, Qty = conv.ToCurrent(l.ItemId, l.Date, l.UnitSymbol, l.Qty), l.LineTotal, l.CostTotal }).ToList();
         var retRaw = db.SaleReturnLines.AsNoTracking()
-            .Join(db.SaleReturns, l => l.SaleReturnId, r => r.Id, (l, r) => new { l.ItemId, l.SaleLineId, l.Qty, l.LineTotal, l.CostTotal, r.Date })
-            .Where(x => x.Date >= start && x.Date < end).ToList();
+            .Join(db.SaleReturns, l => l.SaleReturnId, r => r.Id, (l, r) => new { l.ItemId, l.SaleLineId, l.Qty, l.LineTotal, l.CostTotal, r.Date, r.UserId })
+            .Where(x => x.Date >= start && x.Date < end && (userId == null || x.UserId == userId)).ToList();
         // A return is counted in the unit of the invoice line it came from.
         var lineIds = retRaw.Where(x => x.SaleLineId != null).Select(x => x.SaleLineId!.Value).Distinct().ToList();
         var origin = db.SaleLines.AsNoTracking().Where(l => lineIds.Contains(l.Id))
@@ -439,10 +445,10 @@ public sealed class ReportService
         }).ToList();
     }
 
-    public ReportResult ItemSales(DateTime from, DateTime to, int? categoryId)
+    public ReportResult ItemSales(DateTime from, DateTime to, int? categoryId, int? userId = null)
     {
         using var db = _db.Create();
-        var aggs = AggregateItems(db, DateRange.From(from), DateRange.ToExclusive(to));
+        var aggs = AggregateItems(db, DateRange.From(from), DateRange.ToExclusive(to), userId);
         if (categoryId != null)
         {
             var catName = db.Categories.Find(categoryId)?.Name;
@@ -466,10 +472,10 @@ public sealed class ReportService
         return r;
     }
 
-    public ReportResult CategorySales(DateTime from, DateTime to)
+    public ReportResult CategorySales(DateTime from, DateTime to, int? userId = null)
     {
         using var db = _db.Create();
-        var aggs = AggregateItems(db, DateRange.From(from), DateRange.ToExclusive(to));
+        var aggs = AggregateItems(db, DateRange.From(from), DateRange.ToExclusive(to), userId);
         var r = new ReportResult { Title = "Category-wise Sales & Profit", Period = PeriodText(from, to) };
         var s = new ReportSection("Categories", new ReportColumn("Category", Width: 2.5), new ReportColumn("Items", ColKind.Integer, true),
             new ReportColumn("Net sales", ColKind.Money, true), new ReportColumn("Cost", ColKind.Money, true),
@@ -485,13 +491,13 @@ public sealed class ReportService
         return r;
     }
 
-    public ReportResult SaleReturns(DateTime from, DateTime to)
+    public ReportResult SaleReturns(DateTime from, DateTime to, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
         var end = DateRange.ToExclusive(to);
         var rets = db.SaleReturns.AsNoTracking().Include(x => x.Sale).Include(x => x.Customer).Include(x => x.RefundAccount)
-            .Include(x => x.User).Include(x => x.Lines).Where(x => x.Date >= start && x.Date < end).OrderBy(x => x.Id).AsSplitQuery().ToList();
+            .Include(x => x.User).Include(x => x.Lines).Where(x => x.Date >= start && x.Date < end && (userId == null || x.UserId == userId)).OrderBy(x => x.Id).AsSplitQuery().ToList();
         var r = new ReportResult { Title = "Sales Returns", Period = PeriodText(from, to) };
         var s = new ReportSection("Returns", new ReportColumn("Return"), new ReportColumn("Date / time", ColKind.DateTime, Width: 1.3),
             new ReportColumn("Invoice"), new ReportColumn("Customer", Width: 1.5), new ReportColumn("Items", Width: 2.5),
@@ -871,12 +877,12 @@ public sealed class ReportService
         return r;
     }
 
-    public ReportResult Shifts(DateTime from, DateTime to)
+    public ReportResult Shifts(DateTime from, DateTime to, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
         var end = DateRange.ToExclusive(to);
-        var list = db.Shifts.AsNoTracking().Include(s => s.User).Where(s => s.OpenedAt >= start && s.OpenedAt < end).OrderBy(s => s.Id).ToList();
+        var list = db.Shifts.AsNoTracking().Include(s => s.User).Where(s => s.OpenedAt >= start && s.OpenedAt < end && (userId == null || s.UserId == userId)).OrderBy(s => s.Id).ToList();
         var ids = list.Select(x => x.Id).ToList();
         var sales = db.Sales.AsNoTracking().Where(s => s.ShiftId != null && ids.Contains(s.ShiftId.Value))
             .Select(s => new { s.ShiftId, s.Total }).ToList();

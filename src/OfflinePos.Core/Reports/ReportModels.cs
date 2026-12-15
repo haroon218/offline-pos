@@ -120,7 +120,7 @@ public enum ReportKind
 
 public sealed record ReportInfo(ReportKind Kind, string Name, string Group, string Description,
     bool UsesDateRange = true, bool SingleDate = false, bool NeedsItem = false, bool NeedsAccount = false,
-    bool NeedsParty = false, bool UsesCategory = false, bool NeedsDays = false);
+    bool NeedsParty = false, bool UsesCategory = false, bool NeedsDays = false, bool UsesUser = false);
 
 public static class ReportCatalog
 {
@@ -128,10 +128,10 @@ public static class ReportCatalog
     {
         new(ReportKind.DailyReport, "Daily Report", "Summary", "Complete day book: cash opening/closing, sales, profit, stock, expenses.", SingleDate: true),
         new(ReportKind.ProfitAndLoss, "Profit & Loss", "Summary", "Net sales, cost of goods, gross and net profit for any period."),
-        new(ReportKind.SalesRegister, "Sales Register", "Sales", "Every invoice with discount, cost, profit and payment."),
-        new(ReportKind.ItemSales, "Item-wise Sales & Profit", "Sales", "Quantity, sales, cost, profit and margin per item.", UsesCategory: true),
-        new(ReportKind.CategorySales, "Category-wise Sales & Profit", "Sales", "Sales and profit grouped by category."),
-        new(ReportKind.SaleReturns, "Sales Returns", "Sales", "All returns with refund method."),
+        new(ReportKind.SalesRegister, "Sales Register", "Sales", "Every invoice with discount, cost, profit and payment.", UsesUser: true),
+        new(ReportKind.ItemSales, "Item-wise Sales & Profit", "Sales", "Quantity, sales, cost, profit and margin per item.", UsesCategory: true, UsesUser: true),
+        new(ReportKind.CategorySales, "Category-wise Sales & Profit", "Sales", "Sales and profit grouped by category.", UsesUser: true),
+        new(ReportKind.SaleReturns, "Sales Returns", "Sales", "All returns with refund method.", UsesUser: true),
         new(ReportKind.Cashiers, "Sales by User", "Sales", "Invoices, sales and discounts per cashier."),
         new(ReportKind.StockSummary, "Stock Summary (Opening/Closing)", "Stock", "Opening, in, out and closing quantity and value per item.", UsesCategory: true),
         new(ReportKind.CurrentStock, "Current Stock & Valuation", "Stock", "On-hand quantity, average cost, stock value and sale value.", UsesDateRange: false, UsesCategory: true),
@@ -146,7 +146,7 @@ public static class ReportCatalog
         new(ReportKind.Receivables, "Customer Receivables", "Accounts", "What each customer owes.", UsesDateRange: false),
         new(ReportKind.Payables, "Supplier Payables", "Accounts", "What the shop owes each supplier.", UsesDateRange: false),
         new(ReportKind.PartyLedger, "Customer / Supplier Ledger", "Accounts", "Statement with opening and closing balance.", NeedsParty: true),
-        new(ReportKind.Shifts, "Shift Report", "Accounts", "Opening, expected and counted cash for each shift."),
+        new(ReportKind.Shifts, "Shift Report", "Accounts", "Opening, expected and counted cash for each shift.", UsesUser: true),
         new(ReportKind.AuditLog, "Audit Log", "System", "Logins, price changes, overrides and other sensitive actions."),
     };
 }
@@ -160,5 +160,7 @@ public sealed class ReportParameters
     public int? ItemId { get; set; }
     public int? AccountId { get; set; }
     public int? PartyId { get; set; }
+    /// <summary>Only this user's sales / returns / shifts (null = everyone).</summary>
+    public int? UserId { get; set; }
     public int Days { get; set; } = 60;
 }

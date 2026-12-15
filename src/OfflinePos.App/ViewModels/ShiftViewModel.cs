@@ -22,6 +22,12 @@ public sealed partial class ShiftViewModel : ViewModelBase
     [ObservableProperty] private string _headline = "";
     [ObservableProperty] private string _differenceText = "";
     [ObservableProperty] private bool _differenceNegative;
+    /// <summary>A shift is open but it belongs to another user.</summary>
+    [ObservableProperty] private bool _isOther;
+    [ObservableProperty] private bool _canClose;
+    [ObservableProperty] private string _statusText = "SHIFT CLOSED";
+    [ObservableProperty] private string _otherNote = "";
+    [ObservableProperty] private string _recentTitle = "Recent shifts";
 
     public ObservableCollection<SummaryLine> Lines { get; } = new();
     public ObservableCollection<Shift> Recent { get; } = new();
@@ -37,6 +43,12 @@ public sealed partial class ShiftViewModel : ViewModelBase
         Session.RefreshShift();
         var shift = Session.OpenShift;
         IsOpen = shift != null;
+        IsOther = shift != null && !Session.IsMyShift;
+        CanClose = shift != null && (Session.IsMyShift || Session.Can(Permission.CloseAnyShift));
+        StatusText = shift == null ? "SHIFT CLOSED" : IsOther ? "ANOTHER USER'S SHIFT" : "YOUR SHIFT IS OPEN";
+        OtherNote = IsOther
+            ? Loc.T($"To sell, count the cash in the drawer and take over. {Session.OtherShiftOwner}'s shift closes with your count and a new shift opens in your name.")
+            : "";
         Lines.Clear();
         CountedText = "";
         Notes = "";
@@ -50,7 +62,9 @@ public sealed partial class ShiftViewModel : ViewModelBase
         {
             var s = AppHost.Shifts.GetSummary(shift.Id);
             ExpectedCash = s.ExpectedCash;
-            Headline = Loc.T($"Shift opened by {s.Shift.User?.FullName} at {shift.OpenedAt:hh:mm tt, dd MMM}. {s.InvoiceCount} invoice(s).");
+            Headline = IsOther
+                ? Loc.T($"The shift of {s.Shift.User?.FullName} is open since {shift.OpenedAt:hh:mm tt, dd MMM}. {s.InvoiceCount} invoice(s).")
+                : Loc.T($"Your shift is open since {shift.OpenedAt:hh:mm tt, dd MMM}. {s.InvoiceCount} invoice(s).");
             Lines.Add(new SummaryLine("Opening cash", shift.OpeningCash));
             Lines.Add(new SummaryLine("+ Cash sales", s.CashSales));
             Lines.Add(new SummaryLine("+ Received from customers", s.CustomerReceipts));
@@ -66,7 +80,10 @@ public sealed partial class ShiftViewModel : ViewModelBase
             Lines.Add(new SummaryLine("Returns", s.Returns));
         }
         Recent.Clear();
-        foreach (var r in AppHost.Shifts.GetShifts(DateTime.Today.AddDays(-14), DateTime.Today)) Recent.Add(r);
+        // Cashiers see their own shifts; managers see everybody's.
+        var all = Session.Can(Permission.CloseAnyShift);
+        RecentTitle = all ? "Recent shifts" : "Your recent shifts";
+        foreach (var r in AppHost.Shifts.GetShifts(DateTime.Today.AddDays(-14), DateTime.Today, all ? null : Session.User?.Id)) Recent.Add(r);
         UpdateDifference();
     });
 
@@ -125,6 +142,30 @@ public sealed partial class ShiftViewModel : ViewModelBase
             Load();
             if (CanSeeDaily && Dialogs.Confirm("Shift closed. Open today's Daily Report?", "Shift closed", "Open report", "Not now"))
                 ReportWindow.Show(new ReportParameters { Kind = ReportKind.DailyReport, From = shift.OpenedAt.Date, To = shift.OpenedAt.Date });
+        });
+    }
+
+    [RelayCommand]
+    private void TakeOver()
+    {
+        if (string.IsNullOrWhiteSpace(CountedText))
+        {
+            Dialogs.Error("Count the cash in the drawer and enter the amount.");
+            return;
+        }
+        Try(() =>
+        {
+            var counted = Ui.ParseDecimal(CountedText, "Counted cash");
+            var owner = Session.OtherShiftOwner;
+            var diff = counted - ExpectedCash;
+            if (!Dialogs.Confirm($"Take over the shift of {owner} with {Ui.Money(counted)} counted in the drawer?" +
+                                 (diff == 0 ? "" : $"\n{(diff > 0 ? "Excess" : "Short")} of {Ui.Money(Math.Abs(diff))} will be recorded on {owner}'s shift."),
+                    "Take over shift", "Take over", "Cancel")) return;
+            AppHost.Shifts.TakeOver(Session.Actor, counted, Notes);
+            Session.RefreshShift();
+            try { AppHost.Backup.BackupNow("shift-close"); } catch (Exception ex) { Ui.LogError(ex); }
+            Dialogs.Success("The shift is now yours. You can start selling.");
+            Load();
         });
     }
 

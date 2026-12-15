@@ -234,6 +234,7 @@ public class DiscountTests
             Payments = { new() { AccountId = s.CashId, Amount = 70 } }
         };
         Assert.Throws<BusinessException>(() => s.Sales.CompleteSale(s.Cashier, req));
+        s.HandShiftTo(s.Admin);
         var r = s.Sales.CompleteSale(s.Admin, req);
         Assert.True(r.Sale.DiscountOverridden);
         Assert.Equal(70m, r.Sale.Total);
@@ -517,7 +518,7 @@ public class ReportTests
             var expected = s.Shifts.GetSummary(sh.Id).ExpectedCash;
             s.Shifts.Close(s.Admin, expected - 5, null);
             s.Clock.Now = s.Clock.Now.Date.AddDays(1).AddHours(9);
-            s.Shifts.Open(s.Admin, s.Shifts.SystemCash(), null);
+            s.Shifts.Open(s.Cashier, s.Shifts.SystemCash(), null);
         }
         return s;
     }

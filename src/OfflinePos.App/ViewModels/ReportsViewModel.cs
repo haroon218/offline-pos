@@ -16,6 +16,8 @@ public sealed partial class ReportsViewModel : ViewModelBase
     public IReadOnlyList<ReportInfo> Catalog { get; }
     public ObservableCollection<Choice> Categories { get; } = new();
     public ObservableCollection<Choice> Accounts { get; } = new();
+    public ObservableCollection<UserChoice> Users { get; } = new();
+    [ObservableProperty] private UserChoice? _user;
 
     [ObservableProperty] private ReportInfo? _selected;
     [ObservableProperty] private DateTime _from = DateTime.Today;
@@ -46,6 +48,10 @@ public sealed partial class ReportsViewModel : ViewModelBase
         Accounts.Clear();
         foreach (var a in AppHost.Accounts.GetAccounts(includeInactive: true)) Accounts.Add(new Choice(a.Id, a.Name));
         Account = Accounts.FirstOrDefault(a => a.Id == acc) ?? Accounts.FirstOrDefault();
+        var uid = User?.Id;
+        Users.Clear();
+        foreach (var u in UserChoice.Build()) Users.Add(u);
+        User = Users.FirstOrDefault(u => u.Id == uid) ?? Users.FirstOrDefault();
     }
 
     partial void OnSelectedChanged(ReportInfo? value) => Result = null;
@@ -103,6 +109,7 @@ public sealed partial class ReportsViewModel : ViewModelBase
             ItemId = Item?.Id,
             AccountId = Account?.Id,
             PartyId = Party?.Id,
+            UserId = info.UsesUser ? User?.Id : null,
             Days = Math.Max(1, Days)
         };
         var actor = Session.Actor;

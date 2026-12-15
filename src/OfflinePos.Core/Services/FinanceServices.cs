@@ -422,7 +422,24 @@ public sealed class ShiftService
         return s;
     }
 
-    public Shift Close(Actor actor, decimal countedCash, string? notes)
+    public Shift Close(Actor actor, decimal countedCash, string? notes) => Close(actor, countedCash, notes, false);
+
+    /// <summary>
+    /// Hand the drawer over: the cash is counted, the other user's shift is closed with that count
+    /// and a new shift opens in the actor's name with the same cash. Any user who can sell may do this,
+    /// so the next cashier is never stuck behind somebody else's shift.
+    /// </summary>
+    public Shift TakeOver(Actor actor, decimal countedCash, string? notes)
+    {
+        actor.Demand(Permission.Pos);
+        var current = GetOpenShift() ?? throw new BusinessException("No shift is open. Open a new shift instead.");
+        if (current.UserId == actor.UserId) throw new BusinessException("This shift is already yours.");
+        var from = current.User?.FullName ?? "";
+        Close(actor, countedCash, string.IsNullOrWhiteSpace(notes) ? $"Handed over to {actor.Name}" : $"Handed over to {actor.Name}: {notes.Trim()}", true);
+        return Open(actor, countedCash, $"Taken over from {from}");
+    }
+
+    private Shift Close(Actor actor, decimal countedCash, string? notes, bool handover)
     {
         actor.Demand(Permission.Pos);
         countedCash = Money.Round(countedCash);
@@ -430,8 +447,8 @@ public sealed class ShiftService
         using var db = _db.Create();
         var open = db.Shifts.AsNoTracking().FirstOrDefault(s => s.Status == ShiftStatus.Open)
                    ?? throw new BusinessException("No shift is open.");
-        if (open.UserId != actor.UserId && !actor.Can(Permission.CloseAnyShift))
-            throw new BusinessException("Only the cashier who opened this shift or a manager can close it.");
+        if (open.UserId != actor.UserId && !handover && !actor.Can(Permission.CloseAnyShift))
+            throw new BusinessException("Only the cashier who opened this shift or a manager can close it. You can take it over instead.");
         var summary = GetSummary(open.Id);
         return Ledger.InTransaction(db, () =>
         {
@@ -449,17 +466,17 @@ public sealed class ShiftService
             shift.ClosedByUserId = actor.UserId;
             shift.Status = ShiftStatus.Closed;
             if (!string.IsNullOrWhiteSpace(notes)) shift.Notes = string.IsNullOrEmpty(shift.Notes) ? notes.Trim() : shift.Notes + " | " + notes.Trim();
-            Ledger.Audit(db, actor.UserId, "ShiftClose", $"Expected {summary.ExpectedCash:N2}, counted {countedCash:N2}, diff {diff:N2}", now);
+            Ledger.Audit(db, actor.UserId, handover ? "ShiftHandover" : "ShiftClose", $"Shift #{shift.Id}: expected {summary.ExpectedCash:N2}, counted {countedCash:N2}, diff {diff:N2}", now);
             return shift;
         });
     }
 
-    public List<Shift> GetShifts(DateTime from, DateTime to)
+    public List<Shift> GetShifts(DateTime from, DateTime to, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
         var end = DateRange.ToExclusive(to);
         return db.Shifts.AsNoTracking().Include(s => s.User)
-            .Where(s => s.OpenedAt >= start && s.OpenedAt < end).OrderByDescending(s => s.Id).ToList();
+            .Where(s => s.OpenedAt >= start && s.OpenedAt < end && (userId == null || s.UserId == userId)).OrderByDescending(s => s.Id).ToList();
     }
 }

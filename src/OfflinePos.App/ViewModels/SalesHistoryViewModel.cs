@@ -9,6 +9,19 @@ using OfflinePos.Core.Domain;
 
 namespace OfflinePos.App.ViewModels;
 
+/// <summary>An entry of a "which user" filter; Id null = all users.</summary>
+public sealed record UserChoice(int? Id, string Name)
+{
+    public override string ToString() => Name;
+
+    public static List<UserChoice> Build()
+    {
+        var list = new List<UserChoice> { new(null, Loc.T("All users")) };
+        list.AddRange(AppHost.Users.GetUsers().OrderBy(u => u.FullName).Select(u => new UserChoice(u.Id, u.FullName)));
+        return list;
+    }
+}
+
 public sealed partial class SalesHistoryViewModel : ViewModelBase
 {
     [ObservableProperty] private DateTime _from = DateTime.Today;
@@ -26,6 +39,24 @@ public sealed partial class SalesHistoryViewModel : ViewModelBase
     public ObservableCollection<SaleReturn> Returns { get; } = new();
     public bool CanReturn => Session.Can(Permission.SaleReturn);
     public bool ShowProfit => Session.Can(Permission.ViewCostAndProfit);
+    /// <summary>Managers can look at every user's sales; a cashier only sees their own.</summary>
+    public bool CanSeeAllUsers => Session.Can(Permission.ViewReports);
+    public List<UserChoice> UserChoices { get; } = new();
+    [ObservableProperty] private UserChoice? _userFilter;
+    public string ScopeText => CanSeeAllUsers ? "" : Loc.T("Showing only your own sales and returns.");
+
+    public SalesHistoryViewModel()
+    {
+        if (CanSeeAllUsers)
+        {
+            Try(() => UserChoices.AddRange(UserChoice.Build()));
+            _userFilter = UserChoices.FirstOrDefault();
+        }
+    }
+
+    private int? UserScope => CanSeeAllUsers ? UserFilter?.Id : Session.User?.Id;
+
+    partial void OnUserFilterChanged(UserChoice? value) => Load();
 
     public override void OnActivated() => Load();
 
@@ -53,10 +84,13 @@ public sealed partial class SalesHistoryViewModel : ViewModelBase
             }
             // Scanned item → every invoice that contains it (all dates), to find the customer's order.
             var item = text.Length > 0 ? AppHost.Catalog.FindByScan(text) : null;
-            var list = item != null ? AppHost.Sales.SearchByItem(item.Id) : AppHost.Sales.Search(From, To, text);
+            var scope = UserScope;
+            var list = item != null
+                ? AppHost.Sales.SearchByItem(item.Id).Where(s => scope == null || s.UserId == scope).ToList()
+                : AppHost.Sales.Search(From, To, text, userId: scope);
             if (item != null) ItemFilterText = Loc.T($"Invoices that contain {item.Name} ({item.Code}) — all dates");
             foreach (var s in list) Sales.Add(s);
-            foreach (var r in AppHost.Sales.SearchReturns(From, To)) Returns.Add(r);
+            foreach (var r in AppHost.Sales.SearchReturns(From, To, scope)) Returns.Add(r);
             TotalSales = Sales.Sum(s => s.Total);
             TotalReturns = Returns.Sum(r => r.Total);
             Count = Sales.Count;

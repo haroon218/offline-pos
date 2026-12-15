@@ -311,6 +311,35 @@ public static class SmokeTest
                 });
             }
 
+            // Another user's shift: the POS must refuse to sell until this user takes it over.
+            Step("shift of another user", () =>
+            {
+                var u = AppHost.Users.SaveUser(actor, new User { Username = "counter2", FullName = "Bilal Counter", Role = Role.Cashier, IsActive = true }, "1234");
+                var other = new Core.Common.Actor(u.Id, Role.Cashier, u.FullName);
+                AppHost.Shifts.TakeOver(other, AppHost.Shifts.GetSummary(AppHost.Shifts.GetOpenShift()!.Id).ExpectedCash, null);
+                AppHost.Session.RefreshShift();
+                main.Navigate("pos");
+                Pump(500);
+                if (main.Current is PosViewModel pos && pos.ShiftOpen) Errors.Add("[other shift] POS allows selling on another user's shift");
+                Shot(Application.Current.MainWindow, "page pos other user shift");
+                main.Navigate("shift");
+                Pump(700);
+                if (main.Current is ShiftViewModel sv)
+                {
+                    if (!sv.IsOther) Errors.Add("[other shift] shift page does not show the other user's shift");
+                    Shot(Application.Current.MainWindow, "page shift other user");
+                    // Confirmation dialogs answer "no" in headless runs, so take over through the service like the button does.
+                    AppHost.Shifts.TakeOver(actor, sv.ExpectedCash, null);
+                    AppHost.Session.RefreshShift();
+                    sv.LoadCommand.Execute(null);
+                    if (sv.IsOther || !sv.CanClose) Errors.Add("[other shift] shift page did not update after take over");
+                }
+                if (!AppHost.Session.IsMyShift) Errors.Add("[other shift] take over did not give the shift back");
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is PosViewModel pos2 && !pos2.ShiftOpen) Errors.Add("[other shift] POS still blocked after take over");
+            }, 600);
+
             // Pages with tabs / modes
             Step("sales page returns tab", () =>
             {

@@ -105,6 +105,7 @@ public class ImportTests
         Assert.Equal(185000m, s.Parties.GetParties(PartyType.Supplier).Single().Balance);
 
         // Imported stock sells like any other.
+        s.HandShiftTo(s.Admin);
         s.CashSale(s.Admin, (filter.Id, 2));
         Assert.Equal(38m, s.Catalog.GetItem(filter.Id)!.StockQty);
         Assert.Empty(s.Integrity.Check());
@@ -155,6 +156,7 @@ public class ImportTests
         var first = FillTemplate(s, wb => Row(wb.Worksheet("Items"), 2, "FL01", "Oil Filter", 850, 620, 40, "pcs", "Filters"));
         s.Import.Import(s.Admin, s.Import.Read(first));
         var id = s.Catalog.GetItems().Single().Id;
+        s.HandShiftTo(s.Admin);
         s.CashSale(s.Admin, (id, 5));
 
         var second = FillTemplate(s, wb =>

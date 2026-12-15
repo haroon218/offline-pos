@@ -1332,3 +1332,29 @@ Purchases & returns	خریداری اور واپسی
 Rent, bills, tea…	کرایہ، بل، چائے…
 Profit, stock, ledgers	منافع، اسٹاک، کھاتے
 Send damaged, wrong or extra goods back. Stock goes down; the supplier pays back or it comes off what you owe.	خراب، غلط یا زائد مال واپس بھیجیں۔ اسٹاک کم ہو گا؛ سپلائر رقم واپس کرے گا یا آپ کے بقایا میں سے کٹ جائے گی۔
+Your shift since {0}	آپ کی شفٹ {0} سے
+Shift of {0} is open	{0} کی شفٹ کھلی ہے
+Take over shift	شفٹ سنبھالیں
+Take over	سنبھالیں
+The shift is open in the name of {0}. Take over the shift to start selling.	شفٹ {0} کے نام پر کھلی ہے۔ فروخت شروع کرنے کے لیے شفٹ سنبھالیں۔
+YOUR SHIFT IS OPEN	آپ کی شفٹ کھلی ہے
+ANOTHER USER'S SHIFT	دوسرے صارف کی شفٹ
+SHIFT CLOSED	شفٹ بند
+To sell, count the cash in the drawer and take over. {0}'s shift closes with your count and a new shift opens in your name.	فروخت کے لیے دراز میں نقد گنیں اور شفٹ سنبھالیں۔ {0} کی شفٹ آپ کی گنتی کے ساتھ بند ہوگی اور نئی شفٹ آپ کے نام پر کھلے گی۔
+The shift of {0} is open since {1}. {2} invoice(s).	{0} کی شفٹ {1} سے کھلی ہے۔ {2} انوائس۔
+Your shift is open since {0}. {1} invoice(s).	آپ کی شفٹ {0} سے کھلی ہے۔ {1} انوائس۔
+Close this shift (manager)	یہ شفٹ بند کریں (منیجر)
+Your recent shifts	آپ کی حالیہ شفٹیں
+Take over the shift of {0} with {1} counted in the drawer?	دراز میں {1} گن کر {0} کی شفٹ سنبھالیں؟
+Excess of {0} will be recorded on {1}'s shift.	{0} زیادہ {1} کی شفٹ میں درج ہوگا۔
+Short of {0} will be recorded on {1}'s shift.	{0} کم {1} کی شفٹ میں درج ہوگا۔
+The shift is now yours. You can start selling.	شفٹ اب آپ کی ہے۔ آپ فروخت شروع کر سکتے ہیں۔
+All users	تمام صارفین
+Showing only your own sales and returns.	صرف آپ کی اپنی فروخت اور واپسیاں دکھائی جا رہی ہیں۔
+Only this user's sales, returns and shifts	صرف اس صارف کی فروخت، واپسیاں اور شفٹیں
+Your shift is still open. You can close the shift from "Shift / Day Close" to count the cash.\n\nExit anyway?	آپ کی شفٹ ابھی کھلی ہے۔ نقد گننے کے لیے "شفٹ / دن بند" سے شفٹ بند کریں۔\n\nپھر بھی باہر نکلیں؟
+Only the cashier who opened this shift or a manager can close it. You can take it over instead.	یہ شفٹ صرف اسے کھولنے والا کیشیئر یا منیجر بند کر سکتا ہے۔ آپ اسے سنبھال سکتے ہیں۔
+No shift is open. Open a new shift instead.	کوئی شفٹ کھلی نہیں۔ نئی شفٹ کھولیں۔
+This shift is already yours.	یہ شفٹ پہلے سے آپ کی ہے۔
+Handed over to {0}	{0} کے حوالے کی گئی
+Taken over from {0}	{0} سے سنبھالی گئی

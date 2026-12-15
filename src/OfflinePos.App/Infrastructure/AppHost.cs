@@ -95,5 +95,17 @@ public sealed partial class Session : ObservableObject
         Logo = Branding.ScreenLogo();
     }
 
-    public void RefreshShift() => OpenShift = AppHost.Shifts.GetOpenShift();
+    public void RefreshShift()
+    {
+        OpenShift = AppHost.Shifts.GetOpenShift();
+        OnPropertyChanged(nameof(IsMyShift));
+    }
+
+    /// <summary>True when the open shift belongs to the signed-in user (only they can sell on it).</summary>
+    public bool IsMyShift => OpenShift != null && User != null && OpenShift.UserId == User.Id;
+
+    /// <summary>The name of the user whose shift is open, when it is somebody else's.</summary>
+    public string? OtherShiftOwner => OpenShift != null && !IsMyShift ? OpenShift.User?.FullName ?? "" : null;
+
+    partial void OnUserChanged(User? value) => OnPropertyChanged(nameof(IsMyShift));
 }

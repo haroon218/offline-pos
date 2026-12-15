@@ -36,6 +36,12 @@
                     </TextBox>
                     <Button Content="Search" Style="{StaticResource Btn.Dark}" Margin="10,0,0,0" Command="{Binding LoadCommand}" />
                     <Button Content="Today" Style="{StaticResource Btn.Ghost}" Margin="4,0,0,0" Command="{Binding TodayCommand}" />
+                    <StackPanel Orientation="Horizontal" Margin="14,0,0,0" Visibility="{Binding CanSeeAllUsers, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="User" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="0,0,8,0" />
+                        <ComboBox ItemsSource="{Binding UserChoices}" SelectedItem="{Binding UserFilter}" Width="170" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding ScopeText}" VerticalAlignment="Center" Style="{StaticResource Text.Muted}" Margin="14,0,0,0"
+                               Visibility="{Binding CanSeeAllUsers, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}" />
                 </WrapPanel>
             </DockPanel>
         </Border>

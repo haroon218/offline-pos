@@ -65,8 +65,8 @@ public partial class MainWindow : Window
             e.Cancel = true;
             return;
         }
-        if (AppHost.Session.OpenShift != null && AppHost.Session.Can(Core.Common.Permission.Pos) &&
-            !Dialogs.Confirm("A shift is still open. You can close the shift from \"Shift / Day Close\" to count the cash.\n\nExit anyway?", "Shift still open", "Exit", "Stay"))
+        if (AppHost.Session.IsMyShift &&
+            !Dialogs.Confirm("Your shift is still open. You can close the shift from \"Shift / Day Close\" to count the cash.\n\nExit anyway?", "Shift still open", "Exit", "Stay"))
         {
             e.Cancel = true;
         }

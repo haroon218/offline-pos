@@ -105,6 +105,14 @@ internal static class Ledger
     public static int? OpenShiftId(PosDbContext db) =>
         db.Shifts.Where(s => s.Status == ShiftStatus.Open).Select(s => (int?)s.Id).FirstOrDefault();
 
+    /// <summary>The open shift with the name of the user it belongs to, or null.</summary>
+    public static (int Id, int UserId, string UserName)? OpenShiftOwner(PosDbContext db)
+    {
+        var x = db.Shifts.Where(s => s.Status == ShiftStatus.Open)
+            .Select(s => new { s.Id, s.UserId, Name = s.User != null ? s.User.FullName : "" }).FirstOrDefault();
+        return x == null ? null : (x.Id, x.UserId, x.Name);
+    }
+
     public static PaymentAccount CashAccount(PosDbContext db) =>
         db.Accounts.FirstOrDefault(a => a.IsSystem) ?? throw new BusinessException("Cash account is missing.");
 

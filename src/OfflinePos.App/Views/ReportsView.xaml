@@ -77,6 +77,8 @@
                             </StackPanel>
                             <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Name" Width="190" Margin="0,0,16,8"
                                       Visibility="{Binding Selected.UsesCategory, Converter={StaticResource BoolToVis}}" />
+                            <ComboBox ItemsSource="{Binding Users}" SelectedItem="{Binding User}" Width="190" Margin="0,0,16,8" ToolTip="Only this user's sales, returns and shifts"
+                                      Visibility="{Binding Selected.UsesUser, Converter={StaticResource BoolToVis}}" />
                             <ComboBox ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" DisplayMemberPath="Name" Width="190" Margin="0,0,16,8"
                                       Visibility="{Binding Selected.NeedsAccount, Converter={StaticResource BoolToVis}}" />
                             <Button Style="{StaticResource Btn}" Content="{Binding ItemText}" Command="{Binding ChooseItemCommand}" Margin="0,0,16,8"

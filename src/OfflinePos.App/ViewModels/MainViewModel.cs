@@ -65,7 +65,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _timer.Tick += (_, _) => Tick();
         _timer.Start();
         Tick();
-        Session.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Session.OpenShift)) UpdateShift(); };
+        Session.PropertyChanged += (_, e) => { if (e.PropertyName is nameof(Session.OpenShift) or nameof(Session.User)) UpdateShift(); };
         UpdateShift();
         Navigate(Session.Can(Permission.ViewReports) ? "dashboard" : "pos");
     }
@@ -75,8 +75,10 @@ public sealed partial class MainViewModel : ViewModelBase
     private void UpdateShift()
     {
         var s = Session.OpenShift;
-        ShiftOpen = s != null;
-        ShiftText = s == null ? "No shift open" : $"Shift open since {s.OpenedAt:hh:mm tt}";
+        ShiftOpen = Session.IsMyShift;
+        ShiftText = s == null ? Loc.T("No shift open")
+            : Session.IsMyShift ? Loc.T($"Your shift since {s.OpenedAt:hh:mm tt}")
+            : Loc.T($"Shift of {Session.OtherShiftOwner} is open");
     }
 
     partial void OnSelectedChanged(NavItem? oldValue, NavItem? newValue)

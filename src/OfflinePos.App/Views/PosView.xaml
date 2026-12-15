@@ -173,7 +173,7 @@
                     </Style>
                 </Border.Style>
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Open shift" Style="{StaticResource Btn}" Height="30" MinHeight="30"
+                    <Button DockPanel.Dock="Right" Content="{Binding ShiftButtonText}" Style="{StaticResource Btn}" Height="30" MinHeight="30"
                             Command="{Binding OpenShiftCommand}" Visibility="{Binding ShiftOpen, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}" />
                     <TextBlock Text="{Binding Banner}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
                 </DockPanel>

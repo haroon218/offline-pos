@@ -106,6 +106,7 @@ public sealed partial class PosViewModel : ViewModelBase
 
     [ObservableProperty] private Sale? _lastSale;
     [ObservableProperty] private bool _shiftOpen;
+    [ObservableProperty] private string _shiftButtonText = "Open shift";
 
     public bool HasItems => Lines.Count > 0;
     public bool IsAdmin => Session.Can(Permission.OverrideDiscount);
@@ -147,11 +148,15 @@ public sealed partial class PosViewModel : ViewModelBase
     public override void OnActivated()
     {
         Session.RefreshShift();
-        ShiftOpen = Session.OpenShift != null || !Session.SettingBool(SettingKeys.RequireShiftForSales);
+        var requireShift = !string.Equals(Session.Setting(SettingKeys.RequireShiftForSales), "false", StringComparison.OrdinalIgnoreCase);
+        ShiftOpen = Session.IsMyShift || !requireShift;
+        ShiftButtonText = Session.OpenShift == null ? "Open shift" : "Take over shift";
         ReloadItems();
         if (!ShiftOpen)
         {
-            ShowBanner("No shift is open. Open a shift to start selling (Shift / Day Close).", BannerKind.Warning);
+            ShowBanner(Session.OpenShift == null
+                ? "No shift is open. Open a shift to start selling (Shift / Day Close)."
+                : $"The shift is open in the name of {Session.OtherShiftOwner}. Take over the shift to start selling.", BannerKind.Warning);
             _shiftBanner = true;
         }
         else if (_shiftBanner || (Banner != null && BannerKind is BannerKind.Warning or BannerKind.Error && !HasItems))
@@ -323,7 +328,7 @@ public sealed partial class PosViewModel : ViewModelBase
         IsSearchOpen = false;
         if (!ShiftOpen)
         {
-            ShowBanner("Open a shift before selling.", BannerKind.Error);
+            ShowBanner(Session.OpenShift == null ? "Open a shift before selling." : $"The shift is open in the name of {Session.OtherShiftOwner}. Take over the shift to start selling.", BannerKind.Error);
             RequestFocus();
             return;
         }

@@ -18,6 +18,7 @@ public class DocumentTests
         var supplier = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Supplier, Name = "Lahore Spares" });
         var customer = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Customer, Name = "Bashir Tractors", CreditLimit = 50000 });
 
+        s.HandShiftTo(s.Admin);
         var sale = s.Sales.CompleteSale(s.Admin, new SaleRequest { CustomerId = customer.Id, Lines = { new SaleLineRequest { ItemId = item.Id, Qty = 2 } } }).Sale;
         var line = s.Sales.GetSale(sale.Id)!.Lines.Single();
         var ret = s.Sales.ReturnSale(s.Admin, new SaleReturnRequest { SaleId = sale.Id, Lines = { new SaleReturnLineRequest { SaleLineId = line.Id, ItemId = item.Id, Qty = 1 } }, RefundAmount = 0 });
@@ -56,6 +57,7 @@ public class DocumentTests
         var docs = new DocumentService(s.Db);
         var item = s.NewItem("Fuel pump", 9000, openingQty: 5, cost: 6500);
         var customer = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Customer, Name = "Haji Rafiq", Phone = "0300-1112223", CreditLimit = 100000 }, 2000);
+        s.HandShiftTo(s.Admin);
         s.Sales.CompleteSale(s.Admin, new SaleRequest { CustomerId = customer.Id, Lines = { new SaleLineRequest { ItemId = item.Id, Qty = 1 } } }); // 9,000 on credit → owes 11,000
 
         var first = s.Parties.ReceiveFromCustomer(s.Admin, customer.Id, s.BankId, 5000, "Meezan slip 4471");

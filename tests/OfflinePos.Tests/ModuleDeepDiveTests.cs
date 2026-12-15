@@ -63,6 +63,7 @@ public class ModuleDeepDiveTests
     {
         using var s = new TestShop();
         var item = s.NewItem("Old model filter", 500, 5, 300);
+        s.HandShiftTo(s.Admin);
         s.CashSale(s.Admin, (item.Id, 1));
         var input = new ItemInput
         {
