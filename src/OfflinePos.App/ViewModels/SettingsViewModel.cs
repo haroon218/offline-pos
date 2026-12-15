@@ -25,6 +25,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private string _receiptWidth = "80";
     [ObservableProperty] private bool _autoPrintReceipt;
     [ObservableProperty] private string? _labelPrinter;
+    [ObservableProperty] private bool _cashDrawer;
     [ObservableProperty] private string _labelWidth = "38";
     [ObservableProperty] private string _labelHeight = "25";
     [ObservableProperty] private string _backupFolder = "";
@@ -80,6 +81,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         CurrencySymbol = G(SettingKeys.CurrencySymbol);
         ReceiptWidth = G(SettingKeys.ReceiptWidthMm) == "58" ? "58" : "80";
         AutoPrintReceipt = G(SettingKeys.AutoPrintReceipt) == "true";
+        CashDrawer = G(SettingKeys.CashDrawer) == "on";
         LabelWidth = G(SettingKeys.LabelWidthMm);
         LabelHeight = G(SettingKeys.LabelHeightMm);
         BackupFolder = G(SettingKeys.BackupFolder);
@@ -139,6 +141,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
                 [SettingKeys.ReceiptPrinter] = ReceiptPrinter == NoPrinter || ReceiptPrinter == null ? "" : ReceiptPrinter,
                 [SettingKeys.ReceiptWidthMm] = ReceiptWidth,
                 [SettingKeys.AutoPrintReceipt] = AutoPrintReceipt ? "true" : "false",
+                [SettingKeys.CashDrawer] = CashDrawer ? "on" : "off",
                 [SettingKeys.LabelPrinter] = LabelPrinter == NoPrinter || LabelPrinter == null ? "" : LabelPrinter,
                 [SettingKeys.LabelWidthMm] = lw.ToString(),
                 [SettingKeys.LabelHeightMm] = lh.ToString(),
@@ -210,6 +213,13 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     [RelayCommand]
     private void TestReceipt() => Try(() => PrintService.PrintReceipt(SampleSale()));
+
+    [RelayCommand]
+    private void TestDrawer() => Try(() =>
+    {
+        Infrastructure.CashDrawer.Test(ReceiptPrinter == NoPrinter ? null : ReceiptPrinter);
+        Dialogs.Success("The open command was sent. If the drawer did not open, check that its cable is in the printer's drawer port and the printer is on.");
+    });
 
     [RelayCommand]
     private void BackupNow()

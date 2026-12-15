@@ -134,6 +134,7 @@ public partial class SaleDetailWindow : Window
         try
         {
             var ret = AppHost.Sales.ReturnSale(AppHost.Session.Actor, req);
+            CashDrawer.ForCash(ret.RefundAccountId, ret.RefundAmount);
             Dialogs.Success($"Return {ret.ReturnNo} saved. " + (ret.RefundAmount > 0 ? $"Give back {Ui.Money(ret.RefundAmount)}." : $"{Ui.Money(ret.CreditAmount)} deducted from the customer's balance."));
             DialogResult = true;
         }

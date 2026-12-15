@@ -46,7 +46,9 @@ public enum Permission
     ManageUsers,
     ManageSettings,
     OverrideDiscount,
-    CloseAnyShift
+    CloseAnyShift,
+    /// <summary>Open the cash drawer without a sale (for change, counting). Every opening is logged.</summary>
+    OpenDrawer
 }
 
 public static class Permissions
@@ -60,7 +62,7 @@ public static class Permissions
     {
         Permission.SaleReturn, Permission.ManageItems, Permission.ManagePurchases, Permission.AdjustStock,
         Permission.ManageParties, Permission.ManageExpenses, Permission.ManageAccounts, Permission.ViewReports,
-        Permission.ViewCostAndProfit, Permission.CloseAnyShift
+        Permission.ViewCostAndProfit, Permission.CloseAnyShift, Permission.OpenDrawer
     };
 
     public static bool Allows(Role role, Permission p) => role switch

@@ -185,6 +185,8 @@ public static class SettingKeys
     public const string InvoicePaper = "InvoicePaper";
     /// <summary>Optional tax registration (NTN / STRN) shown on invoices.</summary>
     public const string ShopTaxNo = "ShopTaxNo";
+    /// <summary>"off" or "on": open the cash drawer (connected to the receipt printer) for cash in/out.</summary>
+    public const string CashDrawer = "CashDrawer";
 
     public static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<string, string>
     {
@@ -198,6 +200,7 @@ public static class SettingKeys
         [ReceiptCode] = "barcode",
         [InvoicePaper] = "receipt",
         [ShopTaxNo] = "",
+        [CashDrawer] = "off",
         [CurrencySymbol] = "Rs",
         [ReceiptPrinter] = "",
         [ReceiptWidthMm] = "80",

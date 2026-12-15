@@ -1164,3 +1164,11 @@ of	از
 Good morning	صبح بخیر
 Good afternoon	سلام
 Good evening	شام بخیر
+Open drawer	دراز کھولیں
+Test drawer	دراز چیک کریں
+CASH DRAWER	کیش دراز
+Reason (for example: change for the customer)	وجہ (مثلاً گاہک کو کھلے پیسے)
+Open the cash drawer for cash sales, refunds and payments	نقد سیل، واپسی اور ادائیگی پر کیش دراز کھولیں
+The drawer cable goes into the receipt printer's drawer port. If the printer driver also opens the drawer, turn that off.	دراز کی تار رسید پرنٹر کے دراز والے پورٹ میں لگتی ہے۔ اگر پرنٹر ڈرائیور بھی دراز کھولتا ہے تو اسے بند کر دیں۔
+The open command was sent. If the drawer did not open, check that its cable is in the printer's drawer port and the printer is on.	کھولنے کا حکم بھیج دیا گیا۔ اگر دراز نہیں کھلا تو دیکھیں کہ تار پرنٹر کے دراز پورٹ میں لگی ہو اور پرنٹر آن ہو۔
+Open the cash drawer without a sale. Every opening is recorded.	سیل کے بغیر کیش دراز کھولیں۔ ہر بار کھولنا ریکارڈ ہوتا ہے۔

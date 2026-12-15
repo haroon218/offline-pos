@@ -52,6 +52,14 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 
 More in [docs/screenshots](docs/screenshots).
 
+## Cash drawer
+
+1. Plug the drawer's cable (RJ11/RJ12) into the **DK / Cash Drawer** port on the back of the receipt printer.
+2. In **Settings → Printers**, choose the receipt printer, tick **Open the cash drawer for cash sales, refunds and payments**, then press **Test drawer**.
+3. If the printer driver has its own "open drawer" option, turn it off, so the drawer doesn't open twice.
+
+The drawer opens by itself for cash sales (and whenever change is given), cash refunds and cash payments to or from customers and suppliers. Card, bank and credit sales do not open it. Admin and manager see an **Open drawer** button on the POS. It asks for a reason, and every opening is recorded in the **Audit log** report. Cashiers cannot open the drawer without a sale.
+
 ## Requirements
 
 - Windows 10 or 11, 64-bit. A Core i3 with 4 GB RAM is enough.

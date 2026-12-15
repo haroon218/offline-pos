@@ -103,6 +103,7 @@ public sealed partial class PartiesViewModel : ViewModelBase
                 var t = IsCustomer
                     ? AppHost.Parties.ReceiveFromCustomer(Session.Actor, p.Id, acc.Id, amt, note.Text)
                     : AppHost.Parties.PaySupplier(Session.Actor, p.Id, acc.Id, amt, note.Text);
+                CashDrawer.ForCash(acc.Id, amt);
                 Dialogs.Success($"{t.RefNo}: {Ui.Money(amt)} {(IsCustomer ? "received from" : "paid to")} {p.Name}.");
             }))
             Load();

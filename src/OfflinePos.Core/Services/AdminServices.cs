@@ -220,7 +220,27 @@ public sealed class AuditService
 {
     private readonly Database _db;
 
-    public AuditService(Database db) => _db = db;
+    private readonly IClock _clock;
+
+    public AuditService(Database db, IClock? clock = null)
+    {
+        _db = db;
+        _clock = clock ?? new SystemClock();
+    }
+
+    /// <summary>Opens the cash drawer by hand (no sale). Checks the permission and records who did it and why.</summary>
+    public void LogDrawerOpen(Actor actor, string? reason)
+    {
+        actor.Demand(Permission.OpenDrawer);
+        Log(actor, CashDrawerRules.ManualOpenAction, string.IsNullOrWhiteSpace(reason) ? "No reason given" : reason.Trim());
+    }
+
+    public void Log(Actor? actor, string action, string? details)
+    {
+        using var db = _db.Create();
+        Ledger.Audit(db, actor?.UserId, action, details, _clock.Now);
+        db.SaveChanges();
+    }
 
     public List<(AuditLog Log, string User)> Get(DateTime from, DateTime to)
     {

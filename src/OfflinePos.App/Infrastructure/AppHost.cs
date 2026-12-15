@@ -55,7 +55,7 @@ public static class AppHost
         Integrity = new IntegrityService(Db, Clock);
         Reports = new ReportService(Db, Clock);
         Backup = new BackupService(Db, Settings, Clock);
-        Audit = new AuditService(Db);
+        Audit = new AuditService(Db, Clock);
         Import = new ImportService(Db, Catalog, Parties);
         Session.RefreshSettings();
     }

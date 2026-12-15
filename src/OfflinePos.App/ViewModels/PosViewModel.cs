@@ -92,6 +92,22 @@ public sealed partial class PosViewModel : ViewModelBase
 
     public bool HasItems => Lines.Count > 0;
     public bool IsAdmin => Session.Can(Permission.OverrideDiscount);
+
+    /// <summary>The "Open drawer" button shows only for admin and manager, and only when a cash drawer is set up.</summary>
+    public bool CanOpenDrawer => Session.Can(Permission.OpenDrawer) && CashDrawer.Enabled;
+
+    [RelayCommand]
+    private void OpenDrawer()
+    {
+        var reason = Dialogs.PromptText(Loc.T("Open drawer"), Loc.T("Reason (for example: change for the customer)"));
+        if (reason == null) return;
+        try
+        {
+            AppHost.Audit.LogDrawerOpen(Session.Actor, reason);
+            CashDrawer.OpenNow();
+        }
+        catch (Exception ex) { Dialogs.Exception(ex); }
+    }
     public string CustomerName => Customer?.Name ?? "Walk-in customer";
     public string? CustomerInfo => Customer == null ? "Cash sale" :
         $"{Customer.Phone}  ·  Balance {Customer.Balance:N2}" + (Customer.CreditLimit > 0 ? $" / limit {Customer.CreditLimit:N2}" : "");
@@ -637,6 +653,7 @@ public sealed partial class PosViewModel : ViewModelBase
         }
 
         var sale = AppHost.Sales.GetSale(result.Sale.Id)!;
+        CashDrawer.ForSale(sale);
         LastSale = sale;
         ResetCart();
         ReloadItems();

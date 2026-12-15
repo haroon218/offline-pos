@@ -87,6 +87,7 @@ public sealed partial class ExpensesViewModel : ViewModelBase
                 if (amt > a.Balance && !Dialogs.Confirm($"{a.Name} has only {Ui.Money(a.Balance)}. Record this expense anyway? The balance will go negative."))
                     throw new OperationCanceledException();
                 AppHost.Expenses.AddExpense(Session.Actor, c.Id, a.Id, amt, desc.Text);
+                CashDrawer.ForCash(a.Id, amt);
             }))
             Load();
     }

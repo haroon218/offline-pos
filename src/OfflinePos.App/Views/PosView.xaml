@@ -150,6 +150,10 @@
                             </Border>
                         </StackPanel>
                     </Button>
+                    <Button Style="{StaticResource PosAction}" Command="{Binding OpenDrawerCommand}" ToolTip="Open the cash drawer without a sale. Every opening is recorded."
+                            Visibility="{Binding CanOpenDrawer, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8C7;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Open drawer" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PosAction}" Command="{Binding ClearBillCommand}" ToolTip="Start again" Foreground="{StaticResource Brush.Danger}" Margin="0">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE894;" Style="{StaticResource Text.Icon}" /><TextBlock Text="Clear bill" Margin="8,0,0,0" /></StackPanel>
                     </Button>
