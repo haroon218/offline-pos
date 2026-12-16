@@ -5,6 +5,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -479,6 +480,42 @@ public static class SmokeTest
             ShowWindow("dialog label print", () => new LabelPrintWindow(new[] { item, AppHost.Catalog.GetItem(item2)! }));
             ShowWindow("dialog stock adjustment", () => new StockAdjustmentWindow(item));
             ShowWindow("dialog purchase entry", () => new PurchaseEntryWindow());
+            // Keyboard flow: scan → quantity → Enter → rate → Enter → sale price → Enter → scan; "5*code" adds five.
+            ShowWindow("purchase entry keyboard", () => new PurchaseEntryWindow(), w =>
+            {
+                var pw = (PurchaseEntryWindow)w;
+                pw.Activate();
+                void Enter(IInputElement target)
+                {
+                    var src = PresentationSource.FromVisual((Visual)target);
+                    if (src == null) return;
+                    target.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, src, 0, Key.Enter) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                    Pump(300);
+                }
+                string Focused() => (Keyboard.FocusedElement as FrameworkElement)?.Name ?? Keyboard.FocusedElement?.GetType().Name ?? "nothing";
+                var items = AppHost.Catalog.GetItems().Where(i => i.IsActive).Take(2).ToList();
+                pw.ScanBox.Focus(); pw.ScanBox.Text = items[0].Code; Enter(pw.ScanBox);
+                if (Focused() != "QtyBox") Errors.Add($"[purchase keyboard] after a scan the cursor is in {Focused()}, not the quantity box");
+                if (Keyboard.FocusedElement is TextBox q)
+                {
+                    q.Text = "50"; Enter(q);
+                    if (Focused() != "CostBox") Errors.Add($"[purchase keyboard] Enter in quantity went to {Focused()}, not the unit cost");
+                    if (Keyboard.FocusedElement is TextBox c) { c.Text = "120"; Enter(c); }
+                    if (Focused() != "PriceBox") Errors.Add($"[purchase keyboard] Enter in unit cost went to {Focused()}, not the sale price");
+                    if (Keyboard.FocusedElement is TextBox p) Enter(p);
+                    if (Focused() != "ScanBox") Errors.Add($"[purchase keyboard] Enter in sale price went to {Focused()}, not the scan box");
+                }
+                var l0 = pw.Lines.FirstOrDefault();
+                if (l0 == null || l0.Qty != 50 || l0.Cost != 120 || l0.LineTotal != 6000)
+                    Errors.Add($"[purchase keyboard] line is qty {l0?.Qty} cost {l0?.Cost} total {l0?.LineTotal}, expected 50 × 120 = 6000");
+                pw.ScanBox.Focus(); pw.ScanBox.Text = "5*" + items[1].Code; Enter(pw.ScanBox);
+                var l1 = pw.Lines.FirstOrDefault(l => l.Item.Id == items[1].Id);
+                if (l1 == null || l1.Qty != 5) Errors.Add($"[purchase keyboard] 5*code gave qty {l1?.Qty}, expected 5");
+                if (Focused() != "CostBox") Errors.Add($"[purchase keyboard] after 5*code the cursor is in {Focused()}, not the unit cost");
+                pw.ScanBox.Focus(); pw.ScanBox.Text = items[0].Code; Enter(pw.ScanBox);
+                if (l0 != null && l0.Qty != 51) Errors.Add($"[purchase keyboard] scanning the same item again gave qty {l0.Qty}, expected 51");
+                Line($"   purchase keyboard: lines={pw.Lines.Count} first={l0?.Qty}×{l0?.Cost} second={l1?.Qty}");
+            });
             ShowWindow("dialog purchase detail", () => new PurchaseDetailWindow(purchaseId));
             ShowWindow("dialog sale detail", () => new SaleDetailWindow(saleId));
             ShowWindow("dialog return without invoice", () => new ReturnWithoutInvoiceWindow());

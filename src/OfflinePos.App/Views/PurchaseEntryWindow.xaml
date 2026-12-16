@@ -71,18 +71,21 @@
                 <DataGridTextColumn Header="IN STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Header="QTY" Width="80">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                        <TextBox Text="{Binding QtyText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" />
+                        <TextBox x:Name="QtyBox" Text="{Binding QtyText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" inf:FocusBehavior.SelectAll="True"
+                                 PreviewKeyDown="Cell_PreviewKeyDown" GotKeyboardFocus="Qty_GotFocus" ToolTip="Quantity received. Enter moves to the unit cost." />
                     </DataTemplate></DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTemplateColumn Header="UNIT COST" Width="100">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                        <TextBox Text="{Binding CostText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" />
+                        <TextBox x:Name="CostBox" Text="{Binding CostText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" inf:FocusBehavior.SelectAll="True"
+                                 PreviewKeyDown="Cell_PreviewKeyDown" ToolTip="Rate on the supplier's bill, per unit. Enter moves to the sale price." />
                     </DataTemplate></DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="LINE TOTAL" Binding="{Binding LineTotal, StringFormat=N2}" Width="100" IsReadOnly="True" ElementStyle="{StaticResource Cell.RightBold}" />
                 <DataGridTemplateColumn Header="SALE PRICE" Width="100">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
-                        <TextBox Text="{Binding SalePriceText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" ToolTip="Change to update the item's selling price" />
+                        <TextBox x:Name="PriceBox" Text="{Binding SalePriceText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" inf:FocusBehavior.SelectAll="True"
+                                 PreviewKeyDown="Cell_PreviewKeyDown" ToolTip="Change to update the item's selling price. Enter goes back to scanning." />
                     </DataTemplate></DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="MARGIN" Binding="{Binding MarginText}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
@@ -95,7 +98,7 @@
         </DataGrid>
         <TextBlock x:Name="EmptyHint" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="420"
                    Style="{StaticResource Text.Muted}" IsHitTestVisible="False" Margin="0,40,0,0"
-                   Text="Scan or search the items you received above. For a part that is not in the list yet, press New item." />
+                   Text="Scan or search the items you received above, then type the quantity and the rate (Enter moves to the next box). To add 50 at once, type 50*code. For a part that is not in the list yet, press New item." />
         </Grid>
     </DockPanel>
 </Window>

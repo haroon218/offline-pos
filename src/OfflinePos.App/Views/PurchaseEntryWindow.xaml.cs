@@ -27,6 +27,7 @@ public sealed partial class PurchaseEntryLine : ObservableObject
 public partial class PurchaseEntryWindow : Window
 {
     private readonly ObservableCollection<PurchaseEntryLine> _lines = new();
+    internal IReadOnlyList<PurchaseEntryLine> Lines => _lines;
     private Party? _supplier;
     /// <summary>The paid amount follows the bill total until the user types their own.</summary>
     private bool _paidTyped;
@@ -65,6 +66,14 @@ public partial class PurchaseEntryWindow : Window
         e.Handled = true;
         var text = ScanBox.Text.Trim();
         if (text.Length == 0) return;
+        // "50*FL03": quantity, star, then the code, barcode or name.
+        decimal? qty = null;
+        var star = System.Text.RegularExpressions.Regex.Match(text, @"^\s*(\d+(?:[.,]\d+)?)\s*\*\s*(.+)$");
+        if (star.Success && Ui.TryParseDecimal(star.Groups[1].Value, out var q) && q > 0)
+        {
+            qty = q;
+            text = star.Groups[2].Value.Trim();
+        }
         var item = AppHost.Catalog.FindByScan(text);
         if (item == null)
         {
@@ -72,52 +81,54 @@ public partial class PurchaseEntryWindow : Window
             if (Dialogs.ShowDialog(w) != true || w.Selected == null) return;
             item = AppHost.Catalog.GetItem(w.Selected.Id);
         }
-        if (item != null) AddItem(item);
         ScanBox.Clear();
-        ScanBox.Focus();
+        if (item != null) AddItem(item, qty); else ScanBox.Focus();
     }
 
     private void NewItem_Click(object sender, RoutedEventArgs e)
     {
         var w = new ItemEditorWindow(null, forPurchase: true);
-        if (Dialogs.ShowDialog(w) == true && w.SavedId is { } id && AppHost.Catalog.GetItem(id) is { } item) AddItem(item);
         ScanBox.Clear();
-        ScanBox.Focus();
+        if (Dialogs.ShowDialog(w) == true && w.SavedId is { } id && AppHost.Catalog.GetItem(id) is { } item) AddItem(item);
+        else ScanBox.Focus();
     }
 
     private void Find_Click(object sender, RoutedEventArgs e)
     {
         var w = new ItemPickerWindow(ScanBox.Text.Trim());
-        if (Dialogs.ShowDialog(w) == true && w.Selected != null)
-        {
-            var item = AppHost.Catalog.GetItem(w.Selected.Id);
-            if (item != null) AddItem(item);
-        }
         ScanBox.Clear();
-        ScanBox.Focus();
+        if (Dialogs.ShowDialog(w) == true && w.Selected != null && AppHost.Catalog.GetItem(w.Selected.Id) is { } item) AddItem(item);
+        else ScanBox.Focus();
     }
 
     /// <summary>Used by the self-test to fill the bill.</summary>
     internal void AddForCheck(Item item) => AddItem(item);
 
-    private void AddItem(Item item)
+    /// <summary>
+    /// Adds an item to the bill. A new line takes the cursor to its quantity box (then Enter → unit cost → sale price → scan).
+    /// Scanning an item already on the bill adds one more (or the typed quantity) and stays ready for the next scan.
+    /// </summary>
+    private void AddItem(Item item, decimal? qty = null)
     {
         if (!item.IsActive)
         {
             Dialogs.Warning($"\"{item.Name}\" is inactive. Activate it in Items first.");
+            ScanBox.Focus();
             return;
         }
         var existing = _lines.FirstOrDefault(l => l.Item.Id == item.Id);
         if (existing != null)
         {
-            existing.QtyText = Ui.Qty(existing.Qty + 1);
+            existing.QtyText = Ui.Qty(existing.Qty + (qty ?? 1));
             Grid.SelectedItem = existing;
             Grid.ScrollIntoView(existing);
+            ScanBox.Focus();
             return;
         }
         var line = new PurchaseEntryLine
         {
             Item = item,
+            QtyText = Ui.Qty(qty ?? 1),
             CostText = (item.LastPurchaseCost > 0 ? item.LastPurchaseCost : item.AverageCost).ToString("0.####"),
             SalePriceText = item.SalePrice.ToString("0.##")
         };
@@ -125,6 +136,48 @@ public partial class PurchaseEntryWindow : Window
         _lines.Add(line);
         Grid.SelectedItem = line;
         Grid.ScrollIntoView(line);
+        // A quantity typed with the code is already known: go straight to the rate.
+        FocusCell(line, qty == null ? "QtyBox" : "CostBox");
+    }
+
+    private void FocusCell(PurchaseEntryLine line, string box)
+    {
+        Dispatcher.BeginInvoke(() =>
+        {
+            Grid.UpdateLayout();
+            Grid.ScrollIntoView(line);
+            if (Grid.ItemContainerGenerator.ContainerFromItem(line) is DataGridRow row && Ui.FindChild<TextBox>(row, box) is { } tb)
+            {
+                tb.Focus();
+                Keyboard.Focus(tb);
+                tb.SelectAll();
+            }
+            else ScanBox.Focus();
+        }, System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    private string _qtyBefore = "";
+    private void Qty_GotFocus(object sender, KeyboardFocusChangedEventArgs e) => _qtyBefore = ((TextBox)sender).Text;
+
+    /// <summary>Enter moves quantity → unit cost → sale price → back to scanning.</summary>
+    private void Cell_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not TextBox tb || tb.DataContext is not PurchaseEntryLine line) return;
+        e.Handled = true;
+        if (tb.Name == "QtyBox")
+        {
+            // A barcode scanned while the cursor is in the quantity box: treat it as a scan, not as a quantity.
+            var text = tb.Text.Trim();
+            if (text.Length >= 8 && text.All(char.IsDigit) && AppHost.Catalog.FindByScan(text) is { } scanned)
+            {
+                line.QtyText = _qtyBefore;
+                AddItem(scanned);
+                return;
+            }
+            FocusCell(line, "CostBox");
+        }
+        else if (tb.Name == "CostBox") FocusCell(line, "PriceBox");
+        else ScanBox.Focus();
     }
 
     private void Remove_Click(object sender, RoutedEventArgs e)

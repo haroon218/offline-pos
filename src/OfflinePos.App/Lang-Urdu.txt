@@ -189,7 +189,6 @@ QTY	مقدار
 UNIT COST	فی یونٹ لاگت
 LINE TOTAL	لائن کا کل
 SALE PRICE	قیمت فروخت
-Change to update the item's selling price	آئٹم کی قیمت فروخت بدلنے کے لیے تبدیل کریں
 MARGIN	منافع کی شرح
 Remove line	لائن ہٹائیں
 Purchase	خریداری
@@ -1363,7 +1362,6 @@ Buy on credit: the whole bill goes to the supplier's balance	ادھار خرید
 Paid is more than the bill total.	ادا شدہ رقم بل سے زیادہ ہے۔
 Choose a supplier to buy on credit, or pay the full amount.	ادھار خریدنے کے لیے سپلائر منتخب کریں، یا پوری رقم ادا کریں۔
 {0} will be added to what you owe {1}.	{0} آپ کے {1} کے واجبات میں شامل ہوگا۔
-Scan or search the items you received above. For a part that is not in the list yet, press New item.	موصول شدہ آئٹم اوپر اسکین یا تلاش کریں۔ جو پرزہ فہرست میں نہیں، اس کے لیے نیا آئٹم دبائیں۔
 Cut the paper after each receipt	ہر رسید کے بعد کاغذ کاٹیں
 For printers with a cutter. If the printer driver already cuts, or cuts twice, turn this off.	کٹر والے پرنٹرز کے لیے۔ اگر پرنٹر ڈرائیور پہلے سے کاٹتا ہے یا دو بار کاٹتا ہے تو اسے بند کریں۔
 Save purchase	خریداری محفوظ کریں
@@ -1394,3 +1392,7 @@ Added stock is counted as a gain in Profit & Loss. New goods from a supplier mus
 Opening stock can only be entered before the item's first purchase or sale. Enter new goods in Purchases.	ابتدائی اسٹاک صرف آئٹم کی پہلی خریداری یا فروخت سے پہلے درج ہو سکتا ہے۔ نیا مال خریداری میں درج کریں۔
 Stock entered for an item before its first purchase or sale is its opening stock: valued at cost, part of the stock value, not counted in profit and loss.	کسی آئٹم کی پہلی خریداری یا فروخت سے پہلے درج کیا گیا اسٹاک اس کا ابتدائی اسٹاک ہے: لاگت پر، اسٹاک کی مالیت کا حصہ، نفع و نقصان میں شمار نہیں۔
 average cost {0}	اوسط لاگت {0}
+Scan or search the items you received above, then type the quantity and the rate (Enter moves to the next box). To add 50 at once, type 50*code. For a part that is not in the list yet, press New item.	موصول شدہ آئٹم اوپر اسکین یا تلاش کریں، پھر مقدار اور ریٹ لکھیں (Enter دبانے سے اگلا خانہ آ جاتا ہے)۔ ایک ساتھ 50 ڈالنے کے لیے 50*کوڈ لکھیں۔ جو پرزہ فہرست میں نہیں، اس کے لیے نیا آئٹم دبائیں۔
+Quantity received. Enter moves to the unit cost.	موصول شدہ مقدار۔ Enter دبانے سے فی یونٹ لاگت پر جائیں۔
+Rate on the supplier's bill, per unit. Enter moves to the sale price.	سپلائر کے بل کا فی یونٹ ریٹ۔ Enter دبانے سے قیمت فروخت پر جائیں۔
+Change to update the item's selling price. Enter goes back to scanning.	آئٹم کی قیمت فروخت بدلنے کے لیے تبدیل کریں۔ Enter دبانے سے دوبارہ اسکین پر جائیں۔
