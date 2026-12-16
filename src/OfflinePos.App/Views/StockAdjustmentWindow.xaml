@@ -5,7 +5,7 @@
         Title="Adjust stock" Width="520" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}">
     <StackPanel Margin="26">
         <TextBlock Text="Adjust stock" Style="{StaticResource Text.H2}" />
-        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,6,0,18" Text="Record damaged, lost or expired stock, or correct the quantity after a physical count. Adjustments are valued at average cost and appear in Profit &amp; Loss." />
+        <TextBlock Style="{StaticResource Text.Muted}" Margin="0,6,0,18" Text="Record damaged, lost or expired stock, correct the quantity after a physical count, or enter opening stock. New goods from a supplier are entered in Purchases." />
         <TextBlock Text="ITEM" Style="{StaticResource Text.Label}" />
         <DockPanel>
             <Button DockPanel.Dock="Right" Content="Choose…" Style="{StaticResource Btn}" Margin="8,0,0,0" Click="Choose_Click" />
@@ -15,6 +15,9 @@
 
         <TextBlock Text="REASON" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
         <ComboBox x:Name="ReasonBox" SelectionChanged="Reason_Changed" />
+        <Border x:Name="ReasonHintBox" CornerRadius="6" Padding="10,7" Margin="0,8,0,0" Background="{StaticResource Brush.InfoSoft}">
+            <TextBlock x:Name="ReasonHint" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Brush.Text}" />
+        </Border>
 
         <Border Background="{StaticResource Brush.Bg}" CornerRadius="8" Padding="3" Margin="0,14,0,0" HorizontalAlignment="Left">
             <StackPanel Orientation="Horizontal">
@@ -26,6 +29,10 @@
         <TextBlock x:Name="QtyLabel" Text="QUANTITY TO REMOVE" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
         <TextBox x:Name="QtyBox" Style="{StaticResource Input.Number}" FontSize="18" MinHeight="44" inf:FocusBehavior.SelectAll="True" TextChanged="Qty_Changed" />
         <TextBlock x:Name="ResultText" Margin="0,8,0,0" FontWeight="SemiBold" />
+        <StackPanel x:Name="CostPanel" Visibility="Collapsed">
+            <TextBlock Text="COST PER UNIT" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
+            <TextBox x:Name="CostBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" TextChanged="Qty_Changed" />
+        </StackPanel>
 
         <TextBlock Text="NOTES" Style="{StaticResource Text.Label}" Margin="0,14,0,5" />
         <TextBox x:Name="NotesBox" />

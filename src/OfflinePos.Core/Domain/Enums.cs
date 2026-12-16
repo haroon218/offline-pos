@@ -81,6 +81,8 @@ public enum AdjustmentReason
     CountCorrection = 4,
     InternalUse = 5,
     Found = 6,
+    /// <summary>Stock that was in the shop before the program was used. Not a gain: kept out of profit and loss.</summary>
+    OpeningStock = 7,
     Other = 9
 }
 

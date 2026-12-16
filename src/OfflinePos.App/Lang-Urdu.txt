@@ -1379,3 +1379,21 @@ Cash short (counted as a loss)	نقد کم (نقصان میں شمار)
 Opening cash in drawer	دراز کا ابتدائی نقد
 Owner put cash in the drawer	مالک نے دراز میں نقد ڈالا
 Owner took cash from the drawer	مالک نے دراز سے نقد نکالا
+Opening stock (not profit)	ابتدائی اسٹاک (منافع نہیں)
+Change reason	وجہ بدلیں
+Correct the reason, for example opening stock that was entered as found. Stock does not change.	وجہ درست کریں، مثلاً جو ابتدائی اسٹاک "ملا" کے طور پر درج ہوا۔ اسٹاک نہیں بدلتا۔
+Current reason: {0}. The stock does not change; only how it counts in Profit & Loss.	موجودہ وجہ: {0}۔ اسٹاک نہیں بدلتا، صرف نفع و نقصان میں اس کا حساب بدلتا ہے۔
+COST PER UNIT	فی یونٹ لاگت
+Enter a valid cost per unit.	درست فی یونٹ لاگت لکھیں۔
+Choose a reason.	وجہ منتخب کریں۔
+Record damaged, lost or expired stock, correct the quantity after a physical count, or enter opening stock. New goods from a supplier are entered in Purchases.	خراب، گم یا ایکسپائر اسٹاک درج کریں، گنتی کے بعد مقدار درست کریں، یا ابتدائی اسٹاک درج کریں۔ سپلائر سے آنے والا نیا مال خریداری میں درج ہوتا ہے۔
+Opening stock: goods that were already in the shop before you started using the program. It adds to the stock value but is not counted as profit. New goods from a supplier go in Purchases.	ابتدائی اسٹاک: وہ مال جو پروگرام شروع کرنے سے پہلے دکان میں موجود تھا۔ یہ اسٹاک کی مالیت میں شامل ہوتا ہے لیکن منافع میں شمار نہیں ہوتا۔ سپلائر سے آنے والا نیا مال خریداری میں درج کریں۔
+Removed stock is valued at average cost and counted as a loss in Profit & Loss.	نکالا گیا اسٹاک اوسط لاگت پر شمار ہوتا ہے اور نفع و نقصان میں نقصان کے طور پر آتا ہے۔
+Added stock is counted as a gain in Profit & Loss. New goods from a supplier go in Purchases, and goods that were already in the shop are opening stock.	شامل کیا گیا اسٹاک نفع و نقصان میں فائدے کے طور پر آتا ہے۔ سپلائر سے آنے والا نیا مال خریداری میں، اور پہلے سے دکان میں موجود مال ابتدائی اسٹاک کے طور پر درج کریں۔
+This reason is for removing stock. Choose a reason for adding stock.	یہ وجہ اسٹاک نکالنے کے لیے ہے۔ اسٹاک شامل کرنے کی وجہ منتخب کریں۔
+This reason is for adding stock. Choose a reason for removing stock.	یہ وجہ اسٹاک شامل کرنے کے لیے ہے۔ اسٹاک نکالنے کی وجہ منتخب کریں۔
+This adjustment added stock. Choose a reason for adding stock.	اس ایڈجسٹمنٹ نے اسٹاک شامل کیا تھا۔ اسٹاک شامل کرنے کی وجہ منتخب کریں۔
+This adjustment removed stock. Choose a reason for removing stock.	اس ایڈجسٹمنٹ نے اسٹاک نکالا تھا۔ اسٹاک نکالنے کی وجہ منتخب کریں۔
+Opening stock is the shop's starting goods: it adds to the stock value but is not counted in profit and loss.	ابتدائی اسٹاک دکان کا شروع کا مال ہے: یہ اسٹاک کی مالیت میں شامل ہوتا ہے لیکن نفع و نقصان میں شمار نہیں ہوتا۔
+Gain	فائدہ
+Loss	نقصان

@@ -24,7 +24,9 @@
             <TextBlock Style="{StaticResource Text.Muted}" Text="Stock loss" />
             <TextBlock Text="{Binding TotalLoss, Converter={StaticResource Money}}" FontWeight="SemiBold" Margin="6,0,24,0" Foreground="{StaticResource Brush.Danger}" />
             <TextBlock Style="{StaticResource Text.Muted}" Text="Stock gain" />
-            <TextBlock Text="{Binding TotalGain, Converter={StaticResource Money}}" FontWeight="SemiBold" Margin="6,0,0,0" Foreground="{StaticResource Brush.Success}" />
+            <TextBlock Text="{Binding TotalGain, Converter={StaticResource Money}}" FontWeight="SemiBold" Margin="6,0,24,0" Foreground="{StaticResource Brush.Success}" />
+            <TextBlock Style="{StaticResource Text.Muted}" Text="Opening stock (not profit)" />
+            <TextBlock Text="{Binding TotalOpening, Converter={StaticResource Money}}" FontWeight="SemiBold" Margin="6,0,0,0" />
         </StackPanel>
         <DataGrid ItemsSource="{Binding Rows}">
             <DataGrid.Columns>
@@ -36,6 +38,15 @@
                 <DataGridTextColumn x:Name="ValueColumn" Header="VALUE" Binding="{Binding A.ValueChange, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTextColumn Header="NOTES" Binding="{Binding A.Notes}" Width="180" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="USER" Binding="{Binding A.User.Username}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTemplateColumn Header="" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Change reason" Style="{StaticResource Btn.Ghost}" Padding="8,2" Height="28" FontSize="12"
+                                    ToolTip="Correct the reason, for example opening stock that was entered as found. Stock does not change."
+                                    Command="{Binding DataContext.ChangeReasonCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

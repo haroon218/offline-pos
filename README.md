@@ -91,6 +91,15 @@ There is one cash drawer, so only one shift is open at a time, and it belongs to
 - In **Reports**, the Sales Register, Item-wise and Category-wise Sales, Sales Returns and Shift Report have a user filter.
   Sales by User compares all users side by side.
 
+## Adding stock
+
+- **New goods from a supplier or the market:** Purchases → New purchase. This sets the cost and the supplier balance.
+- **Goods already in the shop when you start:** opening stock in the Excel import or the item form, or later in
+  Stock Adjustments → Add quantity with the reason **Opening stock**. Opening stock adds to the stock value but is not profit.
+- **Found / count correction:** Stock Adjustments. These count as a gain or loss in Profit & Loss.
+- An adjustment entered with the wrong reason can be corrected with **Change reason** in the Stock Adjustments list.
+  The stock does not change; only how it counts in Profit & Loss. Every change is in the audit log.
+
 ## Tables and reports
 
 - In every table the headings of amount and quantity columns are right-aligned, exactly above their numbers, and no heading is cut off.

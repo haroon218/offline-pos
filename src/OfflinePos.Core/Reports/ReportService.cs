@@ -145,7 +145,8 @@ public sealed class ReportService
 
         f.PurchaseReturnDifference = db.PurchaseReturns.AsNoTracking().Where(r => r.Date >= start && r.Date < end)
             .Select(r => new { r.Total, r.CostTotal }).ToList().Sum(r => r.Total - r.CostTotal);
-        f.StockAdjustments = db.StockAdjustments.AsNoTracking().Where(a => a.Date >= start && a.Date < end)
+        f.StockAdjustments = db.StockAdjustments.AsNoTracking()
+            .Where(a => a.Date >= start && a.Date < end && a.Reason != AdjustmentReason.OpeningStock)
             .Select(a => a.ValueChange).ToList().Sum();
 
         var exp = db.Expenses.AsNoTracking().Where(e => e.Date >= start && e.Date < end)
@@ -715,6 +716,11 @@ public sealed class ReportService
             s.AddStyled(a.ValueChange < 0 ? RowStyle.Negative : RowStyle.Normal, a.AdjustmentNo, a.Date, a.ItemName, a.QtyChange, a.ValueChange,
                 ReasonName(a.Reason), a.Notes, a.User?.Username);
         r.Sections.Add(s);
+        var counted = list.Where(a => CountsInProfit(a.Reason)).ToList();
+        r.Kpis.Add(new ReportKpi("Loss", -counted.Where(a => a.ValueChange < 0).Sum(a => a.ValueChange), Tone: Tone.Negative));
+        r.Kpis.Add(new ReportKpi("Gain", counted.Where(a => a.ValueChange > 0).Sum(a => a.ValueChange), Tone: Tone.Positive));
+        r.Kpis.Add(new ReportKpi("Opening stock (not profit)", list.Where(a => !CountsInProfit(a.Reason)).Sum(a => a.ValueChange)));
+        r.Notes.Add("Opening stock is the shop's starting goods: it adds to the stock value but is not counted in profit and loss.");
         return r;
     }
 
@@ -977,8 +983,12 @@ public sealed class ReportService
         AdjustmentReason.CountCorrection => "Count correction",
         AdjustmentReason.InternalUse => "Internal use",
         AdjustmentReason.Found => "Found",
+        AdjustmentReason.OpeningStock => "Opening stock",
         _ => "Other"
     };
+
+    /// <summary>Opening stock is the shop's starting goods, not a gain or loss; every other reason shows in profit and loss.</summary>
+    public static bool CountsInProfit(AdjustmentReason r) => r != AdjustmentReason.OpeningStock;
 }
 
 /// <summary>

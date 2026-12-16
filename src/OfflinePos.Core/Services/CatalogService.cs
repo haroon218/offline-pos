@@ -302,6 +302,9 @@ public sealed class CatalogService
     {
         actor.Demand(Permission.AdjustStock);
         if (qtyChange == 0) throw new BusinessException("Quantity change cannot be zero.");
+        if (!ReasonFits(reason, qtyChange)) throw new BusinessException(qtyChange > 0
+            ? "This reason is for removing stock. Choose a reason for adding stock."
+            : "This reason is for adding stock. Choose a reason for removing stock.");
         using var db = _db.Create();
         return Ledger.InTransaction(db, () =>
         {
@@ -329,6 +332,35 @@ public sealed class CatalogService
                 adj.ValueChange = -value;
             }
             Ledger.Audit(db, actor.UserId, "StockAdjustment", $"{adj.AdjustmentNo} {item.Name} {qtyChange:+0.###;-0.###} ({reason})", now);
+            return adj;
+        });
+    }
+
+    /// <summary>Reasons that make sense for an increase (positive) or a decrease (negative).</summary>
+    public static bool ReasonFits(AdjustmentReason reason, decimal qtyChange) => reason switch
+    {
+        AdjustmentReason.OpeningStock or AdjustmentReason.Found => qtyChange > 0,
+        AdjustmentReason.Damaged or AdjustmentReason.Lost or AdjustmentReason.Expired or AdjustmentReason.InternalUse => qtyChange < 0,
+        _ => true
+    };
+
+    /// <summary>
+    /// Corrects the reason of an adjustment, for example stock that was added as "Found" but was really opening stock.
+    /// Stock and value stay as they are; only how the adjustment counts in profit and loss changes. Recorded in the audit log.
+    /// </summary>
+    public StockAdjustment ChangeAdjustmentReason(Actor actor, int adjustmentId, AdjustmentReason reason)
+    {
+        actor.Demand(Permission.AdjustStock);
+        using var db = _db.Create();
+        return Ledger.InTransaction(db, () =>
+        {
+            var adj = db.StockAdjustments.FirstOrDefault(a => a.Id == adjustmentId) ?? throw new BusinessException("Adjustment not found.");
+            if (adj.Reason == reason) return adj;
+            if (!ReasonFits(reason, adj.QtyChange)) throw new BusinessException(adj.QtyChange > 0
+                ? "This adjustment added stock. Choose a reason for adding stock."
+                : "This adjustment removed stock. Choose a reason for removing stock.");
+            Ledger.Audit(db, actor.UserId, "AdjustmentReason", $"{adj.AdjustmentNo} {adj.ItemName}: {adj.Reason} → {reason}", _clock.Now);
+            adj.Reason = reason;
             return adj;
         });
     }
