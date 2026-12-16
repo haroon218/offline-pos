@@ -1393,3 +1393,4 @@ This item has no purchases or sales yet, so this quantity is recorded as its ope
 Added stock is counted as a gain in Profit & Loss. New goods from a supplier must be entered in Purchases.	شامل کیا گیا اسٹاک نفع و نقصان میں فائدے کے طور پر آتا ہے۔ سپلائر سے آنے والا نیا مال خریداری میں درج کرنا لازمی ہے۔
 Opening stock can only be entered before the item's first purchase or sale. Enter new goods in Purchases.	ابتدائی اسٹاک صرف آئٹم کی پہلی خریداری یا فروخت سے پہلے درج ہو سکتا ہے۔ نیا مال خریداری میں درج کریں۔
 Stock entered for an item before its first purchase or sale is its opening stock: valued at cost, part of the stock value, not counted in profit and loss.	کسی آئٹم کی پہلی خریداری یا فروخت سے پہلے درج کیا گیا اسٹاک اس کا ابتدائی اسٹاک ہے: لاگت پر، اسٹاک کی مالیت کا حصہ، نفع و نقصان میں شمار نہیں۔
+average cost {0}	اوسط لاگت {0}
