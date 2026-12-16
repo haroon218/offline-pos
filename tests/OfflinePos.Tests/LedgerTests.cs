@@ -413,7 +413,7 @@ public class ShiftAndExpenseTests
     {
         using var s = new TestShop(openShift: false);
         var a = s.NewItem("A", 100, openingQty: 10, cost: 50);
-        s.Shifts.Open(s.Cashier, 500, null);           // 500 in drawer, system had 0 → excess 500 at opening
+        s.Shifts.Open(s.Cashier, 500, null);           // first count ever: 500 is the opening cash, not an excess
         Assert.Equal(500m, s.Balance(s.CashId));
         s.CashSale(s.Cashier, (a.Id, 3));               // +300
         var cat = s.Expenses.GetCategories().First();
@@ -426,7 +426,7 @@ public class ShiftAndExpenseTests
         var after = s.Shifts.GetSummary(closed.Id);
         Assert.Equal(750m, after.ExpectedCash);
         var pnl = s.Reports.ComputeProfit(s.Clock.Now, s.Clock.Now);
-        Assert.Equal(490m, pnl.CashShortExcess);      // +500 opening excess, −10 short
+        Assert.Equal(-10m, pnl.CashShortExcess);      // only the 10 short at closing
         Assert.Throws<BusinessException>(() => s.Shifts.Close(s.Cashier, 0, null));
     }
 

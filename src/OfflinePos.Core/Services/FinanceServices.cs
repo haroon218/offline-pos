@@ -332,6 +332,15 @@ public sealed class ShiftSummary
     public decimal Returns { get; set; }
 }
 
+/// <summary>What a difference between the counted drawer and the books means when a shift is opened.</summary>
+public enum OpeningDifference
+{
+    /// <summary>Cash short or excess: shows in profit and loss.</summary>
+    ShortExcess,
+    /// <summary>The owner put money in or took it out between shifts: not profit.</summary>
+    OwnerMoney
+}
+
 public sealed class ShiftService
 {
     private readonly Database _db;
@@ -355,7 +364,18 @@ public sealed class ShiftService
         return Ledger.CashAccount(db).Balance;
     }
 
-    public Shift Open(Actor actor, decimal countedCash, string? notes)
+    /// <summary>
+    /// False until the cash account has any entry. The first count of the drawer is then the shop's opening cash,
+    /// not a short or excess.
+    /// </summary>
+    public bool CashHasHistory()
+    {
+        using var db = _db.Create();
+        var cashId = Ledger.CashAccount(db).Id;
+        return db.MoneyTransactions.Any(t => t.AccountId == cashId);
+    }
+
+    public Shift Open(Actor actor, decimal countedCash, string? notes, OpeningDifference difference = OpeningDifference.ShortExcess)
     {
         actor.Demand(Permission.Pos);
         countedCash = Money.Round(countedCash);
@@ -370,8 +390,17 @@ public sealed class ShiftService
             if (diff != 0)
             {
                 // Bring the system cash in line with the drawer before the shift starts.
-                Ledger.MoneyEntry(db, cash, diff > 0 ? diff : 0, diff < 0 ? -diff : 0, MoneyTxnType.CashShortExcess, now, actor.UserId,
-                    null, "SHIFT-OPEN", null, diff > 0 ? "Cash excess at shift opening" : "Cash short at shift opening", null);
+                if (!db.MoneyTransactions.Any(t => t.AccountId == cash.Id))
+                    // Very first count: this is the money the shop starts with, not a profit.
+                    Ledger.MoneyEntry(db, cash, diff, 0, MoneyTxnType.OpeningBalance, now, actor.UserId,
+                        null, "SHIFT-OPEN", null, "Opening cash in drawer", null);
+                else if (difference == OpeningDifference.OwnerMoney)
+                    Ledger.MoneyEntry(db, cash, diff > 0 ? diff : 0, diff < 0 ? -diff : 0,
+                        diff > 0 ? MoneyTxnType.OwnerDeposit : MoneyTxnType.OwnerWithdrawal, now, actor.UserId,
+                        null, "SHIFT-OPEN", null, diff > 0 ? "Owner put cash in the drawer" : "Owner took cash from the drawer", null);
+                else
+                    Ledger.MoneyEntry(db, cash, diff > 0 ? diff : 0, diff < 0 ? -diff : 0, MoneyTxnType.CashShortExcess, now, actor.UserId,
+                        null, "SHIFT-OPEN", null, diff > 0 ? "Cash excess at shift opening" : "Cash short at shift opening", null);
             }
             var shift = new Shift
             {

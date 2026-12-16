@@ -1367,3 +1367,15 @@ Scan or search the items you received above. For a part that is not in the list 
 Cut the paper after each receipt	ہر رسید کے بعد کاغذ کاٹیں
 For printers with a cutter. If the printer driver already cuts, or cuts twice, turn this off.	کٹر والے پرنٹرز کے لیے۔ اگر پرنٹر ڈرائیور پہلے سے کاٹتا ہے یا دو بار کاٹتا ہے تو اسے بند کریں۔
 Save purchase	خریداری محفوظ کریں
+This is the first cash count.	یہ نقد کی پہلی گنتی ہے۔
+{0} will be recorded as the opening cash in the drawer. It is not counted as profit.	{0} دراز کے ابتدائی نقد کے طور پر درج ہو گا۔ یہ منافع میں شمار نہیں ہوتا۔
+Cash does not match	نقد حساب سے نہیں ملتا
+There is {0} more in the drawer. Why?	دراز میں {0} زیادہ ہے۔ کیوں؟
+There is {0} less in the drawer. Why?	دراز میں {0} کم ہے۔ کیوں؟
+The owner put this money in (not profit)	یہ رقم مالک نے ڈالی ہے (منافع نہیں)
+The owner took this money out (not a loss)	یہ رقم مالک نے نکالی ہے (نقصان نہیں)
+Cash excess (counted as profit)	نقد زیادہ (منافع میں شمار)
+Cash short (counted as a loss)	نقد کم (نقصان میں شمار)
+Opening cash in drawer	دراز کا ابتدائی نقد
+Owner put cash in the drawer	مالک نے دراز میں نقد ڈالا
+Owner took cash from the drawer	مالک نے دراز سے نقد نکالا

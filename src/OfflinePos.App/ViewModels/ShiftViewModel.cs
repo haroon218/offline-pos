@@ -110,11 +110,29 @@ public sealed partial class ShiftViewModel : ViewModelBase
         Try(() =>
         {
             var counted = Ui.ParseDecimal(CountedText, "Counted cash");
-            if (counted != SystemCash &&
-                !Dialogs.Confirm($"The books show {Ui.Money(SystemCash)} in cash but you counted {Ui.Money(counted)}. " +
-                                 $"The difference of {Ui.Money(counted - SystemCash)} will be recorded as cash short/excess. Continue?"))
-                return;
-            AppHost.Shifts.Open(Session.Actor, counted, Notes);
+            var how = OpeningDifference.ShortExcess;
+            if (counted != SystemCash)
+            {
+                var diff = counted - SystemCash;
+                if (!AppHost.Shifts.CashHasHistory())
+                {
+                    // First count ever: the shop's starting cash. Not profit.
+                    if (!Dialogs.Confirm($"This is the first cash count.\n{Ui.Money(counted)} will be recorded as the opening cash in the drawer. It is not counted as profit.",
+                            "Opening cash", "Open shift", "Cancel")) return;
+                }
+                else
+                {
+                    var choice = Dialogs.Choose("Cash does not match",
+                        $"The books show {Ui.Money(SystemCash)} in cash but you counted {Ui.Money(counted)}.\n" +
+                        (diff > 0 ? $"There is {Ui.Money(diff)} more in the drawer. Why?" : $"There is {Ui.Money(-diff)} less in the drawer. Why?"),
+                        "Cancel",
+                        diff > 0 ? "The owner put this money in (not profit)" : "The owner took this money out (not a loss)",
+                        diff > 0 ? "Cash excess (counted as profit)" : "Cash short (counted as a loss)");
+                    if (choice == null) return;
+                    how = choice == 0 ? OpeningDifference.OwnerMoney : OpeningDifference.ShortExcess;
+                }
+            }
+            AppHost.Shifts.Open(Session.Actor, counted, Notes, how);
             Session.RefreshShift();
             Dialogs.Success("Shift opened. You can start selling.");
             Load();

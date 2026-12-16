@@ -41,6 +41,22 @@ public sealed class Database
         db.Database.Migrate();
         db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
         Seed(db, clock);
+        FixFirstCashCount(db);
+    }
+
+    /// <summary>
+    /// Older versions recorded the very first count of the drawer as "cash excess", which showed as profit.
+    /// That first count is the money the shop started with, so it is turned into the cash opening balance.
+    /// </summary>
+    private static void FixFirstCashCount(PosDbContext db)
+    {
+        var cash = db.Accounts.FirstOrDefault(a => a.IsSystem);
+        if (cash == null) return;
+        var first = db.MoneyTransactions.Where(t => t.AccountId == cash.Id).OrderBy(t => t.Id).FirstOrDefault();
+        if (first is not { Type: MoneyTxnType.CashShortExcess, RefNo: "SHIFT-OPEN", AmountOut: 0 } || first.AmountIn <= 0) return;
+        first.Type = MoneyTxnType.OpeningBalance;
+        first.Description = "Opening cash in drawer";
+        db.SaveChanges();
     }
 
     private static void Seed(PosDbContext db, IClock clock)

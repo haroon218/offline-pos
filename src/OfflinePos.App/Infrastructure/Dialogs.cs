@@ -22,6 +22,59 @@ public static class Dialogs
     public static bool Confirm(string message, string title = "Please confirm", string yes = "Yes", string no = "No") =>
         Show(Kind.Question, title, message, true, yes, no);
 
+    /// <summary>
+    /// Asks a question with several answers. Returns the index of the chosen option (the first option is the
+    /// highlighted default), or null when cancelled.
+    /// </summary>
+    public static int? Choose(string title, string message, string cancel, params string[] options)
+    {
+        if (Headless)
+        {
+            HeadlessLog.Add($"Question: {title}: {message}");
+            return null;
+        }
+        int? result = null;
+        var win = NewWindow(title, 520);
+        var root = new StackPanel { Margin = new Thickness(24) };
+        var head = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
+        var icon = new Border
+        {
+            Width = 40, Height = 40, CornerRadius = new CornerRadius(20), Background = B("Brush.InfoSoft"), Margin = new Thickness(0, 0, 14, 0),
+            Child = new TextBlock
+            {
+                Text = "\uE9CE", FontFamily = (FontFamily)Application.Current.FindResource("Font.Icon"), FontSize = 18,
+                Foreground = B("Brush.Info"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+            }
+        };
+        DockPanel.SetDock(icon, Dock.Left);
+        head.Children.Add(icon);
+        head.Children.Add(new TextBlock { Text = title, Style = (Style)Application.Current.FindResource("Text.H2"), VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+        root.Children.Add(head);
+        root.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Foreground = B("Brush.Text"), LineHeight = 20, Margin = new Thickness(54, 0, 0, 18) });
+        Button? first = null;
+        for (int i = 0; i < options.Length; i++)
+        {
+            var index = i;
+            var b = new Button
+            {
+                Content = new TextBlock { Text = options[i], TextWrapping = TextWrapping.Wrap },
+                Style = (Style)Application.Current.FindResource(i == 0 ? "Btn.Primary" : "Btn"),
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
+                Margin = new Thickness(54, 0, 0, 8), MinHeight = 40, Padding = new Thickness(14, 6, 14, 6)
+            };
+            b.Click += (_, _) => { result = index; win.Close(); };
+            root.Children.Add(b);
+            first ??= b;
+        }
+        var cancelBtn = new Button { Content = cancel, Style = (Style)Application.Current.FindResource("Btn.Ghost"), IsCancel = true, HorizontalAlignment = HorizontalAlignment.Right, MinWidth = 90, Margin = new Thickness(0, 6, 0, 0) };
+        cancelBtn.Click += (_, _) => win.Close();
+        root.Children.Add(cancelBtn);
+        win.Content = root;
+        win.Loaded += (_, _) => first?.Focus();
+        win.ShowDialog();
+        return result;
+    }
+
     public static void Exception(Exception ex)
     {
         if (ex is OperationCanceledException) return; // user backed out of a confirmation

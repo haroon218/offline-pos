@@ -84,6 +84,9 @@ There is one cash drawer, so only one shift is open at a time, and it belongs to
 - To start selling, the next user goes to **Shift / Day Close**, counts the cash in the drawer and presses **Take over shift**.
   The previous shift is closed with that count, and any short or excess is recorded on it. A new shift then opens in the new user's name with the same cash.
 - A manager or administrator can also close somebody else's shift.
+- **Opening cash.** The very first count of the drawer is recorded as the shop's opening cash, not as profit.
+  Later, when the drawer does not match the books at opening, the program asks why: money the owner put in or took out
+  (not profit) or a real short/excess (shows in profit and loss).
 - Cashiers see only their own shifts, sales and returns. Managers and administrators can see everybody's, and can filter the Sales & Returns page by user.
 - In **Reports**, the Sales Register, Item-wise and Category-wise Sales, Sales Returns and Shift Report have a user filter.
   Sales by User compares all users side by side.
