@@ -11,8 +11,9 @@ public partial class StockAdjustmentWindow : Window
 {
     private Item? _item;
     private static readonly AdjustmentReason[] RemoveReasons = { AdjustmentReason.Damaged, AdjustmentReason.Lost, AdjustmentReason.Expired, AdjustmentReason.InternalUse, AdjustmentReason.Other };
-    private static readonly AdjustmentReason[] AddReasons = { AdjustmentReason.OpeningStock, AdjustmentReason.Found, AdjustmentReason.Other };
-    private static readonly AdjustmentReason[] CountReasons = { AdjustmentReason.CountCorrection, AdjustmentReason.OpeningStock };
+    private static readonly AdjustmentReason[] AddReasons = { AdjustmentReason.Found, AdjustmentReason.Other };
+    private static readonly AdjustmentReason[] CountReasons = { AdjustmentReason.CountCorrection };
+    private bool _trading = true;
 
     public StockAdjustmentWindow(Item? item = null)
     {
@@ -30,6 +31,8 @@ public partial class StockAdjustmentWindow : Window
         StockInfo.Text = $"Current stock: {Ui.Qty(item.StockQty)} {item.Unit?.Symbol}" +
                          (AppHost.Session.Can(Permission.ViewCostAndProfit) ? $"  ·  average cost {item.AverageCost:N2}" : "");
         CostBox.Text = item.AverageCost.ToString("0.####");
+        _trading = AppHost.Catalog.HasTrading(item.Id);
+        UpdateHint();
         Update();
     }
 
@@ -51,13 +54,16 @@ public partial class StockAdjustmentWindow : Window
     {
         if (ReasonHint == null || CostPanel == null) return;
         var r = SelectedReason;
-        ReasonHint.Text = r == AdjustmentReason.OpeningStock
-            ? "Opening stock: goods that were already in the shop before you started using the program. It adds to the stock value but is not counted as profit. New goods from a supplier go in Purchases."
+        var correction = r is AdjustmentReason.Found or AdjustmentReason.CountCorrection or AdjustmentReason.Other;
+        var opening = _item != null && !_trading && correction;
+        ReasonHint.Text = opening
+            ? "This item has no purchases or sales yet, so this quantity is recorded as its opening stock at the cost below. It adds to the stock value and is not counted as profit or loss."
             : ModeRemove.IsChecked == true
                 ? "Removed stock is valued at average cost and counted as a loss in Profit & Loss."
-                : "Added stock is counted as a gain in Profit & Loss. New goods from a supplier go in Purchases, and goods that were already in the shop are opening stock.";
-        ReasonHintBox.Background = (System.Windows.Media.Brush)FindResource(r == AdjustmentReason.OpeningStock ? "Brush.InfoSoft" : "Brush.WarningSoft");
-        CostPanel.Visibility = ModeAdd.IsChecked == true && AppHost.Session.Can(Permission.ViewCostAndProfit) ? Visibility.Visible : Visibility.Collapsed;
+                : "Added stock is counted as a gain in Profit & Loss. New goods from a supplier must be entered in Purchases.";
+        ReasonHintBox.Background = (System.Windows.Media.Brush)FindResource(opening ? "Brush.InfoSoft" : "Brush.WarningSoft");
+        var adds = ModeAdd.IsChecked == true || (ModeCount.IsChecked == true && (Change() ?? 0) > 0);
+        CostPanel.Visibility = adds && AppHost.Session.Can(Permission.ViewCostAndProfit) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Choose_Click(object sender, RoutedEventArgs e)
@@ -91,6 +97,7 @@ public partial class StockAdjustmentWindow : Window
         var c = Change();
         ResultText.Text = c == null ? "" : $"Change {(c >= 0 ? "+" : "")}{Ui.Qty(c.Value)}  →  new stock {Ui.Qty(_item.StockQty + c.Value)} {_item.Unit?.Symbol}";
         ResultText.Foreground = (System.Windows.Media.Brush)FindResource(c < 0 ? "Brush.Danger" : "Brush.Success");
+        UpdateHint();
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)

@@ -311,6 +311,13 @@ public sealed class CatalogService
             var now = _clock.Now;
             var item = db.Items.Include(i => i.Unit).FirstOrDefault(i => i.Id == itemId) ?? throw new BusinessException("Item not found.");
             Ledger.ValidateQty(item, item.Unit, Math.Abs(qtyChange));
+            // Before the item's first purchase or sale, a quantity correction sets its opening balance (IAS 2: inventory
+            // at cost, no income). After that, only Purchases bring in new goods and corrections are gains or losses.
+            var trading = HasTrading(db, item.Id);
+            if (reason == AdjustmentReason.OpeningStock && trading)
+                throw new BusinessException("Opening stock can only be entered before the item's first purchase or sale. Enter new goods in Purchases.");
+            if (!trading && IsCorrection(reason)) reason = AdjustmentReason.OpeningStock;
+            var opening = reason == AdjustmentReason.OpeningStock;
             var adj = new StockAdjustment
             {
                 AdjustmentNo = Ledger.NextNumber(db, "ADJ"), Date = now, ItemId = item.Id, ItemName = item.Name,
@@ -323,12 +330,12 @@ public sealed class CatalogService
                 var unitCost = unitCostForIncrease ?? item.AverageCost;
                 if (unitCost < 0) throw new BusinessException("Cost cannot be negative.");
                 var value = Money.Round(qtyChange * unitCost);
-                Ledger.StockIn(db, item, qtyChange, value, StockMovementType.AdjustmentIn, adj.Id, adj.AdjustmentNo, now, actor.UserId);
+                Ledger.StockIn(db, item, qtyChange, value, opening ? StockMovementType.Opening : StockMovementType.AdjustmentIn, adj.Id, adj.AdjustmentNo, now, actor.UserId);
                 adj.ValueChange = value;
             }
             else
             {
-                var value = Ledger.StockOut(db, item, -qtyChange, StockMovementType.AdjustmentOut, adj.Id, adj.AdjustmentNo, now, actor.UserId);
+                var value = Ledger.StockOut(db, item, -qtyChange, opening ? StockMovementType.Opening : StockMovementType.AdjustmentOut, adj.Id, adj.AdjustmentNo, now, actor.UserId);
                 adj.ValueChange = -value;
             }
             Ledger.Audit(db, actor.UserId, "StockAdjustment", $"{adj.AdjustmentNo} {item.Name} {qtyChange:+0.###;-0.###} ({reason})", now);
@@ -345,25 +352,23 @@ public sealed class CatalogService
     };
 
     /// <summary>
-    /// Corrects the reason of an adjustment, for example stock that was added as "Found" but was really opening stock.
-    /// Stock and value stay as they are; only how the adjustment counts in profit and loss changes. Recorded in the audit log.
+    /// True once the item has been bought, sold or returned. Until then, stock entered for it is its opening balance
+    /// (valued at cost, not income), the same as opening stock entered when the item is created.
     /// </summary>
-    public StockAdjustment ChangeAdjustmentReason(Actor actor, int adjustmentId, AdjustmentReason reason)
+    public bool HasTrading(int itemId)
     {
-        actor.Demand(Permission.AdjustStock);
         using var db = _db.Create();
-        return Ledger.InTransaction(db, () =>
-        {
-            var adj = db.StockAdjustments.FirstOrDefault(a => a.Id == adjustmentId) ?? throw new BusinessException("Adjustment not found.");
-            if (adj.Reason == reason) return adj;
-            if (!ReasonFits(reason, adj.QtyChange)) throw new BusinessException(adj.QtyChange > 0
-                ? "This adjustment added stock. Choose a reason for adding stock."
-                : "This adjustment removed stock. Choose a reason for removing stock.");
-            Ledger.Audit(db, actor.UserId, "AdjustmentReason", $"{adj.AdjustmentNo} {adj.ItemName}: {adj.Reason} → {reason}", _clock.Now);
-            adj.Reason = reason;
-            return adj;
-        });
+        return HasTrading(db, itemId);
     }
+
+    internal static bool HasTrading(PosDbContext db, int itemId, long beforeMovementId = long.MaxValue) =>
+        db.StockMovements.Any(m => m.ItemId == itemId && m.Id < beforeMovementId &&
+            (m.Type == StockMovementType.Purchase || m.Type == StockMovementType.PurchaseReturn ||
+             m.Type == StockMovementType.Sale || m.Type == StockMovementType.SaleReturn));
+
+    /// <summary>Adjustment reasons that only correct a quantity (as opposed to a damage or loss event).</summary>
+    public static bool IsCorrection(AdjustmentReason r) =>
+        r is AdjustmentReason.Found or AdjustmentReason.CountCorrection or AdjustmentReason.Other or AdjustmentReason.OpeningStock;
 
     public List<StockAdjustment> GetAdjustments(DateTime from, DateTime to)
     {

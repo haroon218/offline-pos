@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using OfflinePos.Core.Common;
 using OfflinePos.Core.Domain;
+using OfflinePos.Core.Services;
 
 namespace OfflinePos.Core.Data;
 
@@ -42,6 +43,30 @@ public sealed class Database
         db.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
         Seed(db, clock);
         FixFirstCashCount(db);
+        ClassifyOpeningStockAdjustments(db, clock);
+    }
+
+    /// <summary>
+    /// Stock added or corrected for an item before its first purchase or sale is the item's opening balance
+    /// (valued at cost, not income). Older versions counted such adjustments as a gain or loss; they are
+    /// classified as opening stock here. Damage, loss, expiry and internal use stay as losses.
+    /// </summary>
+    private static void ClassifyOpeningStockAdjustments(PosDbContext db, IClock clock)
+    {
+        var candidates = db.StockAdjustments
+            .Where(a => a.Reason == AdjustmentReason.Found || a.Reason == AdjustmentReason.CountCorrection || a.Reason == AdjustmentReason.Other)
+            .ToList();
+        if (candidates.Count == 0) return;
+        foreach (var adj in candidates)
+        {
+            var mv = db.StockMovements.FirstOrDefault(m => m.RefId == adj.Id && m.RefNo == adj.AdjustmentNo &&
+                (m.Type == StockMovementType.AdjustmentIn || m.Type == StockMovementType.AdjustmentOut));
+            if (mv == null || CatalogService.HasTrading(db, adj.ItemId, mv.Id)) continue;
+            adj.Reason = AdjustmentReason.OpeningStock;
+            mv.Type = StockMovementType.Opening;
+            Ledger.Audit(db, adj.UserId, "OpeningStock", $"{adj.AdjustmentNo} {adj.ItemName}: entered before the item's first purchase or sale, classified as opening stock", clock.Now);
+        }
+        db.SaveChanges();
     }
 
     /// <summary>

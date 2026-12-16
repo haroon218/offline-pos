@@ -266,7 +266,7 @@ public sealed class ReportService
         var st = new ReportSection("Stock Value (at cost)", new ReportColumn("Particulars", Width: 3), new ReportColumn("Amount", ColKind.Money)) { ShowTotals = false };
         st.AddStyled(RowStyle.Bold, "Opening stock value", openingValue);
         st.Add("Add: purchases", today.Where(m => m.Type == StockMovementType.Purchase).Sum(m => m.ValueIn));
-        st.Add("Add: opening stock entered", today.Where(m => m.Type == StockMovementType.Opening).Sum(m => m.ValueIn));
+        st.Add("Add: opening stock entered", today.Where(m => m.Type == StockMovementType.Opening).Sum(m => m.ValueIn - m.ValueOut));
         st.Add("Add: sales returns", today.Where(m => m.Type == StockMovementType.SaleReturn).Sum(m => m.ValueIn));
         st.Add("Less: cost of goods sold", -today.Where(m => m.Type == StockMovementType.Sale).Sum(m => m.ValueOut));
         st.Add("Less: purchase returns", -today.Where(m => m.Type == StockMovementType.PurchaseReturn).Sum(m => m.ValueOut));
@@ -566,7 +566,8 @@ public sealed class ReportService
             var cur = list.Where(m => m.Date >= start).ToList();
             var oq = pre.Sum(m => m.QtyIn - m.QtyOut);
             var ov = pre.Sum(m => m.ValueIn - m.ValueOut);
-            var purchased = cur.Where(m => m.Type is StockMovementType.Purchase or StockMovementType.Opening).Sum(m => m.QtyIn);
+            var purchased = cur.Where(m => m.Type == StockMovementType.Purchase).Sum(m => m.QtyIn)
+                            + cur.Where(m => m.Type == StockMovementType.Opening).Sum(m => m.QtyIn - m.QtyOut);
             var sold = cur.Where(m => m.Type == StockMovementType.Sale).Sum(m => m.QtyOut);
             var sret = cur.Where(m => m.Type == StockMovementType.SaleReturn).Sum(m => m.QtyIn);
             var pret = cur.Where(m => m.Type == StockMovementType.PurchaseReturn).Sum(m => m.QtyOut);
@@ -720,7 +721,7 @@ public sealed class ReportService
         r.Kpis.Add(new ReportKpi("Loss", -counted.Where(a => a.ValueChange < 0).Sum(a => a.ValueChange), Tone: Tone.Negative));
         r.Kpis.Add(new ReportKpi("Gain", counted.Where(a => a.ValueChange > 0).Sum(a => a.ValueChange), Tone: Tone.Positive));
         r.Kpis.Add(new ReportKpi("Opening stock (not profit)", list.Where(a => !CountsInProfit(a.Reason)).Sum(a => a.ValueChange)));
-        r.Notes.Add("Opening stock is the shop's starting goods: it adds to the stock value but is not counted in profit and loss.");
+        r.Notes.Add("Stock entered for an item before its first purchase or sale is its opening stock: valued at cost, part of the stock value, not counted in profit and loss.");
         return r;
     }
 

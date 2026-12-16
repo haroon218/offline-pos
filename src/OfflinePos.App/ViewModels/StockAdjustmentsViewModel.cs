@@ -6,7 +6,6 @@ using OfflinePos.App.Views;
 using OfflinePos.Core.Common;
 using OfflinePos.Core.Domain;
 using OfflinePos.Core.Reports;
-using OfflinePos.Core.Services;
 
 namespace OfflinePos.App.ViewModels;
 
@@ -35,25 +34,6 @@ public sealed partial class StockAdjustmentsViewModel : ViewModelBase
         TotalGain = counted.Where(r => r.A.ValueChange > 0).Sum(r => r.A.ValueChange);
         TotalOpening = Rows.Where(r => !ReportService.CountsInProfit(r.A.Reason)).Sum(r => r.A.ValueChange);
     });
-
-    [RelayCommand]
-    private void ChangeReason(AdjustmentRow? row)
-    {
-        if (row == null) return;
-        var reasons = Enum.GetValues<AdjustmentReason>()
-            .Where(r => r != row.A.Reason && CatalogService.ReasonFits(r, row.A.QtyChange))
-            .OrderBy(r => r == AdjustmentReason.OpeningStock ? 0 : 1).ToList();
-        var choice = Dialogs.Choose("Change reason",
-            $"{row.A.AdjustmentNo} · {row.A.ItemName} · {row.A.QtyChange:+0.###;-0.###}\n" +
-            $"Current reason: {row.Reason}. The stock does not change; only how it counts in Profit & Loss.",
-            "Cancel", reasons.Select(ReportService.ReasonName).ToArray());
-        if (choice == null) return;
-        Try(() =>
-        {
-            AppHost.Catalog.ChangeAdjustmentReason(Session.Actor, row.A.Id, reasons[choice.Value]);
-            Load();
-        });
-    }
 
     [RelayCommand]
     private void New()

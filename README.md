@@ -93,12 +93,16 @@ There is one cash drawer, so only one shift is open at a time, and it belongs to
 
 ## Adding stock
 
+Stock follows the usual inventory rules (IAS 2): goods are carried at cost, and only real gains and losses reach profit and loss.
+
 - **New goods from a supplier or the market:** Purchases → New purchase. This sets the cost and the supplier balance.
-- **Goods already in the shop when you start:** opening stock in the Excel import or the item form, or later in
-  Stock Adjustments → Add quantity with the reason **Opening stock**. Opening stock adds to the stock value but is not profit.
-- **Found / count correction:** Stock Adjustments. These count as a gain or loss in Profit & Loss.
-- An adjustment entered with the wrong reason can be corrected with **Change reason** in the Stock Adjustments list.
-  The stock does not change; only how it counts in Profit & Loss. Every change is in the audit log.
+- **Opening stock:** goods already in the shop when you start. Enter them with the Excel import, the item form, or
+  Stock Adjustments. Stock added or corrected for an item **before its first purchase or sale** is recorded automatically
+  as that item's opening stock, at the cost you enter: it adds to the stock value and is not profit.
+- **After an item has been bought or sold**, adjustments are real gains or losses (found, count difference, damage,
+  loss, expiry, internal use) and show in Profit & Loss. New goods must then come through Purchases.
+- Saved entries are never edited. A mistake is corrected with a new, opposite adjustment, so the history stays complete.
+  Adjustments made with older versions before an item's first purchase or sale are classified as opening stock on start.
 
 ## Tables and reports
 
