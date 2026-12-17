@@ -29,6 +29,8 @@ public static class GridBehavior
     {
         if (d is not DataGrid g || e.NewValue is not true) return;
         g.Loaded += (_, _) => Schedule(g);
+        // A grid on a hidden tab has no cells to judge yet: look again when the tab is shown.
+        g.IsVisibleChanged += (_, ev) => { if (ev.NewValue is true) Schedule(g); };
         // Shift + mouse wheel scrolls a wide table sideways.
         g.PreviewMouseWheel += (_, e) =>
         {
