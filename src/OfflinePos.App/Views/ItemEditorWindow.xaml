@@ -123,6 +123,43 @@
             </StackPanel>
         </Grid>
 
+        <!-- Place in the shop -->
+        <Border Background="{StaticResource Brush.SurfaceAlt}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" CornerRadius="10" Padding="14,12" Margin="0,0,0,10">
+            <StackPanel>
+                <DockPanel Margin="0,0,0,8">
+                    <inf:LocationBadge x:Name="PlacePreview" DockPanel.Dock="Right" Large="True" ShowEmpty="True" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE707;" Style="{StaticResource Text.Icon}" FontSize="14" Foreground="{StaticResource Brush.AccentPressed}" Margin="0,0,8,0" />
+                        <StackPanel>
+                            <TextBlock Text="LOCATION IN SHOP" Style="{StaticResource Text.Label}" Margin="0" />
+                            <TextBlock Text="Where the item is kept. The cashier sees it when searching and on the bill." Style="{StaticResource Text.Muted}" FontSize="12" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="SHELF" Style="{StaticResource Text.Label}" />
+                        <ComboBox x:Name="ShelfBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. A, B, Oil rack, Counter (max 20 letters)" TextBoxBase.TextChanged="Place_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="ROW" Style="{StaticResource Text.Label}" />
+                        <ComboBox x:Name="RowBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. 1, 2, 3 (top to bottom)" TextBoxBase.TextChanged="Place_Changed" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="CABIN / BOX" Style="{StaticResource Text.Label}" />
+                        <ComboBox x:Name="CabinBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. 12 (the drawer or box number)" TextBoxBase.TextChanged="Place_Changed" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
         <TextBlock x:Name="ErrorText" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,4,0,0" FontWeight="SemiBold" />
         <DockPanel Margin="0,18,0,0">
             <CheckBox x:Name="AddAnotherCheck" Content="Add another after saving" VerticalAlignment="Center" />

@@ -67,7 +67,16 @@
         <DataGrid x:Name="Grid" IsReadOnly="False" PreviewKeyDown="Grid_PreviewKeyDown">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="CODE" Binding="{Binding Item.Code}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" MinWidth="170" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTemplateColumn Header="ITEM" Width="*" MinWidth="170" IsReadOnly="True" SortMemberPath="Item.Name">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <inf:LocationBadge Margin="0,2,0,0" Shelf="{Binding Item.Shelf, Mode=OneWay}" Row="{Binding Item.Row, Mode=OneWay}" Cabin="{Binding Item.Cabin, Mode=OneWay}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="IN STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Header="QTY" Width="80">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>

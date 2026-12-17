@@ -50,10 +50,12 @@ public static class Loc
             var en = line[..tab].Replace("\\n", "\n");
             var ur = line[(tab + 1)..].Replace("\\n", "\n");
             if (ur.Length == 0) continue;
-            if (en.Contains("{0}"))
+            if (en.Contains("{0}") || en.Contains("{0!}"))
             {
-                // "Only {0} in stock" → ^Only (.+?) in stock$
-                var rx = "^" + Regex.Replace(Regex.Escape(en), @"\\\{(\d)}", m => $"(?<p{m.Groups[1].Value}>.+?)") + "$";
+                // "Only {0} in stock" → ^Only (.+?) in stock$. "{0!}" is a short code: one word with a digit or of at
+                // most 3 letters ("Cabin 12", "Shelf A"), so the part name "Cabin Filter" stays as it is.
+                var rx = "^" + Regex.Replace(Regex.Escape(en), @"\\\{(\d)(!?)}",
+                    m => m.Groups[2].Value == "!" ? $"(?<p{m.Groups[1].Value}>(?=\\S*\\d|\\S{{1,3}}(?!\\S))\\S+)" : $"(?<p{m.Groups[1].Value}>.+?)") + "$";
                 _patterns.Add((new Regex(rx, RegexOptions.Singleline | RegexOptions.CultureInvariant), ur));
             }
             else _map[en] = ur;

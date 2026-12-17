@@ -162,6 +162,11 @@ namespace OfflinePos.Core.Data.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Cabin")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("INTEGER");
 
@@ -198,8 +203,18 @@ namespace OfflinePos.Core.Data.Migrations
                     b.Property<decimal>("ReorderLevel")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Row")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
                     b.Property<decimal>("SalePrice")
                         .HasColumnType("TEXT");
+
+                    b.Property<string>("Shelf")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
 
                     b.Property<decimal>("StockQty")
                         .HasColumnType("TEXT");

@@ -135,6 +135,7 @@
                                                 <Run Text="Stock" /> <Run Text="{Binding StockQty, StringFormat='0.###'}" /> <Run Text="{Binding Unit.Symbol}" />
                                             </TextBlock>
                                         </StackPanel>
+                                        <inf:LocationBadge DockPanel.Dock="Right" Margin="12,0,0,0" Shelf="{Binding Shelf}" Row="{Binding Row}" Cabin="{Binding Cabin}" />
                                         <StackPanel>
                                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Style="{StaticResource Text.Muted}" FontSize="12">
@@ -260,6 +261,7 @@
                                     <TextBlock FontSize="11" Foreground="{StaticResource Brush.TextFaint}" TextTrimming="CharacterEllipsis">
                                         <Run Text="{Binding Code, Mode=OneWay}" /> <Run Text="· in stock" /> <Run Text="{Binding StockQty, StringFormat='0.###', Mode=OneWay}" /> <Run Text="{Binding Unit, Mode=OneWay}" />
                                     </TextBlock>
+                                    <inf:LocationBadge Margin="0,4,0,0" Shelf="{Binding Item.Shelf, Mode=OneWay}" Row="{Binding Item.Row, Mode=OneWay}" Cabin="{Binding Item.Cabin, Mode=OneWay}" />
                                 </StackPanel>
                                 <!-- Qty stepper -->
                                 <Border Grid.Column="2" Background="{StaticResource Brush.SurfaceAlt}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"

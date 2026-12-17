@@ -23,6 +23,7 @@ public partial class ItemsView : UserControl
         ItemsTab.Visibility = tab == "0" ? Visibility.Visible : Visibility.Collapsed;
         CategoriesTab.Visibility = tab == "1" ? Visibility.Visible : Visibility.Collapsed;
         UnitsTab.Visibility = tab == "2" ? Visibility.Visible : Visibility.Collapsed;
+        ShelvesTab.Visibility = tab == "3" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Items_DoubleClick(object sender, MouseButtonEventArgs e) => (DataContext as ItemsViewModel)?.EditCommand.Execute(null);

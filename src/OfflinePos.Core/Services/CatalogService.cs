@@ -20,6 +20,9 @@ public sealed class ItemInput
     public decimal ReorderLevel { get; set; }
     public bool IsActive { get; set; } = true;
     public string? Notes { get; set; }
+    public string? Shelf { get; set; }
+    public string? Row { get; set; }
+    public string? Cabin { get; set; }
     /// <summary>Only used when creating an item.</summary>
     public decimal OpeningQty { get; set; }
     /// <summary>
@@ -116,10 +119,49 @@ public sealed class CatalogService
         if (!string.IsNullOrWhiteSpace(search))
         {
             var t = $"%{search.Trim()}%";
-            q = q.Where(i => EF.Functions.Like(i.Name, t) || EF.Functions.Like(i.Code, t) || (i.Barcode != null && EF.Functions.Like(i.Barcode, t)));
+            q = q.Where(i => EF.Functions.Like(i.Name, t) || EF.Functions.Like(i.Code, t) || (i.Barcode != null && EF.Functions.Like(i.Barcode, t))
+                             || (i.Shelf != null && EF.Functions.Like(i.Shelf, t)));
         }
         var list = q.OrderBy(i => i.Name).ToList();
         if (lowStockOnly) list = list.Where(i => i.IsLowStock).ToList();
+        return list;
+    }
+
+    /// <summary>Shelves, rows and cabins already in use, in walking order: suggestions for the item form.</summary>
+    public (List<string> Shelves, List<string> Rows, List<string> Cabins) GetLocationParts()
+    {
+        using var db = _db.Create();
+        var all = db.Items.AsNoTracking().Where(i => i.Shelf != null || i.Row != null || i.Cabin != null)
+            .Select(i => new { i.Shelf, i.Row, i.Cabin }).ToList();
+        List<string> Distinct(IEnumerable<string?> v) => v.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!)
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, ShopLocation.PartOrder).ToList();
+        return (Distinct(all.Select(a => a.Shelf)), Distinct(all.Select(a => a.Row)), Distinct(all.Select(a => a.Cabin)));
+    }
+
+    /// <summary>
+    /// Every shelf with its item count, low-stock count and stock value, in walking order; items with no shelf
+    /// come last as one entry with an empty <see cref="ShelfSummary.Shelf"/>.
+    /// </summary>
+    public List<ShelfSummary> GetShelves()
+    {
+        using var db = _db.Create();
+        var items = db.Items.AsNoTracking().Where(i => i.IsActive).ToList();
+        return items.GroupBy(i => string.IsNullOrWhiteSpace(i.Shelf) ? "" : i.Shelf!.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(g => new ShelfSummary(g.Key, g.Count(), g.Count(i => i.IsLowStock), g.Count(i => i.StockQty <= 0),
+                g.Sum(i => i.StockValue),
+                g.Select(i => i.Row).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase).Count()))
+            .OrderBy(s => s.Shelf, ShopLocation.PartOrder).ToList();
+    }
+
+    /// <summary>Active items on one shelf (empty = items with no shelf), in row then cabin order.</summary>
+    public List<Item> GetItemsOnShelf(string? shelf)
+    {
+        using var db = _db.Create();
+        var q = db.Items.AsNoTracking().Include(i => i.Category).Include(i => i.Unit).Where(i => i.IsActive);
+        var key = shelf?.Trim();
+        q = string.IsNullOrEmpty(key) ? q.Where(i => i.Shelf == null || i.Shelf == "") : q.Where(i => i.Shelf == key);
+        var list = q.ToList();
+        list.Sort(ShopLocation.ItemOrder);
         return list;
     }
 
@@ -191,6 +233,9 @@ public sealed class CatalogService
         if (input.MaxDiscountType == DiscountType.Fixed && input.MaxDiscountValue > input.SalePrice)
             throw new BusinessException("Maximum discount cannot be more than the sale price.");
         if (input.OpeningQty < 0) throw new BusinessException("Opening stock cannot be negative.");
+        var shelf = ShopLocation.Clean(input.Shelf, "Shelf");
+        var row = ShopLocation.Clean(input.Row, "Row");
+        var cabin = ShopLocation.Clean(input.Cabin, "Cabin");
 
         using var db = _db.Create();
         return Ledger.InTransaction(db, () =>
@@ -229,6 +274,9 @@ public sealed class CatalogService
             item.ReorderLevel = Money.RoundQty(input.ReorderLevel);
             item.IsActive = input.IsActive;
             item.Notes = input.Notes?.Trim();
+            item.Shelf = shelf;
+            item.Row = row;
+            item.Cabin = cabin;
             item.UpdatedAt = now;
             if (isNew || item.StockQty == 0 && !_converted) item.LastPurchaseCost = Money.RoundCost(input.CostPrice);
             _converted = false;
@@ -378,4 +426,13 @@ public sealed class CatalogService
         return db.StockAdjustments.AsNoTracking().Include(a => a.User)
             .Where(a => a.Date >= start && a.Date < end).OrderByDescending(a => a.Id).ToList();
     }
+}
+
+/// <summary>One shelf of the shop for the Shelves screen. Empty <see cref="Shelf"/> = items not placed yet.</summary>
+public sealed record ShelfSummary(string Shelf, int Items, int LowStock, int OutOfStock, decimal StockValue, int Rows)
+{
+    public bool IsUnplaced => Shelf.Length == 0;
+    /// <summary>Replaces the title, e.g. "All shelves" for a filter entry.</summary>
+    public string? Label { get; init; }
+    public string Title => Label ?? (IsUnplaced ? "Not placed" : $"Shelf {Shelf}");
 }

@@ -59,6 +59,15 @@ public class Item
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 
+    /// <summary>Where the item is kept in the shop: shelf (rack / almirah), row on that shelf, and cabin (box / drawer).</summary>
+    public string? Shelf { get; set; }
+    public string? Row { get; set; }
+    public string? Cabin { get; set; }
+
+    /// <summary>"Shelf A · Row 3 · Cabin 12", or empty when no place is set.</summary>
+    public string LocationText => Common.ShopLocation.Format(Shelf, Row, Cabin);
+    public bool HasLocation => LocationText.Length > 0;
+
     /// <summary>Moving weighted average cost per unit.</summary>
     public decimal AverageCost => StockQty > 0 ? Money.RoundCost(StockValue / StockQty) : LastPurchaseCost;
 

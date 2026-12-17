@@ -17,6 +17,10 @@ public sealed partial class ReportsViewModel : ViewModelBase
     public ObservableCollection<Choice> Categories { get; } = new();
     public ObservableCollection<Choice> Accounts { get; } = new();
     public ObservableCollection<UserChoice> Users { get; } = new();
+    /// <summary>Shelf choices for the count sheet: "" = every shelf, then each shelf, then "Not placed".</summary>
+    public ObservableCollection<Choice> ShelfChoices { get; } = new();
+    private readonly List<string> _shelfKeys = new();
+    [ObservableProperty] private Choice? _shelf;
     [ObservableProperty] private UserChoice? _user;
 
     [ObservableProperty] private ReportInfo? _selected;
@@ -48,6 +52,13 @@ public sealed partial class ReportsViewModel : ViewModelBase
         Accounts.Clear();
         foreach (var a in AppHost.Accounts.GetAccounts(includeInactive: true)) Accounts.Add(new Choice(a.Id, a.Name));
         Account = Accounts.FirstOrDefault(a => a.Id == acc) ?? Accounts.FirstOrDefault();
+        var shelfKey = Shelf != null && Shelf.Id < _shelfKeys.Count ? _shelfKeys[Shelf.Id] : "";
+        ShelfChoices.Clear();
+        _shelfKeys.Clear();
+        void AddShelf(string key, string name) { ShelfChoices.Add(new Choice(_shelfKeys.Count, name)); _shelfKeys.Add(key); }
+        AddShelf("", "All shelves");
+        foreach (var sh in AppHost.Catalog.GetShelves()) AddShelf(sh.IsUnplaced ? ReportService.NotPlaced : sh.Shelf, sh.Title);
+        Shelf = ShelfChoices.FirstOrDefault(c => _shelfKeys[c.Id] == shelfKey) ?? ShelfChoices[0];
         var uid = User?.Id;
         Users.Clear();
         foreach (var u in UserChoice.Build()) Users.Add(u);
@@ -110,7 +121,8 @@ public sealed partial class ReportsViewModel : ViewModelBase
             AccountId = Account?.Id,
             PartyId = Party?.Id,
             UserId = info.UsesUser ? User?.Id : null,
-            Days = Math.Max(1, Days)
+            Days = Math.Max(1, Days),
+            Shelf = info.UsesShelf && Shelf != null && Shelf.Id > 0 ? _shelfKeys[Shelf.Id] : null
         };
         var actor = Session.Actor;
         Result = await RunBusyAsync(() => AppHost.Reports.Run(actor, p));

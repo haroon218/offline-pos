@@ -35,7 +35,8 @@ public partial class ItemPickerWindow : Window
         var list = _all.Where(i => (cat == 0 || i.CategoryId == cat) &&
                                    (t.Length == 0 || i.Code.Contains(t, StringComparison.OrdinalIgnoreCase)
                                     || (i.Barcode?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false)
-                                    || words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase))))
+                                    || words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase))
+                                    || (i.HasLocation && words.All(w => i.LocationText.Contains(w, StringComparison.OrdinalIgnoreCase)))))
             .ToList();
         Grid.ItemsSource = list;
         if (list.Count > 0) Grid.SelectedIndex = 0;

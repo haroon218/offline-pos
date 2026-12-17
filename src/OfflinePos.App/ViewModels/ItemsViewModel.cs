@@ -8,6 +8,7 @@ using OfflinePos.App.Views;
 using OfflinePos.Core.Common;
 using OfflinePos.Core.Domain;
 using OfflinePos.Core.Reports;
+using OfflinePos.Core.Services;
 
 namespace OfflinePos.App.ViewModels;
 
@@ -30,6 +31,16 @@ public sealed partial class ItemsViewModel : ViewModelBase
     public ObservableCollection<Category> CategoryFilters { get; } = new();
     public ObservableCollection<Category> Categories { get; } = new();
     public ObservableCollection<Unit> Units { get; } = new();
+
+    // ---------- Shelves ----------
+    /// <summary>Shelf filter for the items list: "All shelves", each shelf, then "Not placed".</summary>
+    public ObservableCollection<ShelfSummary> ShelfFilters { get; } = new();
+    [ObservableProperty] private ShelfSummary? _shelfFilter;
+    public ObservableCollection<ShelfSummary> Shelves { get; } = new();
+    public ObservableCollection<Item> ShelfItems { get; } = new();
+    [ObservableProperty] private ShelfSummary? _selectedShelf;
+    public bool HasShelves => Shelves.Count > 0;
+    private static readonly ShelfSummary AllShelves = new("*", 0, 0, 0, 0, 0) { Label = "All shelves" };
     public bool ShowCost => Session.Can(Permission.ViewCostAndProfit);
 
     public override void OnActivated() => Reload();
@@ -40,6 +51,8 @@ public sealed partial class ItemsViewModel : ViewModelBase
         Try(() =>
         {
             var keepCat = CategoryFilter?.Id ?? 0;
+            var keepShelf = ShelfFilter?.Shelf;
+            var keepSelectedShelf = SelectedShelf?.Shelf;
             _reloading = true;
             Categories.Clear();
             foreach (var c in AppHost.Catalog.GetCategories(includeInactive: true)) Categories.Add(c);
@@ -53,7 +66,17 @@ public sealed partial class ItemsViewModel : ViewModelBase
             StockValue = _all.Sum(i => i.StockValue);
             _reloading = true;
             CategoryFilter = CategoryFilters.FirstOrDefault(c => c.Id == keepCat) ?? CategoryFilters[0];
+            var shelves = AppHost.Catalog.GetShelves();
+            Shelves.Clear();
+            foreach (var sh in shelves) Shelves.Add(sh);
+            OnPropertyChanged(nameof(HasShelves));
+            ShelfFilters.Clear();
+            ShelfFilters.Add(AllShelves);
+            foreach (var sh in shelves) ShelfFilters.Add(sh);
+            ShelfFilter = ShelfFilters.FirstOrDefault(f => string.Equals(f.Shelf, keepShelf, StringComparison.OrdinalIgnoreCase)) ?? AllShelves;
+            SelectedShelf = Shelves.FirstOrDefault(f => string.Equals(f.Shelf, keepSelectedShelf, StringComparison.OrdinalIgnoreCase)) ?? Shelves.FirstOrDefault();
             _reloading = false;
+            LoadShelfItems();
             Apply();
         });
     }
@@ -63,12 +86,15 @@ public sealed partial class ItemsViewModel : ViewModelBase
         var t = Search.Trim();
         var words = t.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var cat = CategoryFilter?.Id ?? 0;
+        var shelf = ShelfFilter is { } f && f != AllShelves ? f.Shelf : null;
         var list = _all.Where(i => (ShowInactive || i.IsActive)
                                    && (cat == 0 || i.CategoryId == cat)
+                                   && (shelf == null || string.Equals((i.Shelf ?? "").Trim(), shelf, StringComparison.OrdinalIgnoreCase))
                                    && (!LowStockOnly || i.IsLowStock)
                                    && (t.Length == 0 || i.Code.Contains(t, StringComparison.OrdinalIgnoreCase)
                                        || (i.Barcode?.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false)
-                                       || words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase))));
+                                       || words.All(w => i.Name.Contains(w, StringComparison.OrdinalIgnoreCase))
+                                       || (i.HasLocation && words.All(w => i.LocationText.Contains(w, StringComparison.OrdinalIgnoreCase)))));
         Items.Clear();
         foreach (var i in list) Items.Add(i);
     }
@@ -80,6 +106,40 @@ public sealed partial class ItemsViewModel : ViewModelBase
         if (!_reloading) Apply();
     }
     partial void OnLowStockOnlyChanged(bool value) => Apply();
+    partial void OnShelfFilterChanged(ShelfSummary? value)
+    {
+        if (!_reloading) Apply();
+    }
+
+    partial void OnSelectedShelfChanged(ShelfSummary? value)
+    {
+        if (!_reloading) LoadShelfItems();
+    }
+
+    private void LoadShelfItems()
+    {
+        ShelfItems.Clear();
+        if (SelectedShelf == null) return;
+        foreach (var i in AppHost.Catalog.GetItemsOnShelf(SelectedShelf.Shelf)) ShelfItems.Add(i);
+    }
+
+    [RelayCommand]
+    private void PrintShelf()
+    {
+        if (SelectedShelf == null) return;
+        ReportWindow.Show(new ReportParameters
+        {
+            Kind = ReportKind.ShelfCountSheet,
+            Shelf = SelectedShelf.IsUnplaced ? Core.Reports.ReportService.NotPlaced : SelectedShelf.Shelf
+        });
+    }
+
+    [RelayCommand]
+    private void ShelfLabels()
+    {
+        if (ShelfItems.Count == 0) return;
+        Dialogs.ShowDialog(new LabelPrintWindow(ShelfItems.ToList()));
+    }
     partial void OnShowInactiveChanged(bool value) => Apply();
 
     [RelayCommand]

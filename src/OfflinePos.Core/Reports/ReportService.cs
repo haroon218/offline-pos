@@ -97,6 +97,7 @@ public sealed class ReportService
             ReportKind.Shifts => Shifts(p.From, p.To, p.UserId),
             ReportKind.Cashiers => Cashiers(p.From, p.To),
             ReportKind.AuditLog => Audit(p.From, p.To),
+            ReportKind.ShelfCountSheet => ShelfCountSheet(p.Shelf, p.CategoryId),
             _ => throw new BusinessException("Unknown report.")
         };
         if (p.UserId != null && (ReportCatalog.All.FirstOrDefault(i => i.Kind == p.Kind)?.UsesUser ?? false))
@@ -595,6 +596,7 @@ public sealed class ReportService
         var items = q.OrderBy(i => i.Name).ToList();
         var r = new ReportResult { Title = "Current Stock & Valuation", Period = $"As of {_clock.Now:dd MMM yyyy HH:mm}" };
         var s = new ReportSection("Items", new ReportColumn("Code"), new ReportColumn("Item", Width: 2.4), new ReportColumn("Category", Width: 1.3),
+            new ReportColumn("Location", Width: 1.4),
             new ReportColumn("Qty", ColKind.Qty), new ReportColumn("Unit"), new ReportColumn("Avg. cost", ColKind.Money),
             new ReportColumn("Stock value", ColKind.Money, true), new ReportColumn("Sale price", ColKind.Money),
             new ReportColumn("Sale value", ColKind.Money, true), new ReportColumn("Potential profit", ColKind.Money, true));
@@ -602,7 +604,7 @@ public sealed class ReportService
         {
             var saleValue = Money.Round(i.StockQty * i.SalePrice);
             s.AddStyled(i.IsLowStock ? RowStyle.Warning : RowStyle.Normal,
-                i.Code, i.Name, i.Category?.Name, i.StockQty, i.Unit?.Symbol, i.AverageCost, i.StockValue, i.SalePrice, saleValue, saleValue - i.StockValue);
+                i.Code, i.Name, i.Category?.Name, i.LocationText, i.StockQty, i.Unit?.Symbol, i.AverageCost, i.StockValue, i.SalePrice, saleValue, saleValue - i.StockValue);
         }
         r.Sections.Add(s);
         var sv = items.Sum(i => i.StockValue);
@@ -612,6 +614,43 @@ public sealed class ReportService
         r.Kpis.Add(new ReportKpi("Sale value", sale));
         r.Kpis.Add(new ReportKpi("Low stock items", items.Count(i => i.IsLowStock), ColKind.Integer, items.Any(i => i.IsLowStock) ? Tone.Negative : Tone.Positive));
         r.Notes.Add("Highlighted rows are at or below their reorder level.");
+        return r;
+    }
+
+    /// <summary>Shelf value meaning "items that have no shelf yet".</summary>
+    public const string NotPlaced = "\u0000not-placed";
+
+    /// <summary>
+    /// A printable sheet for counting stock: one section per shelf, items in the order a person walks the shelf
+    /// (row, then cabin), with an empty "Counted" column. Items with no shelf come last under "Not placed".
+    /// </summary>
+    public ReportResult ShelfCountSheet(string? shelf, int? categoryId)
+    {
+        using var db = _db.Create();
+        var q = db.Items.AsNoTracking().Include(i => i.Unit).Where(i => i.IsActive);
+        if (categoryId != null) q = q.Where(i => i.CategoryId == categoryId);
+        var items = q.ToList();
+        if (shelf == NotPlaced) items = items.Where(i => string.IsNullOrWhiteSpace(i.Shelf)).ToList();
+        else if (!string.IsNullOrWhiteSpace(shelf)) items = items.Where(i => string.Equals(i.Shelf, shelf.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+        items.Sort(Common.ShopLocation.ItemOrder);
+        var title = shelf == NotPlaced ? "Shelf Count Sheet — Not placed" : string.IsNullOrWhiteSpace(shelf) ? "Shelf Count Sheet" : $"Shelf Count Sheet — Shelf {shelf.Trim()}";
+        var r = new ReportResult { Title = title, Period = $"As of {_clock.Now:dd MMM yyyy HH:mm}" };
+        foreach (var g in items.GroupBy(i => string.IsNullOrWhiteSpace(i.Shelf) ? "" : i.Shelf!.Trim(), StringComparer.OrdinalIgnoreCase))
+        {
+            var s = new ReportSection(g.Key.Length == 0 ? "Not placed" : $"Shelf {g.Key}",
+                new ReportColumn("Row"), new ReportColumn("Cabin"), new ReportColumn("Code"), new ReportColumn("Item", Width: 2.6),
+                new ReportColumn("Unit"), new ReportColumn("System qty", ColKind.Qty), new ReportColumn("Counted", Width: 1.1))
+            { ShowTotals = false };
+            foreach (var i in g)
+                s.AddStyled(i.StockQty <= 0 ? RowStyle.Negative : i.IsLowStock ? RowStyle.Warning : RowStyle.Normal,
+                    i.Row, i.Cabin, i.Code, i.Name, i.Unit?.Symbol, i.StockQty, null);
+            r.Sections.Add(s);
+        }
+        r.Kpis.Add(new ReportKpi("Shelves", items.Where(i => !string.IsNullOrWhiteSpace(i.Shelf)).Select(i => i.Shelf!.Trim().ToUpperInvariant()).Distinct().Count(), ColKind.Integer));
+        r.Kpis.Add(new ReportKpi("Items", items.Count, ColKind.Integer, Tone.Accent));
+        var unplaced = items.Count(i => string.IsNullOrWhiteSpace(i.Shelf));
+        r.Kpis.Add(new ReportKpi("Not placed", unplaced, ColKind.Integer, unplaced > 0 ? Tone.Negative : Tone.Positive));
+        r.Notes.Add("Write the quantity you count in the empty column, then correct differences in Items → Adjust stock.");
         return r;
     }
 
@@ -630,7 +669,7 @@ public sealed class ReportService
             .GroupBy(x => x.ItemId).ToDictionary(g => g.Key, g => g.Sum(x => conv.ToCurrent(x.ItemId, x.Date, x.UnitSymbol, x.Qty)));
         var r = new ReportResult { Title = "Low Stock / Reorder", Period = $"As of {_clock.Now:dd MMM yyyy HH:mm}" };
         var s = new ReportSection("Items to reorder", new ReportColumn("Code"), new ReportColumn("Item", Width: 2.4),
-            new ReportColumn("Category", Width: 1.3), new ReportColumn("In stock", ColKind.Qty), new ReportColumn("Reorder level", ColKind.Qty),
+            new ReportColumn("Category", Width: 1.3), new ReportColumn("Location", Width: 1.4), new ReportColumn("In stock", ColKind.Qty), new ReportColumn("Reorder level", ColKind.Qty),
             new ReportColumn("Unit"), new ReportColumn("Sold (30 days)", ColKind.Qty), new ReportColumn("Suggested order", ColKind.Qty),
             new ReportColumn("Last cost", ColKind.Money), new ReportColumn("Est. cost", ColKind.Money, true));
         foreach (var i in items)
@@ -640,7 +679,7 @@ public sealed class ReportService
             var suggest = Math.Max(0, target - i.StockQty);
             if (i.Unit is { AllowDecimal: false }) suggest = Math.Ceiling(suggest);
             s.AddStyled(i.StockQty <= 0 ? RowStyle.Negative : RowStyle.Warning,
-                i.Code, i.Name, i.Category?.Name, i.StockQty, i.ReorderLevel, i.Unit?.Symbol, s30, suggest, i.LastPurchaseCost, Money.Round(suggest * i.LastPurchaseCost));
+                i.Code, i.Name, i.Category?.Name, i.LocationText, i.StockQty, i.ReorderLevel, i.Unit?.Symbol, s30, suggest, i.LastPurchaseCost, Money.Round(suggest * i.LastPurchaseCost));
         }
         r.Sections.Add(s);
         r.Kpis.Add(new ReportKpi("Items to reorder", items.Count, ColKind.Integer, items.Count > 0 ? Tone.Negative : Tone.Positive));

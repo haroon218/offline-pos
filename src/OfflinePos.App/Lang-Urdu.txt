@@ -1396,3 +1396,44 @@ Scan or search the items you received above, then type the quantity and the rate
 Quantity received. Enter moves to the unit cost.	موصول شدہ مقدار۔ Enter دبانے سے فی یونٹ لاگت پر جائیں۔
 Rate on the supplier's bill, per unit. Enter moves to the sale price.	سپلائر کے بل کا فی یونٹ ریٹ۔ Enter دبانے سے قیمت فروخت پر جائیں۔
 Change to update the item's selling price. Enter goes back to scanning.	آئٹم کی قیمت فروخت بدلنے کے لیے تبدیل کریں۔ Enter دبانے سے دوبارہ اسکین پر جائیں۔
+# ---- Item place in the shop (shelf / row / cabin) ----
+Shelf	شیلف
+Row	لائن
+Cabin	خانہ
+Shelf {0!}	شیلف {0}
+Row {0!}	لائن {0}
+Cabin {0!}	خانہ {0}
+Shelves	شیلفیں
+All shelves	تمام شیلفیں
+Not placed	جگہ مقرر نہیں
+This item has no place in the shop yet. Set it in the item form.	اس آئٹم کی دکان میں جگہ ابھی مقرر نہیں۔ آئٹم فارم میں مقرر کریں۔
+LOCATION	جگہ
+Location	جگہ
+LOCATION IN SHOP	دکان میں جگہ
+Where the item is kept. The cashier sees it when searching and on the bill.	آئٹم کہاں رکھا ہے۔ کیشیئر کو تلاش کرتے وقت اور بل پر نظر آتا ہے۔
+SHELF	شیلف
+CABIN	خانہ
+CABIN / BOX	خانہ / ڈبہ
+e.g. A, B, Oil rack, Counter (max 20 letters)	مثلاً A، B، آئل ریک، کاؤنٹر (زیادہ سے زیادہ 20 حروف)
+e.g. 1, 2, 3 (top to bottom)	مثلاً 1، 2، 3 (اوپر سے نیچے)
+e.g. 12 (the drawer or box number)	مثلاً 12 (دراز یا ڈبے کا نمبر)
+Search name, code, barcode or place	نام، کوڈ، بارکوڈ یا جگہ سے تلاش کریں
+Only items on this shelf	صرف اس شیلف کے آئٹمز
+Every shelf of the shop with its items. Set an item's shelf, row and cabin in the item form or the Excel sheet.	دکان کی ہر شیلف اور اس کے آئٹمز۔ آئٹم کی شیلف، لائن اور خانہ آئٹم فارم یا ایکسل شیٹ میں مقرر کریں۔
+Items low on stock on this shelf	اس شیلف پر کم اسٹاک والے آئٹمز
+low	کم
+items	آئٹمز
+out of stock	اسٹاک ختم
+Count sheet	گنتی شیٹ
+A sheet to count this shelf: row and cabin order with an empty 'Counted' column	اس شیلف کی گنتی کی شیٹ: لائن اور خانے کی ترتیب سے، 'گنا گیا' کا خالی کالم
+Edit (change place)	ترمیم (جگہ بدلیں)
+No items yet	ابھی کوئی آئٹم نہیں
+Shelf Count Sheet	شیلف گنتی شیٹ
+Shelf Count Sheet — Shelf {0}	شیلف گنتی شیٹ — شیلف {0}
+Shelf Count Sheet — Not placed	شیلف گنتی شیٹ — جگہ مقرر نہیں
+Items shelf by shelf, row and cabin order, with an empty column to write the counted quantity.	شیلف وار آئٹمز، لائن اور خانے کی ترتیب سے، گنی ہوئی مقدار لکھنے کے خالی کالم کے ساتھ۔
+System qty	سسٹم مقدار
+Write the quantity you count in the empty column, then correct differences in Items → Adjust stock.	گنی ہوئی مقدار خالی کالم میں لکھیں، پھر فرق آئٹمز ← اسٹاک ایڈجسٹ میں درست کریں۔
+Shelf can be at most {0} characters.	شیلف زیادہ سے زیادہ {0} حروف کی ہو سکتی ہے۔
+Row can be at most {0} characters.	لائن زیادہ سے زیادہ {0} حروف کی ہو سکتی ہے۔
+Cabin can be at most {0} characters.	خانہ زیادہ سے زیادہ {0} حروف کا ہو سکتا ہے۔

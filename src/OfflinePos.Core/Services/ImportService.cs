@@ -61,7 +61,7 @@ public sealed class ImportService
     public const string SuppliersSheet = "Suppliers";
 
     private static readonly string[] ItemHeaders =
-        { "Code", "Item name *", "Sale price *", "Cost price", "Opening stock", "Unit", "Category", "Barcode", "Max discount", "Low stock alert at", "Notes" };
+        { "Code", "Item name *", "Sale price *", "Cost price", "Opening stock", "Unit", "Category", "Barcode", "Max discount", "Low stock alert at", "Notes", "Shelf", "Row", "Cabin" };
     private static readonly string[] CustomerHeaders = { "Name *", "Phone", "Address", "Credit limit", "Opening balance (they owe us)" };
     private static readonly string[] SupplierHeaders = { "Name *", "Phone", "Address", "Opening balance (we owe them)" };
 
@@ -121,6 +121,7 @@ public sealed class ImportService
             ("Barcode", "Optional. Scan the product barcode into this cell, or leave empty and print labels from the program later."),
             ("Max discount", "Optional. The most a cashier may give: 10% for percent, or 200 for rupees per unit. Empty = no discount."),
             ("Low stock alert at", "Optional. Warn when stock falls to this number."),
+            ("Shelf / Row / Cabin", "Optional. Where the item is kept in the shop (e.g. Shelf A, Row 3, Cabin 12). The cashier sees it when searching. Max 20 letters each. Empty on update = keep the old place."),
             ("2. Customers", "Optional. Customers who buy on credit. Opening balance = what they owe you today."),
             ("3. Suppliers", "Optional. Opening balance = what you owe the supplier today."),
             ("Importing", "In the program: Items → Import from Excel → choose this file. You see every row first; nothing is saved until you click Import."),
@@ -143,9 +144,9 @@ public sealed class ImportService
         r++;
         var ex = new object[][]
         {
-            new object[] { "FL01", "Oil Filter (MF-240)", 850, 620, 40, "pcs", "Filters", "", "10%", 10, "" },
-            new object[] { "OL01", "Engine Oil 20W-50 (loose)", 1150, 980, 200, "ltr", "Oils", "", 20, 50, "" },
-            new object[] { "", "Bearing 6205", 650, 480, 60, "", "", "", "", "", "" },
+            new object[] { "FL01", "Oil Filter (MF-240)", 850, 620, 40, "pcs", "Filters", "", "10%", 10, "", "A", 2, 5 },
+            new object[] { "OL01", "Engine Oil 20W-50 (loose)", 1150, 980, 200, "ltr", "Oils", "", 20, 50, "", "Oil rack", "", "" },
+            new object[] { "", "Bearing 6205", 650, 480, 60, "", "", "", "", "", "", "", "", "" },
         };
         for (int c = 0; c < ItemHeaders.Length; c++) ins.Cell(r, 2 + c).Value = ItemHeaders[c];
         ins.Range(r, 2, r, 1 + ItemHeaders.Length).Style.Font.SetBold().Font.SetFontColor(XLColor.White).Fill.SetBackgroundColor(dark);
@@ -176,7 +177,7 @@ public sealed class ImportService
             for (int i = 3; i <= 501; i += 2) ws.Range(i, 1, i, headers.Length).Style.Fill.SetBackgroundColor(XLColor.FromHtml("#F9FAFB"));
             return ws;
         }
-        var items = Sheet(ItemsSheet, ItemHeaders, new double[] { 12, 38, 13, 13, 14, 10, 20, 18, 14, 14, 24 },
+        var items = Sheet(ItemsSheet, ItemHeaders, new double[] { 12, 38, 13, 13, 14, 10, 20, 18, 14, 14, 24, 12, 10, 10 },
             "Only 'Item name' and 'Sale price' are required. See the 'How to fill' sheet.");
         var units = string.Join(",", new[] { "pcs", "kg", "g", "ltr", "m", "box", "dz", "pack", "set", "pair" });
         var unitList = items.Range("F2:F2000").CreateDataValidation();
@@ -333,6 +334,17 @@ public sealed class ImportService
                 }
             }
 
+            // Place in the shop: empty cell = keep what the item already has.
+            string? Place(string header)
+            {
+                var t = Text(ws, r, map, header);
+                try { return ShopLocation.Clean(t, header); }
+                catch (BusinessException ex) { errors.Add(ex.Message); return null; }
+            }
+            var shelf = Place("Shelf");
+            var rowPart = Place("Row");
+            var cabin = Place("Cabin");
+
             var barcode = Text(ws, r, map, "Barcode");
             if (barcode.Length > 0 && !seenBarcodes.Add(barcode)) errors.Add($"Barcode {barcode} is repeated in the file");
 
@@ -371,6 +383,8 @@ public sealed class ImportService
 
             row.Key = code;
             row.Detail = $"{sale:N2}" + (unit != null ? $" / {unit.Symbol}" : "") + (qty is > 0 && match == null ? $"  ·  stock {qty:0.###}" : "") + $"  ·  {catName}";
+            var place = ShopLocation.Format(shelf ?? match?.Shelf, rowPart ?? match?.Row, cabin ?? match?.Cabin);
+            if (place.Length > 0) row.Detail += "  ·  " + place;
             if (errors.Count > 0)
             {
                 row.Status = ImportStatus.Error;
@@ -387,7 +401,8 @@ public sealed class ImportService
                 UnitId = (match != null && (unitText.Length == 0 || !map.ContainsKey("Unit"))) ? match.UnitId : unit!.Id,
                 MaxDiscountType = dtype, MaxDiscountValue = dval, ReorderLevel = reorder ?? match?.ReorderLevel ?? 0,
                 Notes = map.ContainsKey("Notes") ? NullIfEmpty(Text(ws, r, map, "Notes")) ?? match?.Notes : match?.Notes,
-                IsActive = true, OpeningQty = match == null ? qty ?? 0 : 0
+                IsActive = true, OpeningQty = match == null ? qty ?? 0 : 0,
+                Shelf = shelf ?? match?.Shelf, Row = rowPart ?? match?.Row, Cabin = cabin ?? match?.Cabin
             };
         }
     }

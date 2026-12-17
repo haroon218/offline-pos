@@ -104,6 +104,21 @@ Stock follows the usual inventory rules (IAS 2): goods are carried at cost, and 
 - Saved entries are never edited. A mistake is corrected with a new, opposite adjustment, so the history stays complete.
   Adjustments made with older versions before an item's first purchase or sale are classified as opening stock on start.
 
+## Item location (shelf, row, cabin)
+
+Every item can have a place in the shop: **Shelf** (A, B, Oil rack ...), **Row** (1, 2, 3 ...) and **Cabin / box** (12 ...).
+Each part is optional and at most 20 letters.
+
+- **Set it** in the item form (section *Location in shop*, with suggestions from places already used), or in the
+  Excel import columns *Shelf*, *Row* and *Cabin*. An empty cell keeps the old place when an item is updated.
+- **The cashier sees it** as a yellow pin badge — `Shelf A │ Row 3 │ Cabin 12` — in the POS search list, on every
+  bill line, in the item picker and on purchase lines (where to put new goods).
+- **Items & Stock → Shelves** lists every shelf with its item, low-stock and out-of-stock counts, and the items on it
+  in row and cabin order. Items without a place are grouped under *Not placed*. From there print a **count sheet** or
+  barcode labels for that shelf.
+- **Reports:** *Shelf Count Sheet* (one section per shelf, an empty *Counted* column for stock taking), and a
+  *Location* column in *Current Stock* and *Low Stock / Reorder*. The items list can be filtered and searched by shelf.
+
 ## Tables and reports
 
 - In every table the headings of amount and quantity columns are right-aligned, exactly above their numbers, and no heading is cut off.

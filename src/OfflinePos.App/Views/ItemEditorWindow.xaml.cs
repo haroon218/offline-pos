@@ -23,6 +23,10 @@ public partial class ItemEditorWindow : Window
         CategoryBox.ItemsSource = AppHost.Catalog.GetCategories();
         UnitBox.ItemsSource = AppHost.Catalog.GetUnits();
         if (itemId != null) _item = AppHost.Catalog.GetItem(itemId.Value);
+        var (shelves, rows, cabins) = AppHost.Catalog.GetLocationParts();
+        ShelfBox.ItemsSource = shelves;
+        RowBox.ItemsSource = rows;
+        CabinBox.ItemsSource = cabins;
         bool showCost = AppHost.Session.Can(Permission.ViewCostAndProfit);
         if (!showCost) CostBox.IsEnabled = false;
         LoadForm();
@@ -36,6 +40,7 @@ public partial class ItemEditorWindow : Window
             Title = TitleText.Text = "New item";
             CodeBox.Text = AppHost.Catalog.SuggestCode();
             BarcodeBox.Text = NameBox.Text = NotesBox.Text = "";
+            // The place is kept for "Add another": items are usually entered shelf by shelf.
             PriceBox.Text = CostBox.Text = DiscValueBox.Text = ReorderBox.Text = OpeningBox.Text = "";
             DiscTypeBox.SelectedIndex = 0;
             ActiveCheck.IsChecked = true;
@@ -52,6 +57,9 @@ public partial class ItemEditorWindow : Window
             BarcodeBox.Text = _item.Barcode ?? "";
             NameBox.Text = _item.Name;
             NotesBox.Text = _item.Notes ?? "";
+            ShelfBox.Text = _item.Shelf ?? "";
+            RowBox.Text = _item.Row ?? "";
+            CabinBox.Text = _item.Cabin ?? "";
             CategoryBox.SelectedItem = ((IEnumerable<Category>)CategoryBox.ItemsSource).FirstOrDefault(c => c.Id == _item.CategoryId);
             UnitBox.SelectedItem = ((IEnumerable<Unit>)UnitBox.ItemsSource).FirstOrDefault(u => u.Id == _item.UnitId);
             PriceBox.Text = _item.SalePrice.ToString("0.##");
@@ -84,6 +92,14 @@ public partial class ItemEditorWindow : Window
         {
             Dialogs.Exception(ex);
         }
+    }
+
+    private void Place_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (PlacePreview == null) return;
+        PlacePreview.Shelf = ShelfBox.Text;
+        PlacePreview.Row = RowBox.Text;
+        PlacePreview.Cabin = CabinBox.Text;
     }
 
     private void Pricing_Changed(object sender, TextChangedEventArgs e) => UpdatePricing();
@@ -131,7 +147,10 @@ public partial class ItemEditorWindow : Window
                 ReorderLevel = Ui.ParseDecimal(ReorderBox.Text, "Reorder level"),
                 OpeningQty = _item == null && !_forPurchase ? Ui.ParseDecimal(OpeningBox.Text, "Opening stock") : 0,
                 IsActive = ActiveCheck.IsChecked == true,
-                Notes = NotesBox.Text
+                Notes = NotesBox.Text,
+                Shelf = ShelfBox.Text,
+                Row = RowBox.Text,
+                Cabin = CabinBox.Text
             };
             // Changing the unit of an item that already has stock or history: ask how to convert the stock.
             if (_item != null && input.UnitId != _item.UnitId && UnitBox.SelectedItem is Unit newUnit && AppHost.Catalog.HasHistory(_item.Id))

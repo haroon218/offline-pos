@@ -61,6 +61,11 @@ public class PosDbContext : DbContext
         b.Entity<Item>(e =>
         {
             e.Property(x => x.Code).HasMaxLength(50).UseCollation("NOCASE");
+            e.Property(x => x.Shelf).HasMaxLength(20).UseCollation("NOCASE");
+            e.Property(x => x.Row).HasMaxLength(20).UseCollation("NOCASE");
+            e.Property(x => x.Cabin).HasMaxLength(20).UseCollation("NOCASE");
+            e.Ignore(x => x.LocationText);
+            e.Ignore(x => x.HasLocation);
             e.HasIndex(x => x.Code).IsUnique();
             e.Property(x => x.Barcode).HasMaxLength(64);
             e.HasIndex(x => x.Barcode).IsUnique().HasFilter("Barcode IS NOT NULL");

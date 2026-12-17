@@ -74,13 +74,25 @@ public static class DemoData
             foreach (var c in Parts.Select(p => p.Cat).Distinct())
                 cats[c] = AppHost.Catalog.SaveCategory(actor, new Category { Name = c }).Id;
             var ids = new Dictionary<string, int>();
-            foreach (var p in Parts)
+            // Each category has its own shelf (A, B, C ...); items fill rows 1-4 and numbered cabins.
+            // The last two parts are left "not placed" so the Shelves screen shows that group too.
+            var shelfOf = cats.Keys.Select((c, n) => (c, n)).ToDictionary(x => x.c, x => ((char)('A' + x.n)).ToString());
+            var slot = new Dictionary<string, int>();
+            for (int n = 0; n < Parts.Length; n++)
+            {
+                var p = Parts[n];
+                var k = slot[p.Cat] = slot.GetValueOrDefault(p.Cat) + 1;
+                bool placed = n < Parts.Length - 2;
                 ids[p.Code] = AppHost.Catalog.SaveItem(actor, new ItemInput
                 {
                     Code = p.Code, Name = p.Name, CategoryId = cats[p.Cat], UnitId = units[p.Unit].Id, SalePrice = p.Sale, CostPrice = p.Cost,
                     MaxDiscountType = p.DType, MaxDiscountValue = p.DVal, ReorderLevel = p.Reorder, OpeningQty = p.Opening,
-                    Barcode = AppHost.Catalog.GenerateBarcode()
+                    Barcode = AppHost.Catalog.GenerateBarcode(),
+                    Shelf = placed ? shelfOf[p.Cat] : null,
+                    Row = placed ? ((k - 1) % 4 + 1).ToString() : null,
+                    Cabin = placed ? k.ToString() : null
                 }).Id;
+            }
 
             var customers = new[]
             {

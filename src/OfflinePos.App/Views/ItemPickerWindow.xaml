@@ -1,7 +1,8 @@
 <Window x:Class="OfflinePos.App.Views.ItemPickerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Find item" Width="860" Height="600" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
+        xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure"
+        Title="Find item" Width="960" Height="600" WindowStartupLocation="CenterOwner" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize">
     <DockPanel Margin="22">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
             <ComboBox x:Name="CategoryBox" DockPanel.Dock="Right" Width="200" Margin="10,0,0,0" DisplayMemberPath="Name" SelectionChanged="Filter_Changed" />
@@ -28,7 +29,14 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="CODE" Binding="{Binding Code}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="ITEM" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
-                <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="130" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTemplateColumn Header="LOCATION" Width="180" SortMemberPath="LocationText">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <inf:LocationBadge Shelf="{Binding Shelf}" Row="{Binding Row}" Cabin="{Binding Cabin}" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="STOCK" Binding="{Binding StockQty, StringFormat='0.###'}" Width="80" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTextColumn Header="UNIT" Binding="{Binding Unit.Symbol}" Width="60" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />

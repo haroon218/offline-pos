@@ -115,12 +115,13 @@ public enum ReportKind
     PartyLedger,
     Shifts,
     Cashiers,
-    AuditLog
+    AuditLog,
+    ShelfCountSheet
 }
 
 public sealed record ReportInfo(ReportKind Kind, string Name, string Group, string Description,
     bool UsesDateRange = true, bool SingleDate = false, bool NeedsItem = false, bool NeedsAccount = false,
-    bool NeedsParty = false, bool UsesCategory = false, bool NeedsDays = false, bool UsesUser = false);
+    bool NeedsParty = false, bool UsesCategory = false, bool NeedsDays = false, bool UsesUser = false, bool UsesShelf = false);
 
 public static class ReportCatalog
 {
@@ -138,6 +139,7 @@ public static class ReportCatalog
         new(ReportKind.LowStock, "Low Stock / Reorder", "Stock", "Items at or below their reorder level.", UsesDateRange: false, UsesCategory: true),
         new(ReportKind.ItemLedger, "Item Stock Ledger", "Stock", "Every movement of one item with running balance.", NeedsItem: true),
         new(ReportKind.DeadStock, "Dead Stock", "Stock", "Items in stock with no sale for a number of days.", UsesDateRange: false, NeedsDays: true),
+        new(ReportKind.ShelfCountSheet, "Shelf Count Sheet", "Stock", "Items shelf by shelf, row and cabin order, with an empty column to write the counted quantity.", UsesDateRange: false, UsesCategory: true, UsesShelf: true),
         new(ReportKind.StockAdjustments, "Stock Adjustments", "Stock", "Damage, loss and count corrections."),
         new(ReportKind.PurchaseRegister, "Purchase Register", "Purchases", "All purchases with discount, charges and payment."),
         new(ReportKind.PurchaseReturns, "Purchase Returns", "Purchases", "Goods returned to suppliers."),
@@ -163,4 +165,6 @@ public sealed class ReportParameters
     /// <summary>Only this user's sales / returns / shifts (null = everyone).</summary>
     public int? UserId { get; set; }
     public int Days { get; set; } = 60;
+    /// <summary>Only this shelf (null = every shelf; <see cref="ReportService.NotPlaced"/> = items with no shelf).</summary>
+    public string? Shelf { get; set; }
 }

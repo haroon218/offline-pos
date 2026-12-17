@@ -100,6 +100,17 @@ public static class SmokeTest
 
     private static void Line(string s) => Log.AppendLine(s);
 
+    private static IEnumerable<T> Descendants<T>(DependencyObject? root) where T : DependencyObject
+    {
+        if (root == null) yield break;
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var c = VisualTreeHelper.GetChild(root, i);
+            if (c is T t) yield return t;
+            foreach (var d in Descendants<T>(c)) yield return d;
+        }
+    }
+
     private static T? Find<T>() where T : Window =>
         Application.Current.Windows.OfType<T>().FirstOrDefault(w => w.IsLoaded);
 
@@ -301,7 +312,8 @@ public static class SmokeTest
                 itemId = AppHost.Catalog.SaveItem(actor, new ItemInput
                 {
                     Code = "A1", Name = "Spark Plug (Champion)", CategoryId = cat.Id, UnitId = unit.Id, SalePrice = 150, CostPrice = 100,
-                    MaxDiscountType = DiscountType.Percent, MaxDiscountValue = 10, ReorderLevel = 5, OpeningQty = 20, Barcode = AppHost.Catalog.GenerateBarcode()
+                    MaxDiscountType = DiscountType.Percent, MaxDiscountValue = 10, ReorderLevel = 5, OpeningQty = 20, Barcode = AppHost.Catalog.GenerateBarcode(),
+                    Shelf = "A", Row = "2", Cabin = "7"
                 }).Id;
                 item2 = AppHost.Catalog.SaveItem(actor, new ItemInput
                 {
@@ -351,6 +363,61 @@ public static class SmokeTest
                 pos.HoldCommand.Execute(null);
                 Pump(300);
                 if (pos.HasItems) Errors.Add("[pos with bill] bill was not cleared after hold");
+            });
+
+            // Item place: the cashier sees shelf / row / cabin in the search list and on the bill line.
+            Step("pos search shows item place", () =>
+            {
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is not PosViewModel pos) { Errors.Add("[pos place] POS page not open"); return; }
+                pos.SearchText = "spark plug";
+                Pump(700);
+                var hit = pos.SearchResults.FirstOrDefault(i => i.Id == itemId);
+                if (hit == null) { Errors.Add("[pos place] spark plug not in search results"); return; }
+                if (hit.LocationText != "Shelf A · Row 2 · Cabin 7") Errors.Add($"[pos place] result place is '{hit.LocationText}'");
+                var view = Descendants<PosView>(Application.Current.MainWindow).FirstOrDefault();
+                var list = view?.FindName("ResultsList") as ListBox;
+                var badges = list == null ? new List<LocationBadge>() : Descendants<LocationBadge>(list).Where(b => b.IsVisible).ToList();
+                Line($"   pos search: {pos.SearchResults.Count} results, badges shown: {string.Join(" | ", badges.Select(b => b.Text))}");
+                if (!badges.Any(b => b.Text == "Shelf A · Row 2 · Cabin 7")) Errors.Add("[pos place] the search list does not show 'Shelf A · Row 2 · Cabin 7'");
+                if (list != null && ShotsFolder != null && list.Parent is FrameworkElement popupBody) Shot(popupBody, "pos search with place");
+                pos.PickResult(hit);
+                Pump(600);
+                var cart = view?.FindName("CartGrid") as ListBox;
+                var lineBadge = cart == null ? null : Descendants<LocationBadge>(cart).FirstOrDefault(b => b.IsVisible);
+                Line($"   bill line place: {lineBadge?.Text ?? "(none)"}");
+                if (lineBadge?.Text != "Shelf A · Row 2 · Cabin 7") Errors.Add("[pos place] the bill line does not show the place");
+                Shot(Application.Current.MainWindow, "page pos place on bill");
+                pos.SearchText = "";
+                pos.HoldCommand.Execute(null);
+                Pump(300);
+            });
+            Step("items shelves tab", () =>
+            {
+                main.Navigate("items");
+                Pump(600);
+                if (main.Current is not ItemsViewModel ivm) { Errors.Add("[shelves] items page not open"); return; }
+                var view = Descendants<ItemsView>(Application.Current.MainWindow).FirstOrDefault();
+                if (view?.FindName("ShelvesTabButton") is not RadioButton tab) { Errors.Add("[shelves] no Shelves tab"); return; }
+                tab.IsChecked = true;
+                ivm.SelectedShelf = ivm.Shelves.FirstOrDefault(sh => sh.Shelf == "A") ?? ivm.SelectedShelf;
+                Pump(700);
+                Line($"   shelves: {string.Join(", ", ivm.Shelves.Select(sh => $"{sh.Title}={sh.Items}"))}; on selected: {ivm.ShelfItems.Count}");
+                if (!ivm.Shelves.Any(sh => sh.Shelf == "A")) Errors.Add("[shelves] shelf A missing");
+                if (!ivm.ShelfItems.Any(i => i.Id == itemId)) Errors.Add("[shelves] spark plug is not listed on shelf A");
+                Shot(Application.Current.MainWindow, "page items shelves");
+                // The items list filtered to shelf A, with its LOCATION column.
+                if (view.FindName("ShelvesTab") is FrameworkElement && Descendants<RadioButton>(view).FirstOrDefault(r => r.Tag as string == "0") is { } first)
+                {
+                    first.IsChecked = true;
+                    ivm.ShelfFilter = ivm.ShelfFilters.FirstOrDefault(sh => sh.Shelf == "A");
+                    Pump(600);
+                    if (ivm.Items.Any(i => !string.Equals(i.Shelf, "A", StringComparison.OrdinalIgnoreCase))) Errors.Add("[shelves] shelf filter shows other shelves");
+                    Shot(Application.Current.MainWindow, "page items shelf filter");
+                    ivm.ShelfFilter = ivm.ShelfFilters.FirstOrDefault();
+                    Pump(200);
+                }
             });
 
             // Small laptop (1366 × 768 at 125 %) and big monitor: everything must fit and nothing may be cut off.
@@ -468,6 +535,11 @@ public static class SmokeTest
             ShowWindow("dialog item editor (new)", () => new ItemEditorWindow(null));
             ShowWindow("dialog item editor (edit)", () => new ItemEditorWindow(itemId));
             ShowWindow("dialog item picker", () => new ItemPickerWindow("smoke"));
+            ShowWindow("dialog item picker place", () => new ItemPickerWindow("spark"), w =>
+            {
+                if (!Descendants<LocationBadge>(w).Any(b => b.IsVisible && b.Text == "Shelf A · Row 2 · Cabin 7"))
+                    Errors.Add("[item picker] LOCATION column does not show the place");
+            });
             ShowWindow("dialog party picker", () => new PartyPickerWindow(PartyType.Customer));
             ShowWindow("dialog party editor customer", () => new PartyEditorWindow(PartyType.Customer, null, "New"));
             ShowWindow("dialog party editor supplier", () => new PartyEditorWindow(PartyType.Supplier, supplierId));
