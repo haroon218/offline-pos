@@ -21,6 +21,30 @@ public sealed partial class PurchaseEntryLine : ObservableObject
     public decimal Cost => Ui.TryParseDecimal(CostText, out var v) ? v : 0;
     public decimal SalePrice => Ui.TryParseDecimal(SalePriceText, out var v) ? v : 0;
     public decimal LineTotal => Money.Round(Qty * Cost);
+
+    // Place in the shop: starts as the item's place; a new one is saved with the purchase.
+    [ObservableProperty] private string? _shelf;
+    [ObservableProperty] private string? _row;
+    [ObservableProperty] private string? _cabin;
+    [ObservableProperty] private bool _placeChanged;
+
+    public void InitPlace()
+    {
+        Shelf = Item.Shelf;
+        Row = Item.Row;
+        Cabin = Item.Cabin;
+        PlaceChanged = false;
+    }
+
+    public void SetPlace(ItemPlace place)
+    {
+        Shelf = place.Shelf;
+        Row = place.Row;
+        Cabin = place.Cabin;
+        PlaceChanged = !string.Equals(Shelf ?? "", Item.Shelf ?? "", StringComparison.Ordinal)
+                       || !string.Equals(Row ?? "", Item.Row ?? "", StringComparison.Ordinal)
+                       || !string.Equals(Cabin ?? "", Item.Cabin ?? "", StringComparison.Ordinal);
+    }
     public string MarginText => SalePrice > 0 ? $"{(SalePrice - Cost) / SalePrice * 100:0.#}%" : "";
 }
 
@@ -28,6 +52,8 @@ public partial class PurchaseEntryWindow : Window
 {
     private readonly ObservableCollection<PurchaseEntryLine> _lines = new();
     internal IReadOnlyList<PurchaseEntryLine> Lines => _lines;
+    public int? SavedPurchaseId { get; private set; }
+    public bool WantsPutAwayList { get; private set; }
     private Party? _supplier;
     /// <summary>The paid amount follows the bill total until the user types their own.</summary>
     private bool _paidTyped;
@@ -132,6 +158,7 @@ public partial class PurchaseEntryWindow : Window
             CostText = (item.LastPurchaseCost > 0 ? item.LastPurchaseCost : item.AverageCost).ToString("0.####"),
             SalePriceText = item.SalePrice.ToString("0.##")
         };
+        line.InitPlace();
         line.PropertyChanged += (_, _) => UpdateTotals();
         _lines.Add(line);
         Grid.SelectedItem = line;
@@ -178,6 +205,15 @@ public partial class PurchaseEntryWindow : Window
         }
         else if (tb.Name == "CostBox") FocusCell(line, "PriceBox");
         else ScanBox.Focus();
+    }
+
+    /// <summary>Give the item a place in the shop (or change it) while receiving the goods.</summary>
+    private void Place_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not PurchaseEntryLine l) return;
+        var place = PlaceDialog.Ask(l.Item.Name, l.Shelf, l.Row, l.Cabin);
+        if (place != null) l.SetPlace(place);
+        ScanBox.Focus();
     }
 
     private void Remove_Click(object sender, RoutedEventArgs e)
@@ -294,13 +330,21 @@ public partial class PurchaseEntryWindow : Window
                 Lines = _lines.Select(l => new PurchaseLineRequest
                 {
                     ItemId = l.Item.Id, Qty = l.Qty, UnitCost = l.Cost,
-                    NewSalePrice = l.SalePrice != l.Item.SalePrice ? l.SalePrice : null
+                    NewSalePrice = l.SalePrice != l.Item.SalePrice ? l.SalePrice : null,
+                    SetPlace = l.PlaceChanged, Shelf = l.Shelf, Row = l.Row, Cabin = l.Cabin
                 }).ToList()
             };
             var p = AppHost.Purchases.CreatePurchase(AppHost.Session.Actor, req);
-            Dialogs.Success($"{p.PurchaseNo} saved. {p.Lines.Count} item(s), total {Ui.Money(p.Total)}." +
-                            (p.CreditAmount > 0 ? $"\n{Ui.Money(p.CreditAmount)} added to the supplier's balance." : ""));
-            DialogResult = true;
+            SavedPurchaseId = p.Id;
+            var unplaced = _lines.Count(l => string.IsNullOrWhiteSpace(l.Shelf) && string.IsNullOrWhiteSpace(l.Row) && string.IsNullOrWhiteSpace(l.Cabin));
+            var msg = $"{p.PurchaseNo} saved. {p.Lines.Count} item(s), total {Ui.Money(p.Total)}." +
+                      (p.CreditAmount > 0 ? $"\n{Ui.Money(p.CreditAmount)} added to the supplier's balance." : "") +
+                      "\n\nPrint the put-away list to show where each item goes on the shelves." +
+                      (unplaced > 0 ? $"\n{unplaced} item(s) have no place yet." : "");
+            // Opened by the caller once this window is closed (a window owned by this one would close with it).
+            WantsPutAwayList = Dialogs.Choose("Purchase saved", msg, "Close", "Print put-away list") == 0;
+            try { DialogResult = true; }
+            catch (InvalidOperationException) { Close(); } // shown without ShowDialog (smoke test)
         }
         catch (Exception ex)
         {

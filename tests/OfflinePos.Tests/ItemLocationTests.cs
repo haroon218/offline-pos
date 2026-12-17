@@ -246,4 +246,93 @@ public class ItemLocationTests
         var p = s.Import.Read(old);
         Assert.Equal(ImportStatus.New, Assert.Single(p.Rows).Status);
     }
+
+    // ---------------------------------------------------------------------------------------
+    // Purchases: goods are put away, and a place can be given while receiving them.
+
+    [Fact]
+    public void Purchase_can_give_items_a_place_and_keeps_the_others()
+    {
+        using var s = new TestShop();
+        var supplier = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Supplier, Name = "Lahore Spares" });
+        var placed = Place(s, s.NewItem("Oil Filter", 850), "A", "1", "4");
+        var newOne = s.NewItem("Fan Belt", 900);
+        var moved = Place(s, s.NewItem("Bearing 6205", 650), "B", "2", "1");
+
+        var p = s.Purchases.CreatePurchase(s.Admin, new PurchaseRequest
+        {
+            SupplierId = supplier.Id,
+            Lines =
+            {
+                new PurchaseLineRequest { ItemId = placed.Id, Qty = 10, UnitCost = 600 },                        // keeps A-1-4
+                new PurchaseLineRequest { ItemId = newOne.Id, Qty = 5, UnitCost = 700, SetPlace = true, Shelf = " C ", Row = "3", Cabin = "2" },
+                new PurchaseLineRequest { ItemId = moved.Id, Qty = 20, UnitCost = 480, SetPlace = true, Shelf = "B", Row = "4", Cabin = null },
+            }
+        });
+        Assert.Equal("Shelf A · Row 1 · Cabin 4", s.Item(placed.Id).LocationText);
+        Assert.Equal("Shelf C · Row 3 · Cabin 2", s.Item(newOne.Id).LocationText);
+        Assert.Equal("Shelf B · Row 4", s.Item(moved.Id).LocationText);
+        Assert.Equal(5m, s.Item(newOne.Id).StockQty);
+
+        // Every change of place is in the audit log with the purchase number.
+        var logs = new AuditService(s.Db, s.Clock).Get(s.Clock.Now.Date, s.Clock.Now.Date).Where(l => l.Log.Action == "ItemPlace").Select(l => l.Log).ToList();
+        Assert.Equal(2, logs.Count);
+        Assert.Contains(logs, l => l.Details!.Contains("Fan Belt: not placed → Shelf C · Row 3 · Cabin 2") && l.Details.Contains(p.PurchaseNo));
+        Assert.Contains(logs, l => l.Details!.Contains("Shelf B · Row 2 · Cabin 1 → Shelf B · Row 4"));
+    }
+
+    [Fact]
+    public void A_bad_place_stops_the_whole_purchase()
+    {
+        using var s = new TestShop();
+        var item = s.NewItem("Seal kit", 300);
+        var supplier = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Supplier, Name = "Lahore Spares" });
+        var ex = Assert.Throws<BusinessException>(() => s.Purchases.CreatePurchase(s.Admin, new PurchaseRequest
+        {
+            SupplierId = supplier.Id,
+            Lines = { new PurchaseLineRequest { ItemId = item.Id, Qty = 2, UnitCost = 200, SetPlace = true, Shelf = new string('S', 21) } }
+        }));
+        Assert.Contains("Shelf", ex.Message);
+        Assert.Equal(0m, s.Item(item.Id).StockQty);
+        Assert.Empty(s.Purchases.Search(s.Clock.Now.Date.AddDays(-1), s.Clock.Now.Date.AddDays(1), null));
+        Assert.False(s.Item(item.Id).HasLocation);
+    }
+
+    [Fact]
+    public void Put_away_list_follows_the_shelves_and_shows_what_was_received()
+    {
+        using var s = new TestShop();
+        var a10 = Place(s, s.NewItem("Bolt M10", 20, openingQty: 50, cost: 12), "A", "1", "10");
+        var a2 = Place(s, s.NewItem("Nut M10", 10), "A", "1", "2");
+        var b = Place(s, s.NewItem("Gasket", 150), "B", "1", "1");
+        var loose = s.NewItem("Grease gun", 1800);
+        var supplier = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Supplier, Name = "Karachi Bearing House" });
+        var p = s.Purchases.CreatePurchase(s.Admin, new PurchaseRequest
+        {
+            SupplierId = supplier.Id,
+            SupplierInvoiceNo = "INV-77",
+            Lines =
+            {
+                new PurchaseLineRequest { ItemId = loose.Id, Qty = 1, UnitCost = 1400 },
+                new PurchaseLineRequest { ItemId = b.Id, Qty = 12, UnitCost = 90 },
+                new PurchaseLineRequest { ItemId = a10.Id, Qty = 100, UnitCost = 12 },
+                new PurchaseLineRequest { ItemId = a2.Id, Qty = 200, UnitCost = 5 },
+            }
+        });
+        var r = s.Reports.Run(s.Admin, new ReportParameters { Kind = ReportKind.PutAwayList, PurchaseId = p.Id });
+        Assert.Equal($"Put-away List — {p.PurchaseNo}", r.Title);
+        Assert.Contains("Bill INV-77", r.Period);
+        Assert.Contains("Karachi Bearing House", r.Period);
+        Assert.Equal(new[] { "Shelf A", "Shelf B", "Not placed" }, r.Sections.Select(x => x.Title));
+        Assert.Equal(new[] { "Row", "Cabin", "Code", "Item", "Received", "Unit", "Now in stock", "Done" }, r.Sections[0].Columns.Select(c => c.Header));
+        Assert.Equal(new[] { "Nut M10", "Bolt M10" }, r.Sections[0].Rows.Select(x => (string)x[3]!));
+        var bolt = r.Sections[0].Rows[1];
+        Assert.Equal(100m, bolt[4]);   // received in this purchase
+        Assert.Equal(150m, bolt[6]);   // stock now (50 opening + 100)
+        Assert.Null(bolt[7]);          // tick box
+        Assert.Equal(RowStyle.Warning, r.Sections[2].Styles[0]);
+        Assert.Equal(1m, r.Kpis.Single(k => k.Label == "Not placed").Value);
+        Assert.Contains(r.Notes, n => n.Contains("Not placed"));
+        Assert.Throws<BusinessException>(() => s.Reports.Run(s.Admin, new ReportParameters { Kind = ReportKind.PutAwayList }));
+    }
 }

@@ -12,6 +12,14 @@ public sealed class PurchaseLineRequest
     public decimal UnitCost { get; set; }
     /// <summary>Optional new sale price for the item.</summary>
     public decimal? NewSalePrice { get; set; }
+    /// <summary>
+    /// True to give the item this place in the shop (shelf / row / cabin, each may be empty) when the goods are put
+    /// away. False keeps the item's current place.
+    /// </summary>
+    public bool SetPlace { get; set; }
+    public string? Shelf { get; set; }
+    public string? Row { get; set; }
+    public string? Cabin { get; set; }
 }
 
 public sealed class PurchaseRequest
@@ -90,6 +98,12 @@ public sealed class PurchaseService
                 Ledger.ValidateQty(item, item.Unit, l.Qty);
                 if (l.UnitCost < 0) throw new BusinessException($"Cost of \"{item.Name}\" cannot be negative.");
                 if (l.NewSalePrice is < 0) throw new BusinessException($"Sale price of \"{item.Name}\" cannot be negative.");
+                if (l.SetPlace)
+                {
+                    l.Shelf = ShopLocation.Clean(l.Shelf, "Shelf");
+                    l.Row = ShopLocation.Clean(l.Row, "Row");
+                    l.Cabin = ShopLocation.Clean(l.Cabin, "Cabin");
+                }
                 p.Lines.Add(new PurchaseLine
                 {
                     ItemId = item.Id, ItemName = item.Name, UnitSymbol = item.Unit?.Symbol ?? "", Qty = l.Qty, UnitCost = Money.RoundCost(l.UnitCost),
@@ -138,6 +152,15 @@ public sealed class PurchaseService
                 {
                     Ledger.Audit(db, actor.UserId, "PriceChange", $"{item.Code} {item.Name}: {item.SalePrice:N2} → {newPrice.Value:N2} ({p.PurchaseNo})", now);
                     item.SalePrice = Money.Round(newPrice.Value);
+                }
+                var r = req.Lines[i];
+                if (r.SetPlace && (item.Shelf != r.Shelf || item.Row != r.Row || item.Cabin != r.Cabin))
+                {
+                    var from = item.HasLocation ? item.LocationText : "not placed";
+                    item.Shelf = r.Shelf;
+                    item.Row = r.Row;
+                    item.Cabin = r.Cabin;
+                    Ledger.Audit(db, actor.UserId, "ItemPlace", $"{item.Code} {item.Name}: {from} → {(item.HasLocation ? item.LocationText : "not placed")} ({p.PurchaseNo})", now);
                 }
             }
 

@@ -1437,3 +1437,18 @@ Write the quantity you count in the empty column, then correct differences in It
 Shelf can be at most {0} characters.	شیلف زیادہ سے زیادہ {0} حروف کی ہو سکتی ہے۔
 Row can be at most {0} characters.	لائن زیادہ سے زیادہ {0} حروف کی ہو سکتی ہے۔
 Cabin can be at most {0} characters.	خانہ زیادہ سے زیادہ {0} حروف کا ہو سکتا ہے۔
+Now in stock	اب اسٹاک میں
+Purchase saved	خریداری محفوظ ہو گئی
+Print put-away list	سامان رکھنے کی فہرست پرنٹ کریں
+Put-away list	سامان رکھنے کی فہرست
+Put-away List — {0}	سامان رکھنے کی فہرست — {0}
+Print the put-away list to show where each item goes on the shelves.	سامان رکھنے کی فہرست پرنٹ کریں تاکہ معلوم ہو ہر آئٹم کس شیلف پر جائے گا۔
+{0} item(s) have no place yet.	{0} آئٹمز کی جگہ ابھی مقرر نہیں۔
+Where each item of this purchase goes: shelf, row and cabin	اس خریداری کا ہر آئٹم کہاں جائے گا: شیلف، لائن اور خانہ
+Place in shop	دکان میں جگہ
+Use this place	یہ جگہ استعمال کریں
+Saved to the item together with the purchase. Leave all three empty to remove the place.	خریداری کے ساتھ آئٹم میں محفوظ ہوگی۔ جگہ ہٹانے کے لیے تینوں خالی چھوڑ دیں۔
+Click to set or change where this item is kept	یہ آئٹم کہاں رکھا ہے، مقرر یا تبدیل کرنے کے لیے کلک کریں
+new place	نئی جگہ
+Items under 'Not placed' have no shelf yet: give them a place in Items & Stock so the cashier can find them.	'جگہ مقرر نہیں' والے آئٹمز کی ابھی کوئی شیلف نہیں: آئٹمز اور اسٹاک میں جگہ مقرر کریں تاکہ کیشیئر انہیں ڈھونڈ سکے۔
+Tick 'Done' as each item is put on its shelf.	ہر آئٹم شیلف پر رکھنے کے بعد 'ہو گیا' پر نشان لگائیں۔

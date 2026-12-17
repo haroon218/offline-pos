@@ -116,7 +116,9 @@ public enum ReportKind
     Shifts,
     Cashiers,
     AuditLog,
-    ShelfCountSheet
+    ShelfCountSheet,
+    /// <summary>Where to put the goods of one purchase (opened from the purchase, not listed on the reports page).</summary>
+    PutAwayList
 }
 
 public sealed record ReportInfo(ReportKind Kind, string Name, string Group, string Description,
@@ -167,4 +169,5 @@ public sealed class ReportParameters
     public int Days { get; set; } = 60;
     /// <summary>Only this shelf (null = every shelf; <see cref="ReportService.NotPlaced"/> = items with no shelf).</summary>
     public string? Shelf { get; set; }
+    public int? PurchaseId { get; set; }
 }

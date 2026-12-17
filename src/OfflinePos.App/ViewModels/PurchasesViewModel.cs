@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OfflinePos.App.Infrastructure;
 using OfflinePos.App.Views;
+using OfflinePos.Core.Reports;
 using OfflinePos.Core.Domain;
 
 namespace OfflinePos.App.ViewModels;
@@ -40,7 +41,10 @@ public sealed partial class PurchasesViewModel : ViewModelBase
     private void New()
     {
         var w = new PurchaseEntryWindow();
-        if (Dialogs.ShowDialog(w) == true) Load();
+        if (Dialogs.ShowDialog(w) != true) return;
+        Load();
+        if (w.WantsPutAwayList && w.SavedPurchaseId is { } id)
+            ReportWindow.Show(new ReportParameters { Kind = ReportKind.PutAwayList, PurchaseId = id });
     }
 
     /// <summary>Goods going back to a supplier, with or without the purchase bill.</summary>

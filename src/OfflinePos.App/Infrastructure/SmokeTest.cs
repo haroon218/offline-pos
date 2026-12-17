@@ -553,6 +553,57 @@ public static class SmokeTest
             ShowWindow("dialog stock adjustment", () => new StockAdjustmentWindow(item));
             ShowWindow("dialog purchase entry", () => new PurchaseEntryWindow());
             // Keyboard flow: scan → quantity → Enter → rate → Enter → sale price → Enter → scan; "5*code" adds five.
+            // Receiving goods: give an unplaced item a place from its purchase line, save, then the put-away list.
+            Step("purchase gives a place", () =>
+            {
+                var pw = new PurchaseEntryWindow { Owner = Application.Current.MainWindow };
+                pw.Show();
+                Pump(400);
+                var target = AppHost.Catalog.GetItem(item2)!;
+                if (target.HasLocation) Errors.Add("[purchase place] seed item already has a place");
+                pw.AddForCheck(target);
+                Pump(500);
+                var line = pw.Lines.Single();
+                var before = Descendants<LocationBadge>(pw).FirstOrDefault(b => b.IsVisible);
+                Line($"   purchase line before: {(before == null ? "(no badge)" : before.Text.Length == 0 ? "Not placed" : before.Text)}");
+                if (before == null || before.Text.Length != 0) Errors.Add("[purchase place] the line should show 'Not placed'");
+
+                var dlg = PlaceDialog.Build(target.Name, null, null, null, out var result);
+                dlg.Show();
+                Pump(400);
+                var boxes = Descendants<ComboBox>(dlg).ToDictionary(c => c.Name);
+                boxes["ShelfBox"].Text = "C";
+                boxes["RowBox"].Text = "1";
+                boxes["CabinBox"].Text = "3";
+                Pump(300);
+                Shot(dlg, "dialog place in shop");
+                var save = Descendants<Button>(dlg).First(b => b.Name == "SaveButton");
+                save.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                Pump(300);
+                var place = result();
+                if (place?.Text != "Shelf C · Row 1 · Cabin 3") { Errors.Add($"[purchase place] dialog returned '{place?.Text}'"); pw.Close(); return; }
+                line.SetPlace(place);
+                line.CostText = "50";
+                Pump(500);
+                var after = Descendants<LocationBadge>(pw).FirstOrDefault(b => b.IsVisible);
+                Line($"   purchase line after: {after?.Text}  changed={line.PlaceChanged}");
+                if (after?.Text != "Shelf C · Row 1 · Cabin 3" || !line.PlaceChanged) Errors.Add("[purchase place] the line does not show the new place");
+                Shot(pw, "dialog purchase entry new place");
+                if (pw.FindName("SaveButton") is Button sb) sb.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                Pump(800);
+                if (pw.IsVisible) pw.Close();
+                var saved = AppHost.Catalog.GetItem(item2)!;
+                Line($"   item after save: {saved.LocationText}  purchase={pw.SavedPurchaseId}");
+                if (pw.SavedPurchaseId == null) { Errors.Add("[purchase place] purchase was not saved"); return; }
+                if (saved.LocationText != "Shelf C · Row 1 · Cabin 3") Errors.Add($"[purchase place] item place after save is '{saved.LocationText}'");
+                var putAway = AppHost.Reports.Run(actor, new ReportParameters { Kind = ReportKind.PutAwayList, PurchaseId = pw.SavedPurchaseId });
+                if (putAway.Sections.FirstOrDefault()?.Title != "Shelf C") Errors.Add("[purchase place] put-away list does not start with Shelf C");
+                var rw = new ReportWindow(putAway) { Owner = Application.Current.MainWindow };
+                rw.Show();
+                Pump(700);
+                Shot(rw, "report window put-away list");
+                rw.Close();
+            });
             ShowWindow("purchase entry keyboard", () => new PurchaseEntryWindow(), w =>
             {
                 var pw = (PurchaseEntryWindow)w;

@@ -98,6 +98,9 @@ public partial class PurchaseDetailWindow : Window
         }
     }
 
+    private void PutAway_Click(object sender, RoutedEventArgs e) =>
+        ReportWindow.Show(new Core.Reports.ReportParameters { Kind = Core.Reports.ReportKind.PutAwayList, PurchaseId = _purchase.Id });
+
     private void View_Click(object sender, RoutedEventArgs e)
     {
         try { DocumentPreview.Show(SlipModels.FromPurchase(_purchase)); }

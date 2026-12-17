@@ -116,6 +116,12 @@ Each part is optional and at most 20 letters.
 - **Items & Stock → Shelves** lists every shelf with its item, low-stock and out-of-stock counts, and the items on it
   in row and cabin order. Items without a place are grouped under *Not placed*. From there print a **count sheet** or
   barcode labels for that shelf.
+- **When goods arrive (Purchases → New purchase):** every line shows the item's place, or *Not placed*. Click it to
+  give or change the place; the line is marked *new place* and the place is saved to the item together with the
+  purchase (and written to the audit log). After saving, print the **put-away list**: the goods of that purchase
+  shelf by shelf in row and cabin order, with the quantity received and a *Done* column to tick. It can be printed
+  again from the purchase (Purchases → open a purchase → Put-away list). A new item created during a purchase gets
+  its place in the item form.
 - **Reports:** *Shelf Count Sheet* (one section per shelf, an empty *Counted* column for stock taking), and a
   *Location* column in *Current Stock* and *Low Stock / Reorder*. The items list can be filtered and searched by shelf.
 

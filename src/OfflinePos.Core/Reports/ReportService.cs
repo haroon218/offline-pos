@@ -98,6 +98,7 @@ public sealed class ReportService
             ReportKind.Cashiers => Cashiers(p.From, p.To),
             ReportKind.AuditLog => Audit(p.From, p.To),
             ReportKind.ShelfCountSheet => ShelfCountSheet(p.Shelf, p.CategoryId),
+            ReportKind.PutAwayList => PutAwayList(p.PurchaseId ?? throw new BusinessException("Select a purchase.")),
             _ => throw new BusinessException("Unknown report.")
         };
         if (p.UserId != null && (ReportCatalog.All.FirstOrDefault(i => i.Kind == p.Kind)?.UsesUser ?? false))
@@ -651,6 +652,47 @@ public sealed class ReportService
         var unplaced = items.Count(i => string.IsNullOrWhiteSpace(i.Shelf));
         r.Kpis.Add(new ReportKpi("Not placed", unplaced, ColKind.Integer, unplaced > 0 ? Tone.Negative : Tone.Positive));
         r.Notes.Add("Write the quantity you count in the empty column, then correct differences in Items → Adjust stock.");
+        return r;
+    }
+
+    /// <summary>
+    /// The goods of one purchase in the order a person walks the shop (shelf, row, cabin), so whoever unpacks the
+    /// delivery knows where each item goes. Items without a place come last, to be given one.
+    /// </summary>
+    public ReportResult PutAwayList(int purchaseId)
+    {
+        using var db = _db.Create();
+        var p = db.Purchases.AsNoTracking().Include(x => x.Lines).Include(x => x.Supplier).FirstOrDefault(x => x.Id == purchaseId)
+                ?? throw new BusinessException("Purchase not found.");
+        var ids = p.Lines.Select(l => l.ItemId).Distinct().ToList();
+        var items = db.Items.AsNoTracking().Where(i => ids.Contains(i.Id)).ToDictionary(i => i.Id);
+        var lines = p.Lines.GroupBy(l => l.ItemId)
+            .Select(g => (Item: items[g.Key], Qty: g.Sum(l => l.Qty), Unit: g.First().UnitSymbol))
+            .OrderBy(x => x.Item, Common.ShopLocation.ItemOrder).ToList();
+        var r = new ReportResult
+        {
+            Title = $"Put-away List — {p.PurchaseNo}",
+            Period = $"{p.Date:dd MMM yyyy HH:mm}" + (p.Supplier != null ? $"  ·  {p.Supplier.Name}" : "") +
+                     (string.IsNullOrEmpty(p.SupplierInvoiceNo) ? "" : $"  ·  Bill {p.SupplierInvoiceNo}")
+        };
+        foreach (var g in lines.GroupBy(x => string.IsNullOrWhiteSpace(x.Item.Shelf) ? "" : x.Item.Shelf!.Trim(), StringComparer.OrdinalIgnoreCase))
+        {
+            var s = new ReportSection(g.Key.Length == 0 ? "Not placed" : $"Shelf {g.Key}",
+                new ReportColumn("Row"), new ReportColumn("Cabin"), new ReportColumn("Code"), new ReportColumn("Item", Width: 2.6),
+                new ReportColumn("Received", ColKind.Qty, true), new ReportColumn("Unit"), new ReportColumn("Now in stock", ColKind.Qty),
+                new ReportColumn("Done", Width: 0.8));
+            foreach (var x in g)
+                s.AddStyled(g.Key.Length == 0 ? RowStyle.Warning : RowStyle.Normal,
+                    x.Item.Row, x.Item.Cabin, x.Item.Code, x.Item.Name, x.Qty, x.Unit, x.Item.StockQty, null);
+            r.Sections.Add(s);
+        }
+        r.Kpis.Add(new ReportKpi("Items", lines.Count, ColKind.Integer, Tone.Accent));
+        r.Kpis.Add(new ReportKpi("Shelves", lines.Where(x => x.Item.HasLocation && !string.IsNullOrWhiteSpace(x.Item.Shelf))
+            .Select(x => x.Item.Shelf!.Trim().ToUpperInvariant()).Distinct().Count(), ColKind.Integer));
+        var loose = lines.Count(x => string.IsNullOrWhiteSpace(x.Item.Shelf));
+        r.Kpis.Add(new ReportKpi("Not placed", loose, ColKind.Integer, loose > 0 ? Tone.Negative : Tone.Positive));
+        if (loose > 0) r.Notes.Add("Items under 'Not placed' have no shelf yet: give them a place in Items & Stock so the cashier can find them.");
+        r.Notes.Add("Tick 'Done' as each item is put on its shelf.");
         return r;
     }
 
