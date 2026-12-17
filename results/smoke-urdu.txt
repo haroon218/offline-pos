@@ -1,0 +1,294 @@
+Smoke test 2026-12-17 17:10:03  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-b7eea904
+STEP login window shown
+STEP forced change-password window shown
+STEP main window shown
+   language=ur strings=1451 rtl=RightToLeft
+PASS language
+PASS seed data
+PASS page dashboard
+PASS page pos
+PASS page sales
+PASS page items
+PASS page purchases
+PASS page adjust
+PASS page customers
+PASS page suppliers
+PASS page expenses
+PASS page accounts
+PASS page shift
+PASS page reports
+PASS page users
+PASS page settings
+PASS page dashboard (again)
+PASS page pos (again)
+PASS page sales (again)
+PASS page items (again)
+PASS page purchases (again)
+PASS page adjust (again)
+PASS page customers (again)
+PASS page suppliers (again)
+PASS page expenses (again)
+PASS page accounts (again)
+PASS page shift (again)
+PASS page reports (again)
+PASS page users (again)
+PASS page settings (again)
+PASS pos with bill
+   pos search: 1 results, badges shown: Shelf A · Row 2 · Cabin 7
+   bill line place: Shelf A · Row 2 · Cabin 7
+PASS pos search shows item place
+   shelves: Shelf A=1, Not placed=1; on selected: 1
+PASS items shelves tab
+   small: window 1093x614 compact=True zoom=0.87
+PASS small dialog payment
+PASS small report SalesRegister
+PASS small report StockSummary
+PASS small report ItemSales
+PASS small report PurchaseRegister
+PASS small report Shifts
+PASS small dialog purchase entry
+PASS small dialog purchase detail
+PASS small dialog supplier return
+PASS small dialog sale detail
+PASS small dialog return without invoice
+PASS small dialog item editor
+PASS small dialog payment credit
+PASS screen small
+   large: window 1386x788 compact=False zoom=1.00
+PASS large dialog payment
+PASS large report SalesRegister
+PASS large report StockSummary
+PASS large report ItemSales
+PASS large report PurchaseRegister
+PASS large report Shifts
+PASS large dialog purchase entry
+PASS large dialog purchase detail
+PASS large dialog supplier return
+PASS large dialog sale detail
+PASS large dialog return without invoice
+PASS large dialog item editor
+PASS large dialog payment credit
+PASS screen large
+PASS screen normal
+PASS shift of another user
+PASS sales page returns tab
+PASS reports page run every report
+PASS dialog item editor (new)
+PASS dialog item editor (edit)
+PASS dialog item picker
+PASS dialog item picker place
+PASS dialog party picker
+PASS dialog party editor customer
+PASS dialog party editor supplier
+PASS dialog payment
+PASS dialog payment walk-in
+PASS dialog payment online
+PASS dialog payment split
+PASS dialog payment credit
+PASS dialog supplier return
+PASS dialog label print
+PASS dialog stock adjustment
+PASS dialog purchase entry
+   purchase line before: Not placed
+   purchase line after: Shelf C · Row 1 · Cabin 3  changed=True
+   before save: paid=0 total=Rs 50.00 credit=50.00
+   after Full: paid=50 total=Rs 50.00 credit=0.00
+   item after save: Shelf C · Row 1 · Cabin 3  purchase=2
+   dialog: Question: Purchase saved: PUR-000002 saved. 1 item(s), total Rs 50.00.
+
+Print the put-away list to show where each item goes on the shelves.
+PASS purchase gives a place
+   purchase keyboard: lines=2 first=51×120 second=5
+PASS purchase entry keyboard
+PASS dialog purchase detail
+PASS dialog sale detail
+PASS dialog return without invoice
+PASS dialog change password
+PASS report window Daily Report
+PASS report print layout Daily Report
+PASS report excel Daily Report
+PASS report window Profit & Loss
+PASS report print layout Profit & Loss
+PASS report excel Profit & Loss
+PASS report window Sales Register
+PASS report print layout Sales Register
+PASS report excel Sales Register
+PASS report window Item-wise Sales & Profit
+PASS report print layout Item-wise Sales & Profit
+PASS report excel Item-wise Sales & Profit
+PASS report window Category-wise Sales & Profit
+PASS report print layout Category-wise Sales & Profit
+PASS report excel Category-wise Sales & Profit
+PASS report window Sales Returns
+PASS report print layout Sales Returns
+PASS report excel Sales Returns
+PASS report window Sales by User
+PASS report print layout Sales by User
+PASS report excel Sales by User
+PASS report window Stock Summary (Opening/Closing)
+PASS report print layout Stock Summary (Opening/Closing)
+PASS report excel Stock Summary (Opening/Closing)
+PASS report window Current Stock & Valuation
+PASS report print layout Current Stock & Valuation
+PASS report excel Current Stock & Valuation
+PASS report window Low Stock / Reorder
+PASS report print layout Low Stock / Reorder
+PASS report excel Low Stock / Reorder
+PASS report window Item Stock Ledger
+PASS report print layout Item Stock Ledger
+PASS report excel Item Stock Ledger
+PASS report window Dead Stock
+PASS report print layout Dead Stock
+PASS report excel Dead Stock
+PASS report window Shelf Count Sheet
+PASS report print layout Shelf Count Sheet
+PASS report excel Shelf Count Sheet
+PASS report window Stock Adjustments
+PASS report print layout Stock Adjustments
+PASS report excel Stock Adjustments
+PASS report window Purchase Register
+PASS report print layout Purchase Register
+PASS report excel Purchase Register
+PASS report window Purchase Returns
+PASS report print layout Purchase Returns
+PASS report excel Purchase Returns
+PASS report window Expense Report
+PASS report print layout Expense Report
+PASS report excel Expense Report
+PASS report window Cash / Bank Book
+PASS report print layout Cash / Bank Book
+PASS report excel Cash / Bank Book
+PASS report window Customer Receivables
+PASS report print layout Customer Receivables
+PASS report excel Customer Receivables
+PASS report window Supplier Payables
+PASS report print layout Supplier Payables
+PASS report excel Supplier Payables
+PASS report window Customer / Supplier Ledger
+PASS report print layout Customer / Supplier Ledger
+PASS report excel Customer / Supplier Ledger
+PASS report window Shift Report
+PASS report print layout Shift Report
+PASS report excel Shift Report
+PASS report window Audit Log
+PASS report print layout Audit Log
+PASS report excel Audit Log
+PASS dialog receipt preview
+PASS receipt image
+PASS a4 invoice image
+PASS report print image
+PASS payment and return documents
+PASS dialog payment receipt
+PASS dialog return receipt
+PASS dialog purchase print
+PASS dialog customer statement with links
+PASS slip images
+PASS thermal content fits 80 mm and 58 mm
+PASS pdf files
+PASS dialog import
+PASS scan receipt finds invoice
+PASS receipt layout 80mm
+PASS receipt layout 58mm
+PASS label layout
+PASS integrity check
+PASS backup
+PASS sign out and in again
+
+ENGLISH TEXT LEFT: 94
+   EN|    1 box × 145.00
+   EN|    10 box × 105.00
+   EN| 0 lines · 0 qty
+   EN| 07 Nov 2026 – 17 Dec 2026
+   EN| 1 box
+   EN| 1 items shown · 1 low on stock
+   EN| 1 lines · 1 qty
+   EN| 1. Spark Plug (Champion)
+   EN| 10 Dec 2026 – 17 Dec 2026
+   EN| 120.00 / pcs  ·  stock 200  ·  Nuts, Bolts & Hardware
+   EN| 17 Dec 2026 17:12
+   EN| 17-Dec 17:10
+   EN| 17-Dec 17:11
+   EN| 17-Dec-2026
+   EN| 17-Dec-26
+   EN| 17-Dec-26 05:10 PM
+   EN| 17-Dec-26 17:10
+   EN| 17-Dec-26 17:11
+   EN| 17-Dec-26 17:12
+   EN| 17-Dec-26 17:13
+   EN| 2 box
+   EN| 2 items shown · 1 low on stock
+   EN| 2 lines · 3 qty
+   EN| 2,650.00 / pcs  ·  stock 12  ·  Bearings & Seals
+   EN| 2. Fuse Set 15A
+   EN| 28 box
+   EN| 650.00 / ltr  ·  stock 35.5  ·  Oils & Lubricants
+   EN| Ali Autos Workshop
+   EN| Bilal Counter
+   EN| Bill put on hold. Use Recall to bring it back.
+   EN| Box
+   EN| C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-b7eea904\import-sample.xlsx
+   EN| CH Aslam Autos
+   EN| Chaudhry Farms
+   EN| Clutch Release Bearing (MF-375)
+   EN| Coolant (loose)
+   EN| Data folder: C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-b7eea904
+   EN| Diesel Pipe Banjo Bolt
+   EN| Electricity: Tea for customers
+   EN| English
+   EN| Fuse Set 15A
+   EN| ItemPlace
+   EN| Lahore Spare Parts House
+   EN| Login
+   EN| Opening stock 2.5 must be a whole number for unit pcs
+   EN| PUR-000001  ·  Lahore Spare Parts House
+   EN| PasswordChanged
+   EN| Quick range…
+   EN| Rs 0.00
+   EN| Rs 1,050.00
+   EN| Rs 1,250.00
+   EN| Rs 120.00
+   EN| Rs 145.00
+   EN| Rs 146.67   32.6%
+   EN| Rs 150.00
+   EN| Rs 155.00
+   EN| Rs 2,896.67
+   EN| Rs 230.00
+   EN| Rs 250.00
+   EN| Rs 270.00
+   EN| Rs 370.00
+   EN| Rs 380.00
+   EN| Rs 450.00
+   EN| Rs 50.00
+   EN| Rs 96.67
+   EN| Rupees One Hundred Forty Five Only
+   EN| Rupees One Hundred Twenty Only
+   EN| Sale price is missing
+   EN| Shift #1: expected 230.00, counted 230.00, diff 0.00
+   EN| Shift #2: expected 230.00, counted 230.00, diff 0.00
+   EN| ShiftHandover
+   EN| ShiftOpen
+   EN| Slip 55821
+   EN| Spark Plug
+   EN| Spark Plug (Champion)
+   EN| Tea for customers
+   EN| Thank you for your business!
+   EN| Thursday, 10 December 2026
+   EN| Thursday, 17 Dec 2026  05:10 PM  ·  Ali Autos Workshop  ·  by Administrator
+   EN| Thursday, 17 December 2026
+   EN| Tie Rod End
+   EN| UserSaved
+   EN| admin
+   EN| box
+   EN| code made automatically; new category Nuts, Bolts & Hardware
+   EN| counter2
+   EN| counter2 (Cashier)
+   EN| import-sample.xlsx
+   EN| new category Bearings & Seals
+   EN| new category Oils & Lubricants
+   EN| opening 12,000.00  ·  limit 75,000.00
+   EN| pos-20261217-171004-auto.db
+   EN| smoke | Handed over to Bilal Counter
+   EN| v1.7
+BINDING ERRORS: 0
+RESULT: ALL PASSED
+exit=0
