@@ -72,14 +72,14 @@
                         <DataTemplate>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                <WrapPanel Margin="0,3,0,0">
                                     <Button Click="Place_Click" Cursor="Hand" Padding="0" Background="Transparent" BorderThickness="0" Focusable="False"
                                             ToolTip="Click to set or change where this item is kept">
                                         <Button.Template>
                                             <ControlTemplate TargetType="Button"><ContentPresenter /></ControlTemplate>
                                         </Button.Template>
                                         <StackPanel Orientation="Horizontal">
-                                            <inf:LocationBadge ShowEmpty="True" Shelf="{Binding Shelf, Mode=OneWay}" Row="{Binding Row, Mode=OneWay}" Cabin="{Binding Cabin, Mode=OneWay}" />
+                                            <inf:LocationBadge ShowEmpty="True" Compact="True" Shelf="{Binding Shelf, Mode=OneWay}" Row="{Binding Row, Mode=OneWay}" Cabin="{Binding Cabin, Mode=OneWay}" />
                                             <TextBlock Text="&#xE70F;" Style="{StaticResource Text.Icon}" FontSize="11" Margin="6,0,0,0" Foreground="{StaticResource Brush.TextMuted}" />
                                         </StackPanel>
                                     </Button>
@@ -87,7 +87,7 @@
                                             Visibility="{Binding PlaceChanged, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="new place" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Brush.Info}" />
                                     </Border>
-                                </StackPanel>
+                                </WrapPanel>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>

@@ -679,8 +679,8 @@ public sealed class ReportService
         {
             var s = new ReportSection(g.Key.Length == 0 ? "Not placed" : $"Shelf {g.Key}",
                 new ReportColumn("Row"), new ReportColumn("Cabin"), new ReportColumn("Code"), new ReportColumn("Item", Width: 2.6),
-                new ReportColumn("Received", ColKind.Qty, true), new ReportColumn("Unit"), new ReportColumn("Now in stock", ColKind.Qty),
-                new ReportColumn("Done", Width: 0.8));
+                new ReportColumn("Received", ColKind.Qty), new ReportColumn("Unit"), new ReportColumn("Now in stock", ColKind.Qty),
+                new ReportColumn("Done", Width: 0.8)) { ShowTotals = false };
             foreach (var x in g)
                 s.AddStyled(g.Key.Length == 0 ? RowStyle.Warning : RowStyle.Normal,
                     x.Item.Row, x.Item.Cabin, x.Item.Code, x.Item.Name, x.Qty, x.Unit, x.Item.StockQty, null);

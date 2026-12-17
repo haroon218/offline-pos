@@ -28,6 +28,10 @@ public sealed class LocationBadge : Border
     /// <summary>Bigger text for the bill line and the item form preview.</summary>
     public bool Large { get => (bool)GetValue(LargeProperty); set => SetValue(LargeProperty, value); }
     public bool ShowEmpty { get => (bool)GetValue(ShowEmptyProperty); set => SetValue(ShowEmptyProperty, value); }
+    public static readonly DependencyProperty CompactProperty = DependencyProperty.Register(nameof(Compact), typeof(bool), typeof(LocationBadge),
+        new FrameworkPropertyMetadata(false, (d, _) => ((LocationBadge)d).Build()));
+    /// <summary>Values only ("C │ 1 │ 3"), for narrow columns; the full place is in the tooltip.</summary>
+    public bool Compact { get => (bool)GetValue(CompactProperty); set => SetValue(CompactProperty, value); }
 
     /// <summary>The text the badge shows, e.g. "Shelf A · Row 3 · Cabin 12" (for tests and tooltips).</summary>
     public string Text => Core.Common.ShopLocation.Format(Shelf, Row, Cabin);
@@ -89,11 +93,14 @@ public sealed class LocationBadge : Border
                 bar.SetResourceReference(BackgroundProperty, "Brush.Accent");
                 panel.Children.Add(bar);
             }
-            var label = new TextBlock { Text = Loc.T(parts[i].Label), FontSize = size - 1.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
-            label.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+            if (!Compact)
+            {
+                var label = new TextBlock { Text = Loc.T(parts[i].Label), FontSize = size - 1.5, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
+                label.SetResourceReference(TextBlock.ForegroundProperty, "Brush.TextMuted");
+                panel.Children.Add(label);
+            }
             var value = new TextBlock { Text = parts[i].Value, FontSize = size + 0.5, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center };
             value.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
-            panel.Children.Add(label);
             panel.Children.Add(value);
         }
         Child = panel;
