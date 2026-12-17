@@ -66,7 +66,7 @@
                     </StackPanel>
                     <StackPanel x:Name="AddressRow" Orientation="Horizontal">
                         <Border Width="28" Height="28" CornerRadius="14" Background="#14FFFFFF">
-                            <TextBlock Text="&#xE707;" Style="{StaticResource Text.Icon}" Foreground="{StaticResource Brush.Accent}" FontSize="12" HorizontalAlignment="Center" />
+                            <TextBlock Text="&#xE81D;" Style="{StaticResource Text.Icon}" Foreground="{StaticResource Brush.Accent}" FontSize="12" HorizontalAlignment="Center" />
                         </Border>
                         <TextBlock x:Name="AddressText" Foreground="#D0D5DD" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="360" VerticalAlignment="Center" />
                     </StackPanel>

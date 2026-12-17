@@ -129,7 +129,7 @@
                 <DockPanel Margin="0,0,0,8">
                     <inf:LocationBadge x:Name="PlacePreview" DockPanel.Dock="Right" Large="True" ShowEmpty="True" />
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE707;" Style="{StaticResource Text.Icon}" FontSize="14" Foreground="{StaticResource Brush.AccentPressed}" Margin="0,0,8,0" />
+                        <TextBlock Text="&#xE81D;" Style="{StaticResource Text.Icon}" FontSize="14" Foreground="{StaticResource Brush.AccentPressed}" Margin="0,0,8,0" />
                         <StackPanel>
                             <TextBlock Text="LOCATION IN SHOP" Style="{StaticResource Text.Label}" Margin="0" />
                             <TextBlock Text="Where the item is kept. The cashier sees it when searching and on the bill." Style="{StaticResource Text.Muted}" FontSize="12" />

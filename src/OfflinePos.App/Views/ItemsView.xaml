@@ -207,7 +207,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="&#xE707;" Style="{StaticResource Text.Icon}" FontSize="18" HorizontalAlignment="Center" Foreground="{StaticResource Brush.AccentPressed}" />
+                                        <TextBlock Text="&#xE81D;" Style="{StaticResource Text.Icon}" FontSize="18" HorizontalAlignment="Center" Foreground="{StaticResource Brush.AccentPressed}" />
                                     </Border>
                                     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0">
                                         <Border CornerRadius="9" Padding="7,1" Background="{StaticResource Brush.DangerSoft}" HorizontalAlignment="Right"
@@ -292,7 +292,7 @@
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"
                                         Visibility="{Binding HasShelves, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}">
                                 <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource Brush.AccentSoft}" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE707;" Style="{StaticResource Text.Icon}" FontSize="30" Foreground="{StaticResource Brush.AccentPressed}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="&#xE81D;" Style="{StaticResource Text.Icon}" FontSize="30" Foreground="{StaticResource Brush.AccentPressed}" HorizontalAlignment="Center" />
                                 </Border>
                                 <TextBlock Text="No items yet" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,14,0,4" />
                             </StackPanel>

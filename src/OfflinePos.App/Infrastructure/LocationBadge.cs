@@ -62,7 +62,7 @@ public sealed class LocationBadge : Border
         ToolTip = parts.Count == 0 ? Loc.T("This item has no place in the shop yet. Set it in the item form.") : Loc.T(Text);
 
         var panel = new StackPanel { Orientation = Orientation.Horizontal };
-        var pin = new TextBlock { Text = "\uE707", FontSize = size, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        var pin = new TextBlock { Text = "\uE81D", FontSize = size, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         pin.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Icon");
         panel.Children.Add(pin);
 
