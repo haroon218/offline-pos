@@ -590,11 +590,9 @@ public static class SmokeTest
                 if (after?.Text != "Shelf C · Row 1 · Cabin 3" || !line.PlaceChanged) Errors.Add("[purchase place] the line does not show the new place");
                 Shot(pw, "dialog purchase entry new place");
                 string Box(string n) => (pw.FindName(n) as TextBox)?.Text ?? (pw.FindName(n) as TextBlock)?.Text ?? "?";
+                // No supplier: the paid amount must follow the bill total by itself (cash purchase).
                 Line($"   before save: paid={Box("PaidBox")} total={Box("TotalText")} credit={Box("CreditText")}");
-                var full = Descendants<Button>(pw).FirstOrDefault(b => b.Content as string is "Full" || (b.Content as string) == Loc.T("Full"));
-                full?.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-                Pump(300);
-                Line($"   after Full: paid={Box("PaidBox")} total={Box("TotalText")} credit={Box("CreditText")}");
+                if (Box("PaidBox") != "50") Errors.Add($"[purchase place] cash purchase without supplier: paid is {Box("PaidBox")}, expected the bill total 50");
                 if (pw.FindName("SaveButton") is Button sb) sb.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 Pump(800);
                 if (pw.IsVisible) pw.Close();

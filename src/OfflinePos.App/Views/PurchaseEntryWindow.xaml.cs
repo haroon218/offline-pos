@@ -258,7 +258,8 @@ public partial class PurchaseEntryWindow : Window
 
     private void Paid_Changed(object sender, TextChangedEventArgs e)
     {
-        if (!_settingPaid) _paidTyped = true;
+        // The "0" set while the window is built is not something the user typed.
+        if (!_settingPaid && IsLoaded) _paidTyped = true;
         UpdateTotals();
     }
 
