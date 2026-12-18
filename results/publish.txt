@@ -1,0 +1,7 @@
+  Determining projects to restore...
+  Restored D:\a\offline-pos\offline-pos\src\OfflinePos.App\OfflinePos.App.csproj (in 8.27 sec).
+  1 of 2 projects are up-to-date for restore.
+  OfflinePos.Core -> D:\a\offline-pos\offline-pos\src\OfflinePos.Core\bin\Release\net8.0\OfflinePos.Core.dll
+  OfflinePos.App -> D:\a\offline-pos\offline-pos\src\OfflinePos.App\bin\Release\net8.0-windows\win-x64\OfflinePOS.dll
+  OfflinePos.App -> D:\a\offline-pos\offline-pos\publish\OfflinePOS\
+exit=0
