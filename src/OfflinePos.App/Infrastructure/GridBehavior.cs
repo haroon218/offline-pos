@@ -82,6 +82,8 @@ public static partial class GridBehavior
         }
         FitContent(g);
         FitWidth(g);
+        // Columns sized to their cells settle only after layout: look once more then.
+        g.Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, () => FitWidth(g));
     }
 
     /// <summary>True when the column shows its values on the right (numbers, amounts).</summary>
