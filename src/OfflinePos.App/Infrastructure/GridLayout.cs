@@ -119,15 +119,22 @@ public static partial class GridBehavior
         {
             if (col.Visibility != Visibility.Visible || !col.Width.IsAbsolute || st.UserSized.Contains(col)) continue;
             double need = 0;
+            bool editable = false;
             foreach (var item in items)
             {
                 if (col.GetCellContent(item) is not FrameworkElement fe) continue;
+                editable |= fe is TextBox or ComboBox || Ui.FindChild<TextBox>(fe) != null;
                 fe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 need = Math.Max(need, fe.DesiredSize.Width);
             }
             if (need <= 0) continue;
-            need = Math.Ceiling(Math.Min(MaxFitWidth, need + 22)); // cell padding 10 + 10, plus a little air
-            if (need > col.Width.Value + 1) col.Width = new DataGridLength(need);
+            var grow = Math.Ceiling(Math.Min(MaxFitWidth, need + 22)); // cell padding 10 + 10, plus a little air
+            if (grow > col.Width.Value + 1) { col.Width = new DataGridLength(grow); continue; }
+            // Much wider than its values: give the room back (keeping space for a longer value further down),
+            // so more columns fit on a small screen. Never narrower than the heading or the column's minimum.
+            if (editable) continue; // room to type stays as designed
+            var shrink = Math.Ceiling(Math.Max(col.MinWidth, need + 22 + 16));
+            if (shrink < col.Width.Value - 12) col.Width = new DataGridLength(shrink);
         }
     }
 
