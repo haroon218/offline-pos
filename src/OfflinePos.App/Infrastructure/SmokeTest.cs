@@ -536,6 +536,30 @@ public static class SmokeTest
                 if (main.Current is PosViewModel pos2 && !pos2.ShiftOpen) Errors.Add("[other shift] POS still blocked after take over");
             }, 600);
 
+            // A cashier opens Expenses: can add an expense (from cash), cannot add categories.
+            Step("cashier expenses page", () =>
+            {
+                var admin = AppHost.Session.User;
+                var cashierUser = AppHost.Users.GetUsers().First(u => u.Role == Role.Cashier);
+                try
+                {
+                    AppHost.Session.User = cashierUser;
+                    if (!AppHost.Session.Can(Core.Common.Permission.AddExpense)) Errors.Add("[cashier expenses] a cashier may not add expenses");
+                    var vm = new ExpensesViewModel();
+                    vm.OnActivated();
+                    var view = new ExpensesView { DataContext = vm };
+                    var w = new Window { Content = view, Width = 1200, Height = 700, Owner = Application.Current.MainWindow, Title = "Expenses (cashier)" };
+                    w.Show();
+                    Pump(600);
+                    var newCat = Descendants<Button>(view).FirstOrDefault(b => b.Content as string == "New category" || b.Command == vm.NewCategoryCommand);
+                    if (newCat == null || newCat.IsVisible) Errors.Add("[cashier expenses] New category button is shown to the cashier");
+                    if (vm.Expenses.Any(e => e.UserId != cashierUser.Id)) Errors.Add("[cashier expenses] cashier sees other users' expenses");
+                    Shot(w, "page expenses cashier");
+                    w.Close();
+                }
+                finally { AppHost.Session.User = admin; }
+            });
+
             // Pages with tabs / modes
             Step("sales page returns tab", () =>
             {

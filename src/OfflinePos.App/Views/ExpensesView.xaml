@@ -5,14 +5,15 @@
     <DockPanel Margin="32,28">
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <Button Content="New category" Style="{StaticResource Btn}" Command="{Binding NewCategoryCommand}" Margin="0,0,8,0" Height="40" />
+                <Button Content="New category" Style="{StaticResource Btn}" Command="{Binding NewCategoryCommand}" Margin="0,0,8,0" Height="40"
+                        Visibility="{Binding CanManageCategories, Converter={StaticResource BoolToVis}}" />
                 <Button Style="{StaticResource Btn.Primary}" Command="{Binding AddCommand}" Height="40">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="Add expense" Margin="8,0,0,0" /></StackPanel>
                 </Button>
             </StackPanel>
             <StackPanel>
                 <TextBlock Text="Expenses" Style="{StaticResource Text.H1}" />
-                <TextBlock Text="Rent, salaries, bills and other running costs." Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0" />
             </StackPanel>
         </DockPanel>
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14" Margin="0,0,0,14">

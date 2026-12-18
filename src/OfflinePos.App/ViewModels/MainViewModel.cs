@@ -54,7 +54,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Add("adjust", "Stock Adjustments", "", Permission.AdjustStock, () => new StockAdjustmentsViewModel());
         Add("customers", "Customers", "", Permission.Pos, () => new PartiesViewModel(Core.Domain.PartyType.Customer));
         Add("suppliers", "Suppliers", "", Permission.ManageParties, () => new PartiesViewModel(Core.Domain.PartyType.Supplier));
-        Add("expenses", "Expenses", "", Permission.ManageExpenses, () => new ExpensesViewModel());
+        Add("expenses", "Expenses", "", Permission.AddExpense, () => new ExpensesViewModel());
         Add("accounts", "Cash & Bank", "", Permission.ManageAccounts, () => new AccountsViewModel());
         Add("shift", "Shift / Day Close", "", Permission.Pos, () => new ShiftViewModel());
         Add("reports", "Reports", "", Permission.ViewReports, () => new ReportsViewModel());

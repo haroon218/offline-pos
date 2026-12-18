@@ -259,7 +259,7 @@ public sealed class ExpenseService
 
     public Expense AddExpense(Actor actor, int categoryId, int accountId, decimal amount, string? description)
     {
-        actor.Demand(Permission.ManageExpenses);
+        actor.Demand(Permission.AddExpense);
         amount = Money.Round(amount);
         if (amount <= 0) throw new BusinessException("Amount must be greater than zero.");
         using var db = _db.Create();
@@ -268,6 +268,9 @@ public sealed class ExpenseService
             var now = _clock.Now;
             var cat = db.ExpenseCategories.Find(categoryId) ?? throw new BusinessException("Select an expense category.");
             var acc = Ledger.ActiveAccount(db, accountId);
+            // A cashier pays expenses only from the cash drawer (bank and wallet accounts are the manager's).
+            if (!actor.Can(Permission.ManageAccounts) && acc.Id != Ledger.CashAccount(db).Id)
+                throw new BusinessException("A cashier can pay expenses from the cash drawer only.");
             var shiftId = Ledger.OpenShiftId(db);
             var e = new Expense
             {
@@ -302,7 +305,8 @@ public sealed class ExpenseService
         });
     }
 
-    public List<Expense> GetExpenses(DateTime from, DateTime to, int? categoryId = null)
+    /// <param name="userId">Only this user's expenses (a cashier sees only their own).</param>
+    public List<Expense> GetExpenses(DateTime from, DateTime to, int? categoryId = null, int? userId = null)
     {
         using var db = _db.Create();
         var start = DateRange.From(from);
@@ -310,6 +314,7 @@ public sealed class ExpenseService
         var q = db.Expenses.AsNoTracking().Include(e => e.Category).Include(e => e.Account).Include(e => e.User)
             .Where(e => e.Date >= start && e.Date < end);
         if (categoryId != null) q = q.Where(e => e.CategoryId == categoryId);
+        if (userId != null) q = q.Where(e => e.UserId == userId);
         return q.OrderByDescending(e => e.Id).ToList();
     }
 }

@@ -62,6 +62,8 @@ public sealed partial class AccountsViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    // Transfer, owner deposit and owner withdrawal: their buttons are commented out in AccountsView.xaml for now
+    // (only "Other income" is offered). The commands stay so the buttons can simply be uncommented.
     private void Transfer()
     {
         var accounts = AppHost.Accounts.GetAccounts();

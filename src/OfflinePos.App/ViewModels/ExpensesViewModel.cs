@@ -22,6 +22,9 @@ public sealed partial class ExpensesViewModel : ViewModelBase
     public ObservableCollection<ExpenseCategory> Categories { get; } = new();
     public ObservableCollection<ExpenseCategoryTotal> ByCategory { get; } = new();
     public bool CanDelete => Session.Can(Permission.ManageSettings);
+    /// <summary>Managers add expense categories; a cashier only records expenses (from cash) and sees their own.</summary>
+    public bool CanManageCategories => Session.Can(Permission.ManageExpenses);
+    public string Subtitle => CanManageCategories ? "Rent, salaries, bills and other running costs." : "Tea, transport and other small costs paid from the cash drawer. You see the ones you added.";
 
     public override void OnActivated()
     {
@@ -55,7 +58,7 @@ public sealed partial class ExpensesViewModel : ViewModelBase
     {
         var cat = CategoryFilter is { Id: > 0 } c ? c.Id : (int?)null;
         Expenses.Clear();
-        foreach (var e in AppHost.Expenses.GetExpenses(From, To, cat)) Expenses.Add(e);
+        foreach (var e in AppHost.Expenses.GetExpenses(From, To, cat, CanManageCategories ? null : Session.Actor.UserId)) Expenses.Add(e);
         Total = Expenses.Sum(e => e.Amount);
         ByCategory.Clear();
         foreach (var g in Expenses.GroupBy(e => e.Category?.Name ?? "").Select(g => (Name: g.Key, Amount: g.Sum(e => e.Amount))).OrderByDescending(g => g.Amount))
@@ -74,16 +77,21 @@ public sealed partial class ExpensesViewModel : ViewModelBase
     {
         var cats = AppHost.Expenses.GetCategories();
         var accounts = AppHost.Accounts.GetAccounts();
-        var f = new FormWindow("Add expense", "Paid today from the selected account. It is deducted from that account's balance and shown in Profit & Loss.");
+        bool cashOnly = !Session.Can(Permission.ManageAccounts);
+        if (cashOnly) accounts = accounts.Where(a => a.IsSystem).ToList();
+        var f = new FormWindow("Add expense", cashOnly
+            ? "Paid now from the cash drawer. It is taken off the expected cash of your shift and shown in Profit & Loss."
+            : "Paid today from the selected account. It is deducted from that account's balance and shown in Profit & Loss.");
         var amount = f.Number("Amount", null, big: true);
         var cat = f.Combo("Category", cats, c => c.Name);
-        var acc = f.Combo("Paid from", accounts, a => $"{a.Name}  ({a.Balance:N2})", accounts.FirstOrDefault(a => a.IsSystem));
+        var acc = f.Combo("Paid from", accounts, a => cashOnly ? a.Name : $"{a.Name}  ({a.Balance:N2})", accounts.FirstOrDefault(a => a.IsSystem));
         var desc = f.Text("Description", maxLength: 250);
         if (f.Show(() =>
             {
                 var amt = Ui.ParseDecimal(amount.Text, "Amount");
                 var c = FormWindow.Selected<ExpenseCategory>(cat) ?? throw new BusinessException("Choose a category.");
                 var a = FormWindow.Selected<PaymentAccount>(acc) ?? throw new BusinessException("Choose an account.");
+                if (cashOnly && amt > a.Balance) throw new BusinessException($"There is not enough cash in the drawer for {Ui.Money(amt)}.");
                 if (amt > a.Balance && !Dialogs.Confirm($"{a.Name} has only {Ui.Money(a.Balance)}. Record this expense anyway? The balance will go negative."))
                     throw new OperationCanceledException();
                 AppHost.Expenses.AddExpense(Session.Actor, c.Id, a.Id, amt, desc.Text);

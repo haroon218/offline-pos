@@ -1492,3 +1492,8 @@ Only an administrator or manager can change shelves.	صرف ایڈمن یا می
 Show columns	کالم دکھائیں
 Fit columns to their contents	کالموں کو مواد کے مطابق کریں
 Reset columns	کالم پہلے جیسے کریں
+# Cashier expenses
+Tea, transport and other small costs paid from the cash drawer. You see the ones you added.	چائے، کرایہ اور دیگر چھوٹے اخراجات جو کیش دراز سے دیے گئے۔ آپ کو صرف اپنے درج کیے ہوئے نظر آتے ہیں۔
+Paid now from the cash drawer. It is taken off the expected cash of your shift and shown in Profit & Loss.	ابھی کیش دراز سے ادا کیا گیا۔ یہ آپ کی شفٹ کی متوقع نقدی سے کم ہو گا اور نفع و نقصان میں نظر آئے گا۔
+There is not enough cash in the drawer for {0}.	دراز میں {0} کے لیے کافی نقدی نہیں ہے۔
+A cashier can pay expenses from the cash drawer only.	کیشیئر اخراجات صرف کیش دراز سے ادا کر سکتا ہے۔

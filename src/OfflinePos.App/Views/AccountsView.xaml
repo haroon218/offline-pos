@@ -19,11 +19,14 @@
                     <TextBlock Text="{Binding Total, Converter={StaticResource Money}}" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" />
                 </StackPanel>
                 <WrapPanel>
+                    <!-- Hidden for now at the owner's request: only "Other income" is offered here.
+                         Uncomment to bring back transfers between accounts and owner deposits / withdrawals.
                     <Button Style="{StaticResource Btn}" Command="{Binding TransferCommand}" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8AB;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Transfer" Margin="8,0,0,0" /></StackPanel>
                     </Button>
                     <Button Content="Owner deposit" Style="{StaticResource Btn}" Command="{Binding DepositCommand}" Margin="0,0,8,0" />
                     <Button Content="Owner withdrawal" Style="{StaticResource Btn}" Command="{Binding WithdrawCommand}" Margin="0,0,8,0" />
+                    -->
                     <Button Content="Other income" Style="{StaticResource Btn}" Command="{Binding OtherIncomeCommand}" Margin="0,0,16,0" />
                     <CheckBox Content="Show inactive" IsChecked="{Binding ShowInactive}" VerticalAlignment="Center" />
                 </WrapPanel>

@@ -18,7 +18,9 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
   Cost uses the moving weighted average, and purchase discount and freight are included in the landed cost.
 - **Profit.** The cost is recorded on every sale line, so profit per item, category, invoice and day is exact. See [docs/PROFIT.md](docs/PROFIT.md) for how cost and profit are worked out across units.
 - **Low-stock warnings.** These show on the dashboard, in the item list, in the POS after a sale, and in the Low Stock / Reorder report with suggested order quantities.
-- **Money.** Cash drawer and bank or wallet accounts, transfers, owner deposits and withdrawals, other income, and expenses by category.
+- **Money.** Cash drawer and bank or wallet accounts, other income, and expenses by category.
+  (Transfers between accounts and owner deposits / withdrawals are built in but their buttons are hidden for now;
+  uncomment them in `AccountsView.xaml` to bring them back.)
 - **Customers and suppliers.** Running balances, receive and pay, opening balances, statements.
 - **Shifts.** The cashier opens a shift with counted cash and closes it with counted cash. Expected cash, any short or excess amount, and a full breakdown are shown.
   A shift belongs to the user who opened it; see "Shifts and users" below.
@@ -40,6 +42,8 @@ The design and accounting rules are described in [docs/PLAN.md](docs/PLAN.md).
 - **Logo and branding.** Built-in tractor logo, or choose your own picture (Settings → Shop). Shop name and tagline appear on the login screen, sidebar and receipts.
 - **Urdu (اردو).** Switch the language in Settings or with the button on the login screen. The screens, receipts and reports switch to Urdu with right-to-left layout.
 - **Users and roles.** Admin, Manager and Cashier. Passwords are hashed with PBKDF2.
+  A cashier can record expenses (tea, transport ...) paid from the cash drawer and sees only their own; only a manager or admin
+  adds expense categories or pays an expense from a bank or wallet account.
 - **Data safety.** Automatic daily backups, plus a backup at every shift close and when the program exits. Backups can also be copied to a USB drive,
   restored with one click, and checked with a data check that rebuilds cached balances from the ledgers.
 
