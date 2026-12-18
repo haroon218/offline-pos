@@ -169,6 +169,7 @@ public static partial class GridBehavior
                 c.Visibility = Visibility.Visible;
                 st.AutoHidden.Remove(c);
                 need += W(c);
+                Schedule(g); // its cells are new: fit them and check its heading
             }
         }
     }

@@ -61,9 +61,9 @@ public static partial class GridBehavior
 
     public static void Tidy(DataGrid g)
     {
+        // Hidden columns too: one hidden for lack of room may be shown again later.
         foreach (var col in g.Columns)
         {
-            if (col.Visibility != Visibility.Visible) continue;
             // HeaderStyle reads back the grid's shared style when the column has none of its own.
             bool ownStyle = col.ReadLocalValue(DataGridColumn.HeaderStyleProperty) != DependencyProperty.UnsetValue;
             if (!ownStyle && IsRightAligned(col, g))
