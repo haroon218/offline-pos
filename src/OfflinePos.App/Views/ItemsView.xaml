@@ -189,7 +189,11 @@
             <DockPanel x:Name="ShelvesTab" Visibility="Collapsed">
                 <!-- Shelf cards -->
                 <DockPanel DockPanel.Dock="Left" Width="290" Margin="0,0,16,0">
-                    <TextBlock DockPanel.Dock="Top" Text="Every shelf of the shop with its items. Set an item's shelf, row and cabin in the item form or the Excel sheet."
+                    <Button DockPanel.Dock="Top" Style="{StaticResource Btn.Primary}" Command="{Binding SetupShelvesCommand}" Height="40" HorizontalAlignment="Stretch" Margin="0,0,0,10"
+                            ToolTip="Add the shop's shelves with their rows and cabins: they fill the place drop-downs">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" Style="{StaticResource Text.Icon}" FontSize="12" /><TextBlock Text="Set up shelves" Margin="8,0,0,0" /></StackPanel>
+                    </Button>
+                    <TextBlock DockPanel.Dock="Top" Text="Add the shop's shelves here once (e.g. A-H, 5 rows, 10 cabins). They fill the shelf, row and cabin lists in the item form and in purchases."
                                Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,12" />
                     <ListBox x:Name="ShelfList" ItemsSource="{Binding Shelves}" SelectedItem="{Binding SelectedShelf}" BorderThickness="0" Background="Transparent"
                              ItemContainerStyle="{StaticResource ListItem.Card}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -220,7 +224,7 @@
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Style="{StaticResource Text.Muted}" FontSize="12">
-                                            <Run Text="{Binding Items, Mode=OneWay}" /> <Run Text="items" /> <Run Text="·" /> <Run Text="{Binding Rows, Mode=OneWay}" /> <Run Text="rows" />
+                                            <Run Text="{Binding Items, Mode=OneWay}" /> <Run Text="items" /> <Run Text="·" /> <Run Text="{Binding Rows, Mode=OneWay}" /> <Run Text="rows" /> <Run Text="·" /> <Run Text="{Binding Cabins, Mode=OneWay}" /> <Run Text="cabins" />
                                         </TextBlock>
                                     </StackPanel>
                                 </DockPanel>
@@ -234,6 +238,10 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="18,14,14,12">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource Btn}" Command="{Binding EditShelfCommand}" Margin="0,0,8,0" ToolTip="Rename the shelf or change its rows and cabins"
+                                        Visibility="{Binding CanEditShelf, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE70F;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Edit shelf" Margin="8,0,0,0" /></StackPanel>
+                                </Button>
                                 <Button Style="{StaticResource Btn}" Command="{Binding PrintShelfCommand}" Margin="0,0,8,0" ToolTip="A sheet to count this shelf: row and cabin order with an empty 'Counted' column">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE749;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Count sheet" Margin="8,0,0,0" /></StackPanel>
                                 </Button>
@@ -294,7 +302,8 @@
                                 <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource Brush.AccentSoft}" HorizontalAlignment="Center">
                                     <TextBlock Text="&#xE81D;" Style="{StaticResource Text.Icon}" FontSize="30" Foreground="{StaticResource Brush.AccentPressed}" HorizontalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="No items yet" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,14,0,4" />
+                                <TextBlock Text="No shelves yet" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,14,0,4" />
+                                <TextBlock Text="Press Set up shelves to add the shop's shelves, rows and cabins." Style="{StaticResource Text.Muted}" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Grid>
                     </DockPanel>

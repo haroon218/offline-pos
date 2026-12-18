@@ -109,7 +109,12 @@ Stock follows the usual inventory rules (IAS 2): goods are carried at cost, and 
 Every item can have a place in the shop: **Shelf** (A, B, Oil rack ...), **Row** (1, 2, 3 ...) and **Cabin / box** (12 ...).
 Each part is optional and at most 20 letters.
 
-- **Set it** in the item form (section *Location in shop*, with suggestions from places already used), or in the
+- **Set up the shelves first (once):** *Items & Stock → Shelves → Set up shelves*. Type the shelf names — `A-H`
+  makes A to H, `1-10` makes 1 to 10, or a list like `A, B, Oil rack, Counter` — and how many rows each shelf has
+  and how many cabins each row has (e.g. 5 rows × 10 cabins). These fill the drop-downs. *Edit shelf* renames a
+  shelf (its items move with it) or changes its rows and cabins; untick *Active* to hide it from the drop-downs.
+- **Set it** in the item form (section *Location in shop*: pick a shelf, then its rows and cabins appear; a new place
+  can still be typed), or in the
   Excel import columns *Shelf*, *Row* and *Cabin*. An empty cell keeps the old place when an item is updated.
 - **The cashier sees it** as a yellow pin badge — `Shelf A │ Row 3 │ Cabin 12` — in the POS search list, on every
   bill line, in the item picker and on purchase lines (where to put new goods).

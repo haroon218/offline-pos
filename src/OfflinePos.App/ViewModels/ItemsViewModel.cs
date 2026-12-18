@@ -113,7 +113,31 @@ public sealed partial class ItemsViewModel : ViewModelBase
 
     partial void OnSelectedShelfChanged(ShelfSummary? value)
     {
+        OnPropertyChanged(nameof(CanEditShelf));
         if (!_reloading) LoadShelfItems();
+    }
+
+    public bool CanEditShelf => SelectedShelf is { IsUnplaced: false };
+
+    [RelayCommand]
+    private void SetupShelves()
+    {
+        if (!Session.Can(Permission.ManageItems)) { Dialogs.Error("Only an administrator or manager can set up shelves."); return; }
+        if (ShelfSetupDialog.Show()) Reload();
+    }
+
+    [RelayCommand]
+    private void EditShelf()
+    {
+        if (SelectedShelf is not { IsUnplaced: false } sel) return;
+        if (!Session.Can(Permission.ManageItems)) { Dialogs.Error("Only an administrator or manager can change shelves."); return; }
+        // A shelf typed on items but not in the layout yet is added to the layout when saved.
+        var def = AppHost.Catalog.GetShopShelves(includeInactive: true).FirstOrDefault(x => x.Id == sel.LayoutId)
+                  ?? new ShopShelf { Name = sel.Shelf, Rows = sel.Rows, Cabins = sel.Cabins, IsActive = true };
+        if (!ShelfSetupDialog.Show(def)) return;
+        var renamedTo = def.Id == 0 ? sel.Shelf : AppHost.Catalog.GetShopShelves(includeInactive: true).FirstOrDefault(x => x.Id == def.Id)?.Name;
+        Reload();
+        SelectedShelf = Shelves.FirstOrDefault(x => string.Equals(x.Shelf, renamedTo, StringComparison.OrdinalIgnoreCase)) ?? SelectedShelf;
     }
 
     private void LoadShelfItems()

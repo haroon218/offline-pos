@@ -10,6 +10,7 @@ namespace OfflinePos.App.Views;
 public partial class ItemEditorWindow : Window
 {
     private Item? _item;
+    private readonly PlaceInputs _place;
     private readonly bool _forPurchase;
 
     /// <summary>Id of the item that was saved last (for callers that add it straight to a bill).</summary>
@@ -23,10 +24,9 @@ public partial class ItemEditorWindow : Window
         CategoryBox.ItemsSource = AppHost.Catalog.GetCategories();
         UnitBox.ItemsSource = AppHost.Catalog.GetUnits();
         if (itemId != null) _item = AppHost.Catalog.GetItem(itemId.Value);
-        var (shelves, rows, cabins) = AppHost.Catalog.GetLocationParts();
-        ShelfBox.ItemsSource = shelves;
-        RowBox.ItemsSource = rows;
-        CabinBox.ItemsSource = cabins;
+        _place = new PlaceInputs(ShelfBox, RowBox, CabinBox);
+        _place.Changed += UpdatePlacePreview;
+        PlaceHint.Visibility = _place.HasLayout ? Visibility.Collapsed : Visibility.Visible;
         bool showCost = AppHost.Session.Can(Permission.ViewCostAndProfit);
         if (!showCost) CostBox.IsEnabled = false;
         LoadForm();
@@ -57,9 +57,7 @@ public partial class ItemEditorWindow : Window
             BarcodeBox.Text = _item.Barcode ?? "";
             NameBox.Text = _item.Name;
             NotesBox.Text = _item.Notes ?? "";
-            ShelfBox.Text = _item.Shelf ?? "";
-            RowBox.Text = _item.Row ?? "";
-            CabinBox.Text = _item.Cabin ?? "";
+            _place.Set(_item.Shelf, _item.Row, _item.Cabin);
             CategoryBox.SelectedItem = ((IEnumerable<Category>)CategoryBox.ItemsSource).FirstOrDefault(c => c.Id == _item.CategoryId);
             UnitBox.SelectedItem = ((IEnumerable<Unit>)UnitBox.ItemsSource).FirstOrDefault(u => u.Id == _item.UnitId);
             PriceBox.Text = _item.SalePrice.ToString("0.##");
@@ -94,7 +92,7 @@ public partial class ItemEditorWindow : Window
         }
     }
 
-    private void Place_Changed(object sender, TextChangedEventArgs e)
+    private void UpdatePlacePreview()
     {
         if (PlacePreview == null) return;
         PlacePreview.Shelf = ShelfBox.Text;

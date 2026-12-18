@@ -78,6 +78,9 @@ public static class DemoData
             // The last two parts are left "not placed" so the Shelves screen shows that group too.
             var shelfOf = cats.Keys.Select((c, n) => (c, n)).ToDictionary(x => x.c, x => ((char)('A' + x.n)).ToString());
             var slot = new Dictionary<string, int>();
+            // The shop layout comes first, as on a real first day: it fills the place drop-downs.
+            var mostInShelf = Parts.GroupBy(p => p.Cat).Max(g => g.Count());
+            AppHost.Catalog.AddShopShelves(actor, string.Join(", ", shelfOf.Values), 4, Math.Max(10, mostInShelf));
             for (int n = 0; n < Parts.Length; n++)
             {
                 var p = Parts[n];

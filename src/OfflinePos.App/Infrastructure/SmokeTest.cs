@@ -532,6 +532,62 @@ public static class SmokeTest
 
             var item = AppHost.Catalog.GetItem(itemId)!;
             var sale = AppHost.Sales.GetSale(saleId)!;
+            // Shop layout: shelves set up once fill the shelf, row and cabin drop-downs of the item form.
+            Step("shelf setup fills the drop-downs", () =>
+            {
+                var dlg = ShelfSetupDialog.Build(null);
+                dlg.Owner = Application.Current.MainWindow;
+                dlg.Show();
+                Pump(400);
+                var boxes = Descendants<TextBox>(dlg).Where(t => t.Name.Length > 0).ToDictionary(t => t.Name);
+                boxes["NamesBox"].Text = "S1-S3, Oil rack";
+                boxes["RowsBox"].Text = "3";
+                boxes["CabinsBox"].Text = "4";
+                Pump(300);
+                Shot(dlg, "dialog set up shelves");
+                Descendants<Button>(dlg).First(b => b.Name == "SaveButton").RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                Pump(400);
+                if (dlg.IsVisible) { Errors.Add("[shelf setup] the dialog did not close after Add shelves"); dlg.Close(); }
+                var names = AppHost.Catalog.GetShopShelves().Select(x => x.Name).ToList();
+                Line($"   layout: {string.Join(", ", names)}");
+                if (!new[] { "S1", "S2", "S3", "Oil rack" }.All(names.Contains)) Errors.Add("[shelf setup] shelves were not added");
+
+                var ed = new ItemEditorWindow(null) { Owner = Application.Current.MainWindow };
+                ed.Show();
+                Pump(500);
+                var shelfBox = (ComboBox)ed.FindName("ShelfBox");
+                var rowBox = (ComboBox)ed.FindName("RowBox");
+                var cabinBox = (ComboBox)ed.FindName("CabinBox");
+                Line($"   item form shelves: {shelfBox.Items.Count}");
+                if (!shelfBox.Items.Cast<object>().Any(x => x?.ToString() == "S2")) Errors.Add("[shelf setup] the item form shelf list does not have S2");
+                if (ed.FindName("PlaceHint") is FrameworkElement hint && hint.IsVisible) Errors.Add("[shelf setup] the 'no shelves' hint still shows");
+                shelfBox.SelectedItem = shelfBox.Items.Cast<object>().First(x => x?.ToString() == "S2");
+                Pump(400);
+                var rows = rowBox.Items.Cast<object>().Select(x => x?.ToString()).ToList();
+                var cabins = cabinBox.Items.Cast<object>().Select(x => x?.ToString()).ToList();
+                Line($"   S2 rows: {string.Join(",", rows)}  cabins: {string.Join(",", cabins)}");
+                if (!rows.SequenceEqual(new[] { "1", "2", "3" }) || !cabins.SequenceEqual(new[] { "1", "2", "3", "4" }))
+                    Errors.Add("[shelf setup] picking shelf S2 did not fill rows 1-3 and cabins 1-4");
+                rowBox.IsDropDownOpen = true;
+                Pump(300);
+                Shot(ed, "dialog item editor shelf lists");
+                rowBox.IsDropDownOpen = false;
+                ed.Close();
+
+                var mw = Application.Current.MainWindow;
+                MainViewModel.Instance!.Navigate("items");
+                Pump(800);
+                if (Descendants<ItemsView>(mw).FirstOrDefault()?.FindName("ShelvesTabButton") is RadioButton st && MainViewModel.Instance.Current is ItemsViewModel lvm)
+                {
+                    st.IsChecked = true;
+                    lvm.SelectedShelf = lvm.Shelves.FirstOrDefault(sh => sh.Shelf == "S3") ?? lvm.SelectedShelf;
+                    Pump(800);
+                    if (!lvm.Shelves.Any(sh => sh.Shelf == "S3" && sh.Items == 0)) Errors.Add("[shelf setup] empty shelf S3 is not on the Shelves tab");
+                    if (!lvm.CanEditShelf) Errors.Add("[shelf setup] Edit shelf is not offered for S3");
+                    Shot(mw, "page items shelves layout");
+                }
+                else Errors.Add("[shelf setup] Shelves tab not found");
+            });
             ShowWindow("dialog item editor (new)", () => new ItemEditorWindow(null));
             ShowWindow("dialog item editor (edit)", () => new ItemEditorWindow(itemId));
             ShowWindow("dialog item picker", () => new ItemPickerWindow("smoke"));

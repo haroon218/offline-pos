@@ -1452,3 +1452,39 @@ Click to set or change where this item is kept	یہ آئٹم کہاں رکھا �
 new place	نئی جگہ
 Items under 'Not placed' have no shelf yet: give them a place in Items & Stock so the cashier can find them.	'جگہ مقرر نہیں' والے آئٹمز کی ابھی کوئی شیلف نہیں: آئٹمز اور اسٹاک میں جگہ مقرر کریں تاکہ کیشیئر انہیں ڈھونڈ سکے۔
 Tick 'Done' as each item is put on its shelf.	ہر آئٹم شیلف پر رکھنے کے بعد 'ہو گیا' پر نشان لگائیں۔
+# Shop layout (shelves set up)
+Set up shelves	شیلف ترتیب دیں
+Edit shelf	شیلف میں تبدیلی
+Edit shelf {0}	شیلف {0} میں تبدیلی
+SHELF NAMES	شیلفوں کے نام
+SHELF NAME	شیلف کا نام
+ROWS IN EACH SHELF	ہر شیلف میں لائنیں
+CABINS IN EACH ROW	ہر لائن میں خانے
+Add shelves	شیلف شامل کریں
+Save shelf	شیلف محفوظ کریں
+Active (shown in the drop-downs)	فعال (فہرست میں دکھائیں)
+Type the shelf names above.	اوپر شیلفوں کے نام لکھیں۔
+{0} shelves: {1}	{0} شیلف: {1}
+Each with {0} rows × {1} cabins = {2} places.	ہر ایک میں {0} لائنیں × {1} خانے = {2} جگہیں۔
+{0} shelves added. Already there, left as they were: {1}	{0} شیلف شامل ہو گئے۔ جو پہلے سے موجود تھے، ویسے ہی رہے: {1}
+Rows must be between 0 and 50.	لائنیں 0 سے 50 کے درمیان ہوں۔
+Cabins per row must be between 0 and 200.	ہر لائن میں خانے 0 سے 200 کے درمیان ہوں۔
+Shelf {0} already exists.	شیلف {0} پہلے سے موجود ہے۔
+Shelf name is required.	شیلف کا نام ضروری ہے۔
+Shelf not found.	شیلف نہیں ملا۔
+Type the shelf names, e.g. A-H or A, B, Oil rack.	شیلفوں کے نام لکھیں، مثلاً A-H یا A, B, Oil rack۔
+"{0}" is too many shelves at once (at most 200).	"{0}" ایک ساتھ بہت زیادہ شیلف ہیں (زیادہ سے زیادہ 200)۔
+Renaming a shelf moves every item on it to the new name.	شیلف کا نام بدلنے سے اس کی ساری اشیاء نئے نام پر چلی جائیں گی۔
+Add the shelves of the shop once. Their rows and cabins then fill the drop-downs in the item form and in purchases.	دکان کے شیلف ایک بار شامل کریں۔ پھر ان کی لائنیں اور خانے آئٹم فارم اور خریداری کی فہرستوں میں آ جائیں گے۔
+A-H makes shelves A, B, C … H. Separate other names with commas.	A-H لکھنے سے شیلف A, B, C … H بنیں گے۔ باقی نام کاما سے الگ کریں۔
+Levels from top to bottom, numbered 1, 2, 3 … (0 = no rows)	اوپر سے نیچے تک لائنیں، نمبر 1، 2، 3 … (0 = کوئی لائن نہیں)
+Boxes or drawers in a row, numbered 1, 2, 3 … (0 = no cabins)	ایک لائن کے ڈبے یا دراز، نمبر 1، 2، 3 … (0 = کوئی خانہ نہیں)
+No shelves set up yet. Add them once in Items & Stock → Shelves → Set up shelves, then pick them here. You can also type a new place.	ابھی کوئی شیلف ترتیب نہیں دیا گیا۔ ایک بار اشیاء اور اسٹاک ← شیلف ← شیلف ترتیب دیں میں شامل کریں، پھر یہاں سے چنیں۔ آپ نئی جگہ لکھ بھی سکتے ہیں۔
+Add the shop's shelves here once (e.g. A-H, 5 rows, 10 cabins). They fill the shelf, row and cabin lists in the item form and in purchases.	دکان کے شیلف یہاں ایک بار شامل کریں (مثلاً A-H، 5 لائنیں، 10 خانے)۔ یہ آئٹم فارم اور خریداری میں شیلف، لائن اور خانے کی فہرستیں بھر دیں گے۔
+Add the shop's shelves with their rows and cabins: they fill the place drop-downs	دکان کے شیلف ان کی لائنوں اور خانوں کے ساتھ شامل کریں: یہ جگہ کی فہرستیں بھر دیں گے
+Rename the shelf or change its rows and cabins	شیلف کا نام یا اس کی لائنیں اور خانے بدلیں
+No shelves yet	ابھی کوئی شیلف نہیں
+Press Set up shelves to add the shop's shelves, rows and cabins.	دکان کے شیلف، لائنیں اور خانے شامل کرنے کے لیے "شیلف ترتیب دیں" دبائیں۔
+cabins	خانے
+Only an administrator or manager can set up shelves.	صرف ایڈمن یا مینیجر شیلف ترتیب دے سکتا ہے۔
+Only an administrator or manager can change shelves.	صرف ایڈمن یا مینیجر شیلف بدل سکتا ہے۔

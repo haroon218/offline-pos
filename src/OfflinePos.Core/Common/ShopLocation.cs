@@ -18,6 +18,53 @@ public static class ShopLocation
         return t;
     }
 
+    /// <summary>
+    /// Shelf names typed for a quick set-up: "A-H" (A, B ... H), "1-10", "R1-R5", or a list "A, B, Oil rack".
+    /// Ranges and names can be mixed: "A-D, Counter". Repeats are dropped; a range is at most 200 shelves.
+    /// </summary>
+    public static List<string> ParseNames(string? text)
+    {
+        var result = new List<string>();
+        if (string.IsNullOrWhiteSpace(text)) return result;
+        foreach (var raw in text.Split(new[] { ',', ';', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var piece = raw.Trim();
+            if (piece.Length == 0) continue;
+            var dash = piece.IndexOf('-');
+            if (dash > 0 && dash < piece.Length - 1)
+            {
+                var a = piece[..dash].Trim();
+                var b = piece[(dash + 1)..].Trim();
+                // Letters: A-H
+                if (a.Length == 1 && b.Length == 1 && char.IsLetter(a[0]) && char.IsLetter(b[0]) && char.ToUpperInvariant(a[0]) <= char.ToUpperInvariant(b[0]))
+                {
+                    for (var c = char.ToUpperInvariant(a[0]); c <= char.ToUpperInvariant(b[0]); c++) result.Add(c.ToString());
+                    continue;
+                }
+                // Numbers with the same prefix: 1-10, R1-R5
+                var (pa, na) = SplitNumber(a);
+                var (pb, nb) = SplitNumber(b);
+                if (na != null && nb != null && (pb.Length == 0 || string.Equals(pa, pb, StringComparison.OrdinalIgnoreCase)) && na <= nb)
+                {
+                    if (nb - na >= 200) throw new BusinessException($"\"{piece}\" is too many shelves at once (at most 200).");
+                    for (var n = na.Value; n <= nb.Value; n++) result.Add(pa + n);
+                    continue;
+                }
+            }
+            result.Add(Clean(piece, "Shelf")!);
+        }
+        foreach (var r in result) Clean(r, "Shelf");
+        return result.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    private static (string Prefix, int? Number) SplitNumber(string s)
+    {
+        int i = s.Length;
+        while (i > 0 && char.IsDigit(s[i - 1])) i--;
+        if (i == s.Length || s.Length - i > 4) return (s, null);
+        return (s[..i], int.Parse(s[i..]));
+    }
+
     public static string Format(string? shelf, string? row, string? cabin)
     {
         var parts = new List<string>(3);

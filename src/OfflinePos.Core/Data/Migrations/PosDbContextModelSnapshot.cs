@@ -982,6 +982,39 @@ namespace OfflinePos.Core.Data.Migrations
                     b.ToTable("Shifts");
                 });
 
+            modelBuilder.Entity("OfflinePos.Core.Domain.ShopShelf", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Cabins")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Rows")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("ShopShelves");
+                });
+
             modelBuilder.Entity("OfflinePos.Core.Domain.StockAdjustment", b =>
                 {
                     b.Property<int>("Id")

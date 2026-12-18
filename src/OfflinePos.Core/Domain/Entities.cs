@@ -21,6 +21,22 @@ public class Category
     public bool IsActive { get; set; } = true;
 }
 
+/// <summary>
+/// A shelf (rack, almirah ...) of the shop layout, set up once in Items &amp; Stock → Shelves. Its rows and cabins
+/// fill the place drop-downs of the item form and the purchase screen.
+/// </summary>
+public class ShopShelf
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    /// <summary>Number of rows (levels), numbered 1..Rows from the top. 0 = this shelf has no rows.</summary>
+    public int Rows { get; set; }
+    /// <summary>Cabins (boxes, drawers) in each row, numbered 1..Cabins. 0 = no cabins.</summary>
+    public int Cabins { get; set; }
+    public string? Notes { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
 public class Unit
 {
     public int Id { get; set; }

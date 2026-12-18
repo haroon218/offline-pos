@@ -39,32 +39,38 @@ public static class PlaceDialog
         sp.Children.Add(head);
         sp.Children.Add(new TextBlock { Text = itemName, Style = (Style)res.FindResource("Text.Muted"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 0, 16) });
 
-        var (shelves, rows, cabins) = AppHost.Catalog.GetLocationParts();
         var grid = new Grid();
         for (int i = 0; i < 5; i++) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = i % 2 == 1 ? new GridLength(12) : new GridLength(1, GridUnitType.Star) });
-        ComboBox Box(int col, string label, List<string> items, string? value, string name)
+        ComboBox Box(int col, string label, string name)
         {
             var p = new StackPanel();
             Grid.SetColumn(p, col);
             p.Children.Add(new TextBlock { Text = label, Style = (Style)res.FindResource("Text.Label") });
-            var cb = new ComboBox { IsEditable = true, IsTextSearchEnabled = false, ItemsSource = items, Text = value ?? "", Name = name };
+            var cb = new ComboBox { Name = name };
             p.Children.Add(cb);
             grid.Children.Add(p);
             return cb;
         }
-        var shelfBox = Box(0, "SHELF", shelves, shelf, "ShelfBox");
-        var rowBox = Box(2, "ROW", rows, row, "RowBox");
-        var cabinBox = Box(4, "CABIN / BOX", cabins, cabin, "CabinBox");
+        var shelfBox = Box(0, "SHELF", "ShelfBox");
+        var rowBox = Box(2, "ROW", "RowBox");
+        var cabinBox = Box(4, "CABIN / BOX", "CabinBox");
         sp.Children.Add(grid);
+        var inputs = new PlaceInputs(shelfBox, rowBox, cabinBox);
         void Update()
         {
-            preview.Shelf = shelfBox.Text;
-            preview.Row = rowBox.Text;
-            preview.Cabin = cabinBox.Text;
+            preview.Shelf = inputs.Shelf;
+            preview.Row = inputs.Row;
+            preview.Cabin = inputs.Cabin;
         }
-        foreach (var cb in new[] { shelfBox, rowBox, cabinBox })
-            cb.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => Update()));
+        inputs.Changed += Update;
+        inputs.Set(shelf, row, cabin);
         Update();
+        if (!inputs.HasLayout)
+            sp.Children.Add(new TextBlock
+            {
+                Text = "No shelves set up yet. Add them once in Items & Stock → Shelves → Set up shelves, then pick them here. You can also type a new place.",
+                Style = (Style)res.FindResource("Text.Muted"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0)
+            });
 
         var error = new TextBlock { Foreground = (System.Windows.Media.Brush)res.FindResource("Brush.Danger"), TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 10, 0, 0), Visibility = Visibility.Collapsed };
         sp.Children.Add(error);
@@ -82,7 +88,7 @@ public static class PlaceDialog
         {
             try
             {
-                chosen = new ItemPlace(ShopLocation.Clean(shelfBox.Text, "Shelf"), ShopLocation.Clean(rowBox.Text, "Row"), ShopLocation.Clean(cabinBox.Text, "Cabin"));
+                chosen = new ItemPlace(ShopLocation.Clean(inputs.Shelf, "Shelf"), ShopLocation.Clean(inputs.Row, "Row"), ShopLocation.Clean(inputs.Cabin, "Cabin"));
                 try { win.DialogResult = true; }
                 catch (InvalidOperationException) { win.Close(); } // shown without ShowDialog (smoke test)
             }

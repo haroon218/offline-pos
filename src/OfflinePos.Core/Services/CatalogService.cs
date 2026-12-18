@@ -127,15 +127,112 @@ public sealed class CatalogService
         return list;
     }
 
-    /// <summary>Shelves, rows and cabins already in use, in walking order: suggestions for the item form.</summary>
-    public (List<string> Shelves, List<string> Rows, List<string> Cabins) GetLocationParts()
+    /// <summary>
+    /// Choices for the place drop-downs: every shelf of the shop layout plus shelves already used on items; with a
+    /// shelf chosen, its rows 1..n and cabins 1..n from the layout, plus rows / cabins already used on that shelf.
+    /// </summary>
+    public (List<string> Shelves, List<string> Rows, List<string> Cabins) GetLocationParts(string? shelf = null)
     {
         using var db = _db.Create();
-        var all = db.Items.AsNoTracking().Where(i => i.Shelf != null || i.Row != null || i.Cabin != null)
+        var layout = db.ShopShelves.AsNoTracking().Where(x => x.IsActive).ToList();
+        var used = db.Items.AsNoTracking().Where(i => i.Shelf != null || i.Row != null || i.Cabin != null)
             .Select(i => new { i.Shelf, i.Row, i.Cabin }).ToList();
-        List<string> Distinct(IEnumerable<string?> v) => v.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!)
+        List<string> Distinct(IEnumerable<string?> v) => v.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x!.Trim())
             .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x, ShopLocation.PartOrder).ToList();
-        return (Distinct(all.Select(a => a.Shelf)), Distinct(all.Select(a => a.Row)), Distinct(all.Select(a => a.Cabin)));
+        var shelves = Distinct(layout.Select(x => x.Name).Concat(used.Select(u => u.Shelf)));
+        var key = shelf?.Trim();
+        if (string.IsNullOrEmpty(key))
+        {
+            // No shelf chosen yet: everything any shelf offers.
+            var maxRows = layout.Select(x => x.Rows).DefaultIfEmpty(0).Max();
+            var maxCabins = layout.Select(x => x.Cabins).DefaultIfEmpty(0).Max();
+            return (shelves,
+                Distinct(Enumerable.Range(1, maxRows).Select(n => n.ToString()).Concat(used.Select(u => u.Row))),
+                Distinct(Enumerable.Range(1, maxCabins).Select(n => n.ToString()).Concat(used.Select(u => u.Cabin))));
+        }
+        var def = layout.FirstOrDefault(x => string.Equals(x.Name, key, StringComparison.OrdinalIgnoreCase));
+        var onShelf = used.Where(u => string.Equals(u.Shelf?.Trim(), key, StringComparison.OrdinalIgnoreCase)).ToList();
+        return (shelves,
+            Distinct(Enumerable.Range(1, def?.Rows ?? 0).Select(n => n.ToString()).Concat(onShelf.Select(u => u.Row))),
+            Distinct(Enumerable.Range(1, def?.Cabins ?? 0).Select(n => n.ToString()).Concat(onShelf.Select(u => u.Cabin))));
+    }
+
+    // ---------------- Shop layout (shelves) ----------------
+    public List<ShopShelf> GetShopShelves(bool includeInactive = false)
+    {
+        using var db = _db.Create();
+        var list = db.ShopShelves.AsNoTracking().Where(x => includeInactive || x.IsActive).ToList();
+        return list.OrderBy(x => x.Name, ShopLocation.PartOrder).ToList();
+    }
+
+    private static void CheckLayout(int rows, int cabins)
+    {
+        if (rows is < 0 or > 50) throw new BusinessException("Rows must be between 0 and 50.");
+        if (cabins is < 0 or > 200) throw new BusinessException("Cabins per row must be between 0 and 200.");
+    }
+
+    /// <summary>
+    /// Adds or edits one shelf. Renaming a shelf also moves every item on it to the new name, so nothing is lost.
+    /// </summary>
+    public ShopShelf SaveShopShelf(Actor actor, ShopShelf input)
+    {
+        actor.Demand(Permission.ManageItems);
+        var name = ShopLocation.Clean(input.Name, "Shelf") ?? throw new BusinessException("Shelf name is required.");
+        CheckLayout(input.Rows, input.Cabins);
+        using var db = _db.Create();
+        if (db.ShopShelves.Any(x => x.Name == name && x.Id != input.Id)) throw new BusinessException($"Shelf {name} already exists.");
+        var now = _clock.Now;
+        ShopShelf shelf;
+        if (input.Id == 0)
+        {
+            shelf = new ShopShelf();
+            db.ShopShelves.Add(shelf);
+            Ledger.Audit(db, actor.UserId, "ShelfAdded", $"Shelf {name}: {input.Rows} rows, {input.Cabins} cabins per row", now);
+        }
+        else
+        {
+            shelf = db.ShopShelves.Find(input.Id) ?? throw new BusinessException("Shelf not found.");
+            if (!string.Equals(shelf.Name, name, StringComparison.Ordinal))
+            {
+                var old = shelf.Name;
+                var moved = db.Items.Where(i => i.Shelf == old).ToList();
+                foreach (var i in moved) i.Shelf = name;
+                Ledger.Audit(db, actor.UserId, "ShelfRenamed", $"Shelf {old} → {name} ({moved.Count} items moved)", now);
+            }
+        }
+        shelf.Name = name;
+        shelf.Rows = input.Rows;
+        shelf.Cabins = input.Cabins;
+        shelf.Notes = string.IsNullOrWhiteSpace(input.Notes) ? null : input.Notes.Trim();
+        shelf.IsActive = input.IsActive;
+        db.SaveChanges();
+        return shelf;
+    }
+
+    /// <summary>
+    /// Quick set-up: adds many shelves at once ("A-H", "1-10", "A, B, Oil rack") with the same rows and cabins.
+    /// Shelves that already exist are left as they are. Returns how many were added and which were skipped.
+    /// </summary>
+    public (int Added, List<string> Skipped) AddShopShelves(Actor actor, string names, int rows, int cabins)
+    {
+        actor.Demand(Permission.ManageItems);
+        CheckLayout(rows, cabins);
+        var list = ShopLocation.ParseNames(names);
+        if (list.Count == 0) throw new BusinessException("Type the shelf names, e.g. A-H or A, B, Oil rack.");
+        using var db = _db.Create();
+        var existing = db.ShopShelves.Select(x => x.Name).ToList().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var skipped = new List<string>();
+        int added = 0;
+        foreach (var n in list)
+        {
+            if (existing.Contains(n)) { skipped.Add(n); continue; }
+            db.ShopShelves.Add(new ShopShelf { Name = n, Rows = rows, Cabins = cabins, IsActive = true });
+            added++;
+        }
+        if (added > 0)
+            Ledger.Audit(db, actor.UserId, "ShelfAdded", $"{added} shelves ({names.Trim()}): {rows} rows, {cabins} cabins per row", _clock.Now);
+        db.SaveChanges();
+        return (added, skipped);
     }
 
     /// <summary>
@@ -146,11 +243,20 @@ public sealed class CatalogService
     {
         using var db = _db.Create();
         var items = db.Items.AsNoTracking().Where(i => i.IsActive).ToList();
-        return items.GroupBy(i => string.IsNullOrWhiteSpace(i.Shelf) ? "" : i.Shelf!.Trim(), StringComparer.OrdinalIgnoreCase)
-            .Select(g => new ShelfSummary(g.Key, g.Count(), g.Count(i => i.IsLowStock), g.Count(i => i.StockQty <= 0),
-                g.Sum(i => i.StockValue),
-                g.Select(i => i.Row).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase).Count()))
-            .OrderBy(s => s.Shelf, ShopLocation.PartOrder).ToList();
+        var layout = db.ShopShelves.AsNoTracking().Where(x => x.IsActive).ToList()
+            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+        var list = items.GroupBy(i => string.IsNullOrWhiteSpace(i.Shelf) ? "" : i.Shelf!.Trim(), StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                layout.TryGetValue(g.Key, out var def);
+                var usedRows = g.Select(i => i.Row).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
+                return new ShelfSummary(g.Key, g.Count(), g.Count(i => i.IsLowStock), g.Count(i => i.StockQty <= 0),
+                    g.Sum(i => i.StockValue), Math.Max(usedRows, def?.Rows ?? 0)) { LayoutId = def?.Id, Cabins = def?.Cabins ?? 0 };
+            }).ToList();
+        // Shelves of the layout with nothing on them yet still show, ready to be filled.
+        foreach (var def in layout.Values.Where(d => !list.Any(x => string.Equals(x.Shelf, d.Name, StringComparison.OrdinalIgnoreCase))))
+            list.Add(new ShelfSummary(def.Name, 0, 0, 0, 0, def.Rows) { LayoutId = def.Id, Cabins = def.Cabins });
+        return list.OrderBy(s => s.Shelf, ShopLocation.PartOrder).ToList();
     }
 
     /// <summary>Active items on one shelf (empty = items with no shelf), in row then cabin order.</summary>
@@ -432,6 +538,10 @@ public sealed class CatalogService
 public sealed record ShelfSummary(string Shelf, int Items, int LowStock, int OutOfStock, decimal StockValue, int Rows)
 {
     public bool IsUnplaced => Shelf.Length == 0;
+    /// <summary>The shelf in the shop layout (null = only typed on items, not set up).</summary>
+    public int? LayoutId { get; init; }
+    /// <summary>Cabins per row from the shop layout.</summary>
+    public int Cabins { get; init; }
     /// <summary>Replaces the title, e.g. "All shelves" for a filter entry.</summary>
     public string? Label { get; init; }
     public string Title => Label ?? (IsUnplaced ? "Not placed" : $"Shelf {Shelf}");

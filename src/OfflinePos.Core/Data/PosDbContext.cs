@@ -10,6 +10,7 @@ public class PosDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<Category> Categories => Set<Category>();
+    public DbSet<ShopShelf> ShopShelves => Set<ShopShelf>();
     public DbSet<Unit> Units => Set<Unit>();
     public DbSet<Item> Items => Set<Item>();
     public DbSet<Party> Parties => Set<Party>();
@@ -49,6 +50,13 @@ public class PosDbContext : DbContext
         {
             e.Property(x => x.Name).HasMaxLength(100).UseCollation("NOCASE");
             e.HasIndex(x => x.Name).IsUnique();
+        });
+
+        b.Entity<ShopShelf>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(20).UseCollation("NOCASE");
+            e.HasIndex(x => x.Name).IsUnique();
+            e.Property(x => x.Notes).HasMaxLength(200);
         });
 
         b.Entity<Unit>(e =>

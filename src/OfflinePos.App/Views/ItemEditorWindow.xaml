@@ -146,17 +146,19 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="SHELF" Style="{StaticResource Text.Label}" />
-                        <ComboBox x:Name="ShelfBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. A, B, Oil rack, Counter (max 20 letters)" TextBoxBase.TextChanged="Place_Changed" />
+                        <ComboBox x:Name="ShelfBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. A, B, Oil rack, Counter (max 20 letters)" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="ROW" Style="{StaticResource Text.Label}" />
-                        <ComboBox x:Name="RowBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. 1, 2, 3 (top to bottom)" TextBoxBase.TextChanged="Place_Changed" />
+                        <ComboBox x:Name="RowBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. 1, 2, 3 (top to bottom)" />
                     </StackPanel>
                     <StackPanel Grid.Column="4">
                         <TextBlock Text="CABIN / BOX" Style="{StaticResource Text.Label}" />
-                        <ComboBox x:Name="CabinBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. 12 (the drawer or box number)" TextBoxBase.TextChanged="Place_Changed" />
+                        <ComboBox x:Name="CabinBox" IsEditable="True" IsTextSearchEnabled="False" ToolTip="e.g. 12 (the drawer or box number)" />
                     </StackPanel>
                 </Grid>
+                <TextBlock x:Name="PlaceHint" Style="{StaticResource Text.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"
+                           Text="No shelves set up yet. Add them once in Items &amp; Stock → Shelves → Set up shelves, then pick them here. You can also type a new place." />
             </StackPanel>
         </Border>
 
