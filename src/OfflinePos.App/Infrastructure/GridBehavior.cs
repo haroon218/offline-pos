@@ -12,7 +12,7 @@ namespace OfflinePos.App.Infrastructure;
 /// - no column is narrower than its heading, so headings are never cut off
 ///   (the grid scrolls sideways instead when there is not enough room).
 /// </summary>
-public static class GridBehavior
+public static partial class GridBehavior
 {
     public static readonly DependencyProperty AutoTidyProperty =
         DependencyProperty.RegisterAttached("AutoTidy", typeof(bool), typeof(GridBehavior), new PropertyMetadata(false, OnAutoTidy));
@@ -28,6 +28,7 @@ public static class GridBehavior
     private static void OnAutoTidy(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not DataGrid g || e.NewValue is not true) return;
+        AttachLayout(g);
         g.Loaded += (_, _) => Schedule(g);
         // A grid on a hidden tab has no cells to judge yet: look again when the tab is shown.
         g.IsVisibleChanged += (_, ev) => { if (ev.NewValue is true) Schedule(g); };
@@ -79,6 +80,8 @@ public static class GridBehavior
                 if (col.Width.IsAbsolute && col.Width.Value < need) col.Width = new DataGridLength(need);
             }
         }
+        FitContent(g);
+        FitWidth(g);
     }
 
     /// <summary>True when the column shows its values on the right (numbers, amounts).</summary>

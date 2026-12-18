@@ -1,4 +1,4 @@
-<UserControl x:Class="OfflinePos.App.Views.PartiesView"
+<UserControl xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure" x:Class="OfflinePos.App.Views.PartiesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="32,28">
@@ -45,8 +45,8 @@
             <DataGrid.Columns>
                 <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Bold}" />
                 <DataGridTextColumn Header="PHONE" Binding="{Binding Phone}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="ADDRESS" Binding="{Binding Address}" Width="200" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn x:Name="LimitColumn" Header="CREDIT LIMIT" Binding="{Binding CreditLimit, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="ADDRESS" Binding="{Binding Address}" Width="200" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn x:Name="LimitColumn" inf:GridBehavior.Optional="True" Header="CREDIT LIMIT" Binding="{Binding CreditLimit, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Header="BALANCE" Width="130" SortMemberPath="Balance">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                         <TextBlock Text="{Binding Balance, StringFormat=N2}" Foreground="{Binding Balance, Converter={StaticResource SignToBrush}}"

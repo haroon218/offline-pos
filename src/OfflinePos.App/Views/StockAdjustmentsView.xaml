@@ -1,4 +1,4 @@
-<UserControl x:Class="OfflinePos.App.Views.StockAdjustmentsView"
+<UserControl xmlns:inf="clr-namespace:OfflinePos.App.Infrastructure" x:Class="OfflinePos.App.Views.StockAdjustmentsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <DockPanel Margin="32,28">
@@ -36,8 +36,8 @@
                 <DataGridTextColumn Header="REASON" Binding="{Binding Reason}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="QTY" Binding="{Binding A.QtyChange, StringFormat='+0.###;-0.###'}" Width="80" ElementStyle="{StaticResource Cell.RightBold}" />
                 <DataGridTextColumn x:Name="ValueColumn" Header="VALUE" Binding="{Binding A.ValueChange, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
-                <DataGridTextColumn Header="NOTES" Binding="{Binding A.Notes}" Width="180" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="USER" Binding="{Binding A.User.Username}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="NOTES" Binding="{Binding A.Notes}" Width="180" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="USER" Binding="{Binding A.User.Username}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

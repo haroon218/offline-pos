@@ -1488,3 +1488,7 @@ Press Set up shelves to add the shop's shelves, rows and cabins.	دکان کے �
 cabins	خانے
 Only an administrator or manager can set up shelves.	صرف ایڈمن یا مینیجر شیلف ترتیب دے سکتا ہے۔
 Only an administrator or manager can change shelves.	صرف ایڈمن یا مینیجر شیلف بدل سکتا ہے۔
+# Adjustable tables
+Show columns	کالم دکھائیں
+Fit columns to their contents	کالموں کو مواد کے مطابق کریں
+Reset columns	کالم پہلے جیسے کریں

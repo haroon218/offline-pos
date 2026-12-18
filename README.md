@@ -142,6 +142,13 @@ Each part is optional and at most 20 letters.
 
 Pages fit the screen by themselves: on small laptops (for example 1366 × 768 at 125 %) the menu shows icons only and pages zoom out a little; on big monitors they zoom in a little. If text looks too small or too big, choose a fixed size in **Settings → Screen size**.
 
+**Tables adjust themselves and can be adjusted:**
+- Each column grows to fit what it holds, so names, places and amounts are not cut off. Long item names wrap onto a second line.
+- On a small screen the less important columns (for example reorder level, average cost, minimum price, address, user) step aside so the table fits without sideways scrolling.
+- **Right-click any column heading** to show or hide columns, *Fit columns to their contents*, or *Reset columns*.
+  Drag a heading's edge to make a column wider. These choices are remembered on this computer.
+- Text that is still cut off with "…" shows in full when you hold the mouse over it.
+
 ## Receipt printer
 
 Receipts are printed exactly as long as the slip, with almost no blank paper above or below.

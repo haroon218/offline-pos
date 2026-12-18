@@ -71,7 +71,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Item.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <WrapPanel Margin="0,3,0,0">
                                     <Button Click="Place_Click" Cursor="Hand" Padding="0" Background="Transparent" BorderThickness="0" Focusable="False"
                                             ToolTip="Click to set or change where this item is kept">
@@ -92,7 +92,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="IN STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="IN STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Header="QTY" Width="80">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                         <TextBox x:Name="QtyBox" Text="{Binding QtyText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Cell.Edit}" inf:FocusBehavior.SelectAll="True"
@@ -112,7 +112,7 @@
                                  PreviewKeyDown="Cell_PreviewKeyDown" ToolTip="Change to update the item's selling price. Enter goes back to scanning." />
                     </DataTemplate></DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="MARGIN" Binding="{Binding MarginText}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="MARGIN" Binding="{Binding MarginText}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
                 <DataGridTemplateColumn Width="48">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                         <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" ToolTip="Remove line" Foreground="{StaticResource Brush.Danger}" Click="Remove_Click" />

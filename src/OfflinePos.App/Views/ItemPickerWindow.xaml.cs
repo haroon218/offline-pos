@@ -21,7 +21,7 @@ public partial class ItemPickerWindow : Window
         CategoryBox.ItemsSource = cats;
         CategoryBox.SelectedIndex = 0;
         SearchBox.Text = initialSearch ?? "";
-        if (!showStock) Grid.Columns[3].Visibility = Visibility.Collapsed;
+        if (!showStock) StockColumn.Visibility = Visibility.Collapsed;
         Apply();
         Loaded += (_, _) => { SearchBox.Focus(); SearchBox.CaretIndex = SearchBox.Text.Length; };
     }

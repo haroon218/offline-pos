@@ -260,6 +260,33 @@ public static class SmokeTest
             Errors.Add($"{what} is cut off: {r} in {w.ActualWidth:0}x{w.ActualHeight:0}");
     }
 
+    /// <summary>
+    /// Every table on the page fits its width (less important columns step aside on a small screen)
+    /// and no value in a fixed column is cut off: names, places and amounts are shown in full.
+    /// </summary>
+    private static void CheckTablesFit(Window w, string what)
+    {
+        w.UpdateLayout();
+        foreach (var g in Descendants<DataGrid>(w).Where(g => g.IsVisible && g.Items.Count > 0))
+        {
+            var sv = Ui.FindChild<ScrollViewer>(g);
+            var hidden = g.Columns.Where(c => c.Visibility != Visibility.Visible && c.Header is string).Select(c => (string)c.Header);
+            Line($"   {what} table {g.Name}: {g.ActualWidth:0} wide, sideways scroll {sv?.ScrollableWidth:0}, hidden: {string.Join(", ", hidden)}");
+            if (sv != null && sv.ScrollableWidth > 1) Errors.Add($"{what} table {g.Name} does not fit: scrolls sideways by {sv.ScrollableWidth:0}");
+            foreach (var col in g.Columns.Where(c => c.Visibility == Visibility.Visible && c.Width.IsAbsolute))
+                foreach (var item in g.Items.Cast<object>().Take(20))
+                {
+                    if (col.GetCellContent(item) is not FrameworkElement fe || !fe.IsVisible) continue;
+                    fe.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    if (fe.DesiredSize.Width > col.ActualWidth - 18 && fe.DesiredSize.Width < GridBehavior.MaxFitWidth - 22)
+                    {
+                        Errors.Add($"{what} column {col.Header} cuts off a value: needs {fe.DesiredSize.Width:0}, has {col.ActualWidth - 20:0}");
+                        break;
+                    }
+                }
+        }
+    }
+
     private static void ShowWindow(string name, Func<Window> make, Action<Window>? test = null) => Step(name, () =>
     {
         var w = make();
@@ -437,6 +464,7 @@ public static class SmokeTest
                             main.Navigate(key);
                             Pump(700);
                             Shot(sizeWin, $"{label} page {key}");
+                            CheckTablesFit(sizeWin, $"[{label} {key}]");
                         }
                         ShowWindow($"{label} dialog payment", () => new PaymentWindow(250, AppHost.Parties.GetParty(customerId), PayMode.Split));
                         // Dialogs as on a screen of this size (the CI screen itself is bigger than a small laptop).

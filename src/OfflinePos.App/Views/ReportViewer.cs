@@ -171,6 +171,8 @@ public sealed class ReportViewer : ContentControl
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto
         };
         _grids.Add(grid);
+        // Each report table remembers its own column choices (shown / hidden, widths).
+        Infrastructure.GridBehavior.SetLayoutKey(grid, "report/" + string.Join("|", s.Columns.Select(c => c.Header)));
         grid.SetValue(VirtualizingPanel.IsVirtualizingProperty, true);
         grid.PreviewMouseWheel += (sender, e) =>
         {

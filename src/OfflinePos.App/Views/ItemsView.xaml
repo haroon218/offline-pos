@@ -69,13 +69,13 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding Barcode}" Style="{StaticResource Text.Muted}" FontSize="11" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="120" ElementStyle="{StaticResource Cell.Left}" />
+                        <DataGridTextColumn inf:GridBehavior.Optional="True" Header="CATEGORY" Binding="{Binding Category.Name}" Width="120" ElementStyle="{StaticResource Cell.Left}" />
                         <DataGridTemplateColumn Header="LOCATION" Width="190" SortMemberPath="LocationText">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -115,10 +115,10 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="REORDER AT" Binding="{Binding ReorderLevel, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource Cell.Right}" />
-                        <DataGridTextColumn x:Name="CostColumn" Header="AVG COST" Binding="{Binding AverageCost, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
+                        <DataGridTextColumn inf:GridBehavior.Optional="True" Header="REORDER AT" Binding="{Binding ReorderLevel, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource Cell.Right}" />
+                        <DataGridTextColumn x:Name="CostColumn" inf:GridBehavior.Optional="True" Header="AVG COST" Binding="{Binding AverageCost, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />
-                        <DataGridTextColumn Header="MIN PRICE" Binding="{Binding MinimumSalePrice, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
+                        <DataGridTextColumn inf:GridBehavior.Optional="True" Header="MIN PRICE" Binding="{Binding MinimumSalePrice, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTemplateColumn Header="ACTIONS" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>

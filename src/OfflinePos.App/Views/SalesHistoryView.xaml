@@ -69,12 +69,12 @@
                     <DataGridTemplateColumn Header="INVOICE" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding InvoiceNo}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding InvoiceNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer.Name, TargetNullValue='Walk-in'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTextColumn Header="DISCOUNT" Binding="{Binding TotalDiscount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
+                    <DataGridTextColumn inf:GridBehavior.Optional="True" Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn inf:GridBehavior.Optional="True" Header="DISCOUNT" Binding="{Binding TotalDiscount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="PAID" Binding="{Binding PaidAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="CREDIT" Binding="{Binding CreditAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
-                    <DataGridTextColumn Header="RETURNED" Binding="{Binding ReturnedAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
+                    <DataGridTextColumn inf:GridBehavior.Optional="True" Header="RETURNED" Binding="{Binding ReturnedAmount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTemplateColumn Header="ACTIONS" Width="100">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
@@ -95,10 +95,10 @@
                     <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTemplateColumn Header="INVOICE" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding Sale.InvoiceNo, TargetNullValue='—'}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding Sale.InvoiceNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer.Name, TargetNullValue='Walk-in'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn inf:GridBehavior.Optional="True" Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
                     <DataGridTextColumn Header="REFUNDED" Binding="{Binding RefundAmount, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />
-                    <DataGridTextColumn Header="TO ACCOUNT" Binding="{Binding CreditAmount, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />
+                    <DataGridTextColumn inf:GridBehavior.Optional="True" Header="TO ACCOUNT" Binding="{Binding CreditAmount, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="REASON" Binding="{Binding Reason}" Width="160" ElementStyle="{StaticResource Cell.Left}" />
                 </DataGrid.Columns>
             </DataGrid>

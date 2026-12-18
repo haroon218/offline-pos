@@ -55,9 +55,9 @@
                 <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="150" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="CATEGORY" Binding="{Binding Category.Name}" Width="140" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
-                <DataGridTextColumn Header="FROM" Binding="{Binding Account.Name}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="FROM" Binding="{Binding Account.Name}" Width="110" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTextColumn Header="AMOUNT" Binding="{Binding Amount, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />
-                <DataGridTextColumn Header="USER" Binding="{Binding User.Username}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn inf:GridBehavior.Optional="True" Header="USER" Binding="{Binding User.Username}" Width="90" ElementStyle="{StaticResource Cell.Left}" />
                 <DataGridTemplateColumn Header="DELETE" Width="70">
                     <DataGridTemplateColumn.CellTemplate><DataTemplate>
                         <Button Style="{StaticResource Btn.Icon}" Content="&#xE74D;" ToolTip="Delete (today only, admin)" Foreground="{StaticResource Brush.Danger}"
