@@ -28,7 +28,6 @@ public partial class LoginWindow : Window
         try
         {
             var users = AppHost.Users.GetUsers();
-            if (users.Count == 1 && users[0].MustChangePassword) FirstRunHint.Visibility = Visibility.Visible;
             // Staff tap their name instead of typing it (like a till); the password is still required.
             var active = users.Where(u => u.IsActive).OrderBy(u => u.FullName).ToList();
             if (active.Count is >= 2 and <= 8)

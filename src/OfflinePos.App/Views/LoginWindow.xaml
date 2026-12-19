@@ -139,10 +139,6 @@
                             <TextBlock Text="&#xE72A;" Style="{StaticResource Text.Icon}" FontSize="13" Margin="10,0,0,0" />
                         </StackPanel>
                     </Button>
-                    <Border x:Name="FirstRunHint" Background="{StaticResource Brush.InfoSoft}" CornerRadius="8" Padding="12,9" Margin="0,14,0,0" Visibility="Collapsed">
-                        <TextBlock Foreground="{StaticResource Brush.Info}" FontSize="12" TextWrapping="Wrap"
-                                   Text="First time? Sign in with username admin and password admin, then choose your own password." />
-                    </Border>
 
                     <DockPanel Margin="0,18,0,0" LastChildFill="False">
                         <Button x:Name="LanguageButton" Style="{StaticResource Btn.Ghost}" DockPanel.Dock="Left" Click="Language_Click" Margin="-10,0,0,0" ToolTip="Change language / زبان تبدیل کریں">

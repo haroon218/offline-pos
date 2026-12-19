@@ -130,7 +130,7 @@ public static class SmokeTest
                     Pump(400);
                     Shot(login, "login");
                     login.UsernameBox.Text = "admin";
-                    login.PasswordBox.Password = "admin";
+                    login.PasswordBox.Password = Core.Data.Database.DefaultAdminPassword;
                     Post(() => login.SignInButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
                     break;
                 case 1 when Find<ChangePasswordWindow>() is { } cp:
@@ -535,6 +535,29 @@ public static class SmokeTest
                 Pump(400);
                 if (main.Current is PosViewModel pos2 && !pos2.ShiftOpen) Errors.Add("[other shift] POS still blocked after take over");
             }, 600);
+
+            // Scrolling follows the wheel: a small touchpad movement scrolls a little, a full notch 48 px.
+            Step("wheel scroll is gentle", () =>
+            {
+                MainViewModel.Instance!.Navigate("items");
+                Pump(800);
+                var grid = Descendants<DataGrid>(Application.Current.MainWindow).FirstOrDefault(g => g.IsVisible && g.Items.Count > 0);
+                var sv = grid == null ? null : Ui.FindChild<ScrollViewer>(grid);
+                if (sv == null || sv.ScrollableHeight < 100) { Line("   (no list long enough to scroll)"); return; }
+                sv.ScrollToTop();
+                Pump(200);
+                void Wheel(int delta) => sv.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(System.Windows.Input.Mouse.PrimaryDevice, Environment.TickCount, delta) { RoutedEvent = UIElement.MouseWheelEvent });
+                Wheel(-15); // a touchpad step
+                Pump(150);
+                var small = sv.VerticalOffset;
+                Wheel(-120); // one wheel notch
+                Pump(150);
+                var notch = sv.VerticalOffset - small;
+                Line($"   touchpad step scrolled {small:0.#} px, one notch {notch:0.#} px");
+                if (small > 12) Errors.Add($"[wheel] a small touchpad movement scrolled {small:0} px");
+                if (Math.Abs(notch - WheelScroll.PixelsPerNotch) > 2) Errors.Add($"[wheel] one notch scrolled {notch:0} px, expected {WheelScroll.PixelsPerNotch}");
+                sv.ScrollToTop();
+            });
 
             // A cashier opens Expenses: can add an expense (from cash), cannot add categories.
             Step("cashier expenses page", () =>

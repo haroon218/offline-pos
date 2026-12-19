@@ -61,7 +61,7 @@ public sealed class TestShop : IDisposable
         Backup = new BackupService(Db, Settings, Clock);
         Import = new ImportService(Db, Catalog, Parties);
 
-        var admin = Users.Login("admin", "admin")!;
+        var admin = Users.Login("admin", Database.DefaultAdminPassword)!;
         Admin = new Actor(admin.Id, Role.Admin, "admin");
         var cashierUser = Users.SaveUser(Admin, new User { Username = "cashier", FullName = "Cashier One", Role = Role.Cashier, IsActive = true }, "1234");
         Cashier = new Actor(cashierUser.Id, Role.Cashier, "cashier");

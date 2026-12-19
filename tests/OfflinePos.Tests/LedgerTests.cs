@@ -1,3 +1,4 @@
+using OfflinePos.Core.Data;
 using OfflinePos.Core.Common;
 using OfflinePos.Core.Domain;
 using OfflinePos.Core.Reports;
@@ -646,8 +647,9 @@ public class AdminTests
     {
         using var s = new TestShop();
         Assert.Null(s.Users.Login("admin", "wrong"));
-        Assert.True(s.Users.Login("admin", "admin")!.MustChangePassword);
-        s.Users.ChangeOwnPassword(s.Admin.UserId, "admin", "s3cret");
+        Assert.True(s.Users.Login("admin", Database.DefaultAdminPassword)!.MustChangePassword);
+        Assert.Null(s.Users.Login("admin", "admin")); // the old well-known password no longer works on a new shop
+        s.Users.ChangeOwnPassword(s.Admin.UserId, Database.DefaultAdminPassword, "s3cret");
         Assert.False(s.Users.Login("admin", "s3cret")!.MustChangePassword);
         Assert.Throws<BusinessException>(() => s.Users.SaveUser(s.Admin, new User { Id = s.Admin.UserId, Username = "admin", FullName = "A", Role = Role.Cashier, IsActive = true }, null));
         Assert.Throws<BusinessException>(() => s.Users.SaveUser(s.Cashier, new User { Username = "x1x", FullName = "X", Role = Role.Admin }, "1234"));

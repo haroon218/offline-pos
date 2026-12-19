@@ -10,6 +10,12 @@ namespace OfflinePos.Core.Data;
 /// <summary>Owns the SQLite file. Creates short-lived contexts for each unit of work.</summary>
 public sealed class Database
 {
+    /// <summary>
+    /// Password of the first "admin" user of a new shop. It is not shown anywhere in the program;
+    /// at the first sign-in the owner is asked to choose their own.
+    /// </summary>
+    public const string DefaultAdminPassword = "Asdzxc@123";
+
     public string FilePath { get; }
     public string ConnectionString { get; }
     private readonly DbContextOptions<PosDbContext> _options;
@@ -116,7 +122,7 @@ public sealed class Database
         }
         if (!db.Users.Any())
         {
-            var (hash, salt) = PasswordHasher.Hash("admin");
+            var (hash, salt) = PasswordHasher.Hash(DefaultAdminPassword);
             db.Users.Add(new User
             {
                 Username = "admin", FullName = "Administrator", Role = Role.Admin,

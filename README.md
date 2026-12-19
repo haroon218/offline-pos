@@ -190,7 +190,7 @@ or to a folder you choose in Settings. Error logs are in `%LOCALAPPDATA%\Offline
 
 ## First run
 
-1. Sign in with **admin / admin**. You will be asked to set a new password.
+1. Sign in as **admin** with the initial password (`Database.DefaultAdminPassword` in the code; it is not shown on screen). You will be asked to set a new password.
 2. **Settings.** Enter the shop name, address, phone, currency and receipt footer. Choose the receipt and label printers, then print a test receipt.
    Set an extra backup folder on a USB drive or second disk.
 3. **Items & Stock → Categories and Units.** Add your categories and any extra units.

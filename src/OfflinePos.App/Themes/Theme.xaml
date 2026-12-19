@@ -910,6 +910,7 @@
         <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
         <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
         <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
         <Setter Property="RowHeaderWidth" Value="0" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
@@ -917,6 +918,10 @@
     </Style>
 
     <!-- ============ Lists ============ -->
+    <!-- Lists of cards and lines scroll smoothly by pixels, not by whole items (see WheelScroll). -->
+    <Style TargetType="ListBox">
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+    </Style>
     <Style x:Key="ListItem.Card" TargetType="ListBoxItem">
         <Setter Property="Padding" Value="12,9" />
         <Setter Property="Margin" Value="0,1" />

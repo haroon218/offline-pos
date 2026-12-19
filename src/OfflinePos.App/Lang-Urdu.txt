@@ -208,7 +208,6 @@ Sign in to continue	جاری رکھنے کے لیے سائن ان کریں
 Enter your username	اپنا یوزر نیم لکھیں
 PASSWORD	پاس ورڈ
 Sign in	سائن ان
-First time? Sign in with username admin and password admin, then set a new password.	پہلی بار؟ یوزر نیم admin اور پاس ورڈ admin سے سائن ان کریں، پھر نیا پاس ورڈ رکھیں۔
 Refresh	تازہ کریں
 New sale	نئی فروخت
 Here is how your shop is doing today.	آج آپ کی دکان کی کارکردگی۔
@@ -1322,7 +1321,6 @@ Automatic (fits the screen)	خودکار (اسکرین کے مطابق)
 Automatic makes everything fit small laptop screens and a little bigger on large monitors. Choose a size if text looks too small or too big.	خودکار سیٹنگ چھوٹی لیپ ٹاپ اسکرین پر سب کچھ پورا دکھاتی ہے اور بڑی اسکرین پر تھوڑا بڑا۔ اگر تحریر بہت چھوٹی یا بڑی لگے تو سائز منتخب کریں۔
 Sign in to start your day	دن شروع کرنے کے لیے سائن ان کریں
 WHO IS SIGNING IN?	کون سائن ان کر رہا ہے؟
-First time? Sign in with username admin and password admin, then choose your own password.	پہلی بار؟ یوزر نیم admin اور پاس ورڈ admin سے سائن ان کریں، پھر اپنا پاس ورڈ منتخب کریں۔
 Data folder:	ڈیٹا فولڈر:
 Open the till	کاؤنٹر کھولیں
 From a customer	گاہک سے
