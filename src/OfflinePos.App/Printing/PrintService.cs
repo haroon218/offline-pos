@@ -309,6 +309,11 @@ public static partial class PrintService
         double w = wMm * MmToDip, h = hMm * MmToDip;
         if (!string.IsNullOrWhiteSpace(labelPrinter))
         {
+            // Never fall back to the Windows default printer (often the receipt printer) without saying so.
+            if (!InstalledPrinters().Contains(labelPrinter))
+                throw new BusinessException($"The label printer \"{labelPrinter}\" is not installed on this computer. Choose the barcode printer again in Settings → Printers.");
+            if (labelPrinter == s.Setting(SettingKeys.ReceiptPrinter))
+                throw new BusinessException("The label printer is set to the receipt printer. Choose the barcode (label) printer in Settings → Printers.");
             doc.DocumentPaginator.PageSize = new Size(w, h);
             foreach (var item in labels)
             {

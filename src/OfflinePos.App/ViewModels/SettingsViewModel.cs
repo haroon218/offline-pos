@@ -136,6 +136,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
             if (string.IsNullOrWhiteSpace(ShopName)) throw new BusinessException("Shop name is required.");
             if (!int.TryParse(LabelWidth, out var lw) || lw < 20 || lw > 120) throw new BusinessException("Label width must be between 20 and 120 mm.");
             if (!int.TryParse(LabelHeight, out var lh) || lh < 10 || lh > 100) throw new BusinessException("Label height must be between 10 and 100 mm.");
+            // Barcode stickers on the receipt roll: almost always a wrong pick in the list.
+            if (LabelPrinter is { } lp && lp != NoPrinter && lp == ReceiptPrinter)
+                throw new BusinessException("The label printer is the same as the receipt printer, so barcode stickers would print on the receipt roll. Choose the barcode (label) printer under LABEL PRINTER.");
             foreach (var folder in new[] { BackupFolder, ExtraBackupFolder }.Where(f => !string.IsNullOrWhiteSpace(f)))
                 if (!Path.IsPathRooted(folder)) throw new BusinessException($"\"{folder}\" is not a full folder path (for example D:\\POS Backups).");
             if (LogoMode == LogoCustom && !File.Exists(Branding.CustomLogoFile))

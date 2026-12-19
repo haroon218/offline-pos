@@ -1495,3 +1495,7 @@ Tea, transport and other small costs paid from the cash drawer. You see the ones
 Paid now from the cash drawer. It is taken off the expected cash of your shift and shown in Profit & Loss.	ابھی کیش دراز سے ادا کیا گیا۔ یہ آپ کی شفٹ کی متوقع نقدی سے کم ہو گا اور نفع و نقصان میں نظر آئے گا۔
 There is not enough cash in the drawer for {0}.	دراز میں {0} کے لیے کافی نقدی نہیں ہے۔
 A cashier can pay expenses from the cash drawer only.	کیشیئر اخراجات صرف کیش دراز سے ادا کر سکتا ہے۔
+# Label printer checks
+The label printer is the same as the receipt printer, so barcode stickers would print on the receipt roll. Choose the barcode (label) printer under LABEL PRINTER.	لیبل پرنٹر اور رسید پرنٹر ایک ہی ہیں، اس لیے بارکوڈ اسٹیکر رسید کے رول پر چھپیں گے۔ LABEL PRINTER میں بارکوڈ (لیبل) پرنٹر منتخب کریں۔
+The label printer "{0}" is not installed on this computer. Choose the barcode printer again in Settings → Printers.	لیبل پرنٹر "{0}" اس کمپیوٹر پر انسٹال نہیں ہے۔ سیٹنگز ← پرنٹرز میں بارکوڈ پرنٹر دوبارہ منتخب کریں۔
+The label printer is set to the receipt printer. Choose the barcode (label) printer in Settings → Printers.	لیبل پرنٹر میں رسید والا پرنٹر لگا ہوا ہے۔ سیٹنگز ← پرنٹرز میں بارکوڈ (لیبل) پرنٹر منتخب کریں۔
