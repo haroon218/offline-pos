@@ -317,7 +317,9 @@ public static partial class PrintService
                 AddPage(doc, page);
             }
             var ldlg = ChoosePrinter(labelPrinter, null);
-            ldlg?.PrintDocument(doc.DocumentPaginator, "Barcode labels");
+            if (ldlg == null) return;
+            UseLabelSize(ldlg, w, h);
+            ldlg.PrintDocument(doc.DocumentPaginator, "Barcode labels");
             return;
         }
 
@@ -342,6 +344,27 @@ public static partial class PrintService
         // Sticker sheets always go through the printer choice: they are printed on whichever printer has the sheets loaded.
         var dlg = ChoosePrinter(AppHost.Session.Setting(SettingKeys.A4Printer), true);
         dlg?.PrintDocument(doc.DocumentPaginator, "Barcode labels");
+    }
+
+    /// <summary>
+    /// Tells the label printer the page is exactly one sticker. Without this the driver uses its own default
+    /// page (often 4 × 6 inch) and one barcode runs over two or more stickers.
+    /// </summary>
+    private static void UseLabelSize(PrintDialog dlg, double w, double h)
+    {
+        try
+        {
+            dlg.PrintTicket.PageMediaSize = new PageMediaSize(w, h);
+            dlg.PrintTicket.PageOrientation = PageOrientation.Portrait;
+            dlg.PrintTicket.PageBorderless = PageBorderless.Borderless;
+            var merged = dlg.PrintQueue.MergeAndValidatePrintTicket(dlg.PrintQueue.UserPrintTicket, dlg.PrintTicket);
+            dlg.PrintTicket = merged.ValidatedPrintTicket;
+            var got = dlg.PrintTicket.PageMediaSize;
+            if (got?.Width is double gw && got.Height is double gh && (Math.Abs(gw - w) > 4 || Math.Abs(gh - h) > 4))
+                Ui.LogError(new InvalidOperationException(
+                    $"Label printer kept its page size {gw / MmToDip:0} × {gh / MmToDip:0} mm instead of {w / MmToDip:0} × {h / MmToDip:0} mm. Add this sticker size in the printer's Printing preferences."));
+        }
+        catch (Exception ex) { Ui.LogError(ex); }
     }
 
     private static void AddPage(FixedDocument doc, FixedPage page)
