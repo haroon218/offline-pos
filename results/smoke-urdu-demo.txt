@@ -1,0 +1,466 @@
+Smoke test 2026-12-19 08:19:46  culture=en-US  os=Microsoft Windows NT 10.0.26100.0  data=C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-55c85953
+STEP login window shown
+STEP forced change-password window shown
+STEP main window shown
+   language=ur strings=1491 rtl=RightToLeft
+PASS language
+   demo sale skipped: Not enough stock for "Clutch Cable". Available: 0, required: 3.
+   demo sale skipped: Not enough stock for "Side Mirror". Available: 3, required: 4.
+   demo sale skipped: Credit limit exceeded for Zahid Mechanic. Limit: 15,000.00, current balance: 8,025.00, this bill on credit: 9,250.00.
+   demo sale skipped: Not enough stock for "Clutch Cable". Available: 0, required: 1.
+   demo data: 30 items, 173 sales, 12 skipped
+   demo seed took 3.4s
+PASS demo data
+PASS seed data
+PASS page dashboard
+PASS page pos
+PASS page sales
+PASS page items
+PASS page purchases
+PASS page adjust
+PASS page customers
+PASS page suppliers
+PASS page expenses
+PASS page accounts
+PASS page shift
+PASS page reports
+PASS page users
+PASS page settings
+PASS page dashboard (again)
+PASS page pos (again)
+PASS page sales (again)
+PASS page items (again)
+PASS page purchases (again)
+PASS page adjust (again)
+PASS page customers (again)
+PASS page suppliers (again)
+PASS page expenses (again)
+PASS page accounts (again)
+PASS page shift (again)
+PASS page reports (again)
+PASS page users (again)
+PASS page settings (again)
+PASS pos with bill
+   pos search: 1 results, badges shown: Shelf A · Row 2 · Cabin 7
+   bill line place: Shelf A · Row 2 · Cabin 7
+PASS pos search shows item place
+   shelves: Shelf A=5, Shelf B=4, Shelf C=4, Shelf D=4, Shelf E=3, Shelf F=4, Shelf G=3, Shelf H=2, Shelf I=0, Not placed=3; on selected: 5
+PASS items shelves tab
+   small: window 1093x614 compact=True zoom=0.87
+   [small items] table : 1091 wide, sideways scroll 0, hidden: اوسط لاگت, کم از کم قیمت
+   [small sales] table : 1091 wide, sideways scroll 0, hidden: واپس شدہ
+   [small purchases] table : 1091 wide, sideways scroll 0, hidden: 
+   [small customers] table : 1091 wide, sideways scroll 0, hidden: 
+   [small shift] table : 671 wide, sideways scroll 0, hidden: 
+   [small settings] table : 480 wide, sideways scroll 0, hidden: 
+PASS small dialog payment
+PASS small report SalesRegister
+PASS small report StockSummary
+PASS small report ItemSales
+PASS small report PurchaseRegister
+PASS small report Shifts
+PASS small dialog purchase entry
+PASS small dialog purchase detail
+PASS small dialog supplier return
+PASS small dialog sale detail
+PASS small dialog return without invoice
+PASS small dialog item editor
+PASS small dialog payment credit
+PASS screen small
+   large: window 1386x788 compact=False zoom=1.00
+   [large items] table : 1070 wide, sideways scroll 0, hidden: اوسط لاگت, کم از کم قیمت
+   [large sales] table : 1070 wide, sideways scroll 0, hidden: رعایت, واپس شدہ
+   [large purchases] table : 1070 wide, sideways scroll 0, hidden: 
+   [large customers] table : 1070 wide, sideways scroll 0, hidden: 
+   [large shift] table : 650 wide, sideways scroll 0, hidden: ابتدائی
+   [large settings] table : 470 wide, sideways scroll 0, hidden: 
+PASS large dialog payment
+PASS large report SalesRegister
+PASS large report StockSummary
+PASS large report ItemSales
+PASS large report PurchaseRegister
+PASS large report Shifts
+PASS large dialog purchase entry
+PASS large dialog purchase detail
+PASS large dialog supplier return
+PASS large dialog sale detail
+PASS large dialog return without invoice
+PASS large dialog item editor
+PASS large dialog payment credit
+PASS screen large
+PASS screen normal
+PASS shift of another user
+   touchpad step scrolled 6 px, one notch 48 px
+PASS wheel scroll is gentle
+PASS cashier expenses page
+PASS sales page returns tab
+PASS reports page run every report
+   layout: A, B, C, D, E, F, G, H, I, Oil rack, S1, S2, S3
+   item form shelves: 13
+   S2 rows: 1,2,3  cabins: 1,2,3,4
+PASS shelf setup fills the drop-downs
+PASS dialog item editor (new)
+PASS dialog item editor (edit)
+PASS dialog item picker
+PASS dialog item picker place
+PASS dialog party picker
+PASS dialog party editor customer
+PASS dialog party editor supplier
+PASS dialog payment
+PASS dialog payment walk-in
+PASS dialog payment online
+PASS dialog payment split
+PASS dialog payment credit
+PASS dialog supplier return
+PASS dialog label print
+PASS dialog stock adjustment
+PASS dialog purchase entry
+   purchase line before: Not placed
+   purchase line after: Shelf C · Row 1 · Cabin 3  changed=True
+   before save: paid=50 total=Rs 50.00 credit=0.00
+   item after save: Shelf C · Row 1 · Cabin 3  purchase=6
+   dialog: Question: Purchase saved: PUR-000006 saved. 1 item(s), total Rs 50.00.
+
+Print the put-away list to show where each item goes on the shelves.
+PASS purchase gives a place
+   purchase keyboard: lines=2 first=51×120 second=5
+PASS purchase entry keyboard
+PASS dialog purchase detail
+PASS dialog sale detail
+PASS dialog return without invoice
+PASS dialog change password
+PASS report window Daily Report
+PASS report print layout Daily Report
+PASS report excel Daily Report
+PASS report window Profit & Loss
+PASS report print layout Profit & Loss
+PASS report excel Profit & Loss
+PASS report window Sales Register
+PASS report print layout Sales Register
+PASS report excel Sales Register
+PASS report window Item-wise Sales & Profit
+PASS report print layout Item-wise Sales & Profit
+PASS report excel Item-wise Sales & Profit
+PASS report window Category-wise Sales & Profit
+PASS report print layout Category-wise Sales & Profit
+PASS report excel Category-wise Sales & Profit
+PASS report window Sales Returns
+PASS report print layout Sales Returns
+PASS report excel Sales Returns
+PASS report window Sales by User
+PASS report print layout Sales by User
+PASS report excel Sales by User
+PASS report window Stock Summary (Opening/Closing)
+PASS report print layout Stock Summary (Opening/Closing)
+PASS report excel Stock Summary (Opening/Closing)
+PASS report window Current Stock & Valuation
+PASS report print layout Current Stock & Valuation
+PASS report excel Current Stock & Valuation
+PASS report window Low Stock / Reorder
+PASS report print layout Low Stock / Reorder
+PASS report excel Low Stock / Reorder
+PASS report window Item Stock Ledger
+PASS report print layout Item Stock Ledger
+PASS report excel Item Stock Ledger
+PASS report window Dead Stock
+PASS report print layout Dead Stock
+PASS report excel Dead Stock
+PASS report window Shelf Count Sheet
+PASS report print layout Shelf Count Sheet
+PASS report excel Shelf Count Sheet
+PASS report window Stock Adjustments
+PASS report print layout Stock Adjustments
+PASS report excel Stock Adjustments
+PASS report window Purchase Register
+PASS report print layout Purchase Register
+PASS report excel Purchase Register
+PASS report window Purchase Returns
+PASS report print layout Purchase Returns
+PASS report excel Purchase Returns
+PASS report window Expense Report
+PASS report print layout Expense Report
+PASS report excel Expense Report
+PASS report window Cash / Bank Book
+PASS report print layout Cash / Bank Book
+PASS report excel Cash / Bank Book
+PASS report window Customer Receivables
+PASS report print layout Customer Receivables
+PASS report excel Customer Receivables
+PASS report window Supplier Payables
+PASS report print layout Supplier Payables
+PASS report excel Supplier Payables
+PASS report window Customer / Supplier Ledger
+PASS report print layout Customer / Supplier Ledger
+PASS report excel Customer / Supplier Ledger
+PASS report window Shift Report
+PASS report print layout Shift Report
+PASS report excel Shift Report
+PASS report window Audit Log
+PASS report print layout Audit Log
+PASS report excel Audit Log
+PASS dialog receipt preview
+PASS receipt image
+PASS a4 invoice image
+PASS report print image
+PASS payment and return documents
+PASS dialog payment receipt
+PASS dialog return receipt
+PASS dialog purchase print
+PASS dialog customer statement with links
+PASS slip images
+PASS thermal content fits 80 mm and 58 mm
+PASS pdf files
+PASS dialog import
+PASS scan receipt finds invoice
+PASS receipt layout 80mm
+PASS receipt layout 58mm
+PASS label layout
+PASS integrity check
+PASS backup
+PASS sign out and in again
+
+ENGLISH TEXT LEFT: 241
+   EN|    1 box × 145.00
+   EN|    10 box × 105.00
+   EN| 0 lines · 0 qty
+   EN| 0 pcs
+   EN| 05-Dec 09:00
+   EN| 05-Dec 18:00
+   EN| 06-Dec 09:00
+   EN| 06-Dec 18:00
+   EN| 07-Dec 09:00
+   EN| 07-Dec 18:00
+   EN| 07-Dec-26 09:00 AM
+   EN| 08-Dec 09:00
+   EN| 08-Dec 18:00
+   EN| 09 Nov 2026 – 19 Dec 2026
+   EN| 09-Dec 09:00
+   EN| 09-Dec 18:00
+   EN| 1 box
+   EN| 1 lines · 1 qty
+   EN| 1. Spark Plug (Champion)
+   EN| 10-Dec 09:00
+   EN| 10-Dec 18:00
+   EN| 103 pcs
+   EN| 1090 ltr
+   EN| 12 Dec 2026 – 19 Dec 2026
+   EN| 12-Dec 09:00
+   EN| 12-Dec 18:00
+   EN| 12-Dec-26 09:00
+   EN| 12-Dec-26 09:37
+   EN| 12-Dec-26 11:10
+   EN| 12-Dec-26 11:58
+   EN| 12-Dec-26 12:46
+   EN| 12-Dec-26 13:24
+   EN| 12-Dec-26 13:54
+   EN| 12-Dec-26 14:45
+   EN| 12-Dec-26 15:31
+   EN| 12-Dec-26 16:17
+   EN| 12-Dec-26 16:53
+   EN| 12-Dec-26 18:00
+   EN| 120.00 / pcs  ·  stock 200  ·  Nuts, Bolts & Hardware
+   EN| 13-Dec 09:00
+   EN| 13-Dec 18:00
+   EN| 13-Dec-26 09:00
+   EN| 13-Dec-26 09:50
+   EN| 13-Dec-26 10:24
+   EN| 13-Dec-26 11:17
+   EN| 13-Dec-26 12:14
+   EN| 13-Dec-26 13:11
+   EN| 13-Dec-26 13:57
+   EN| 13-Dec-26 14:54
+   EN| 13-Dec-26 16:03
+   EN| 13-Dec-26 17:30
+   EN| 13-Dec-26 18:00
+   EN| 14-Dec 09:00
+   EN| 14-Dec 18:00
+   EN| 14-Dec-26
+   EN| 14-Dec-26 09:00
+   EN| 14-Dec-26 09:00 AM
+   EN| 14-Dec-26 18:00
+   EN| 15-Dec 09:00
+   EN| 15-Dec 18:00
+   EN| 15-Dec-26 09:00
+   EN| 15-Dec-26 17:30
+   EN| 15-Dec-26 18:00
+   EN| 16-Dec 09:00
+   EN| 16-Dec 18:00
+   EN| 16-Dec-26 09:00
+   EN| 16-Dec-26 17:30
+   EN| 16-Dec-26 18:00
+   EN| 17 pcs
+   EN| 17-Dec 09:00
+   EN| 17-Dec 18:00
+   EN| 17-Dec-26
+   EN| 17-Dec-26 09:00
+   EN| 17-Dec-26 18:00
+   EN| 179 pcs
+   EN| 19 Dec 2026 08:22
+   EN| 19 set
+   EN| 19-Dec 08:19
+   EN| 19-Dec 08:21
+   EN| 19-Dec-2026
+   EN| 19-Dec-26
+   EN| 19-Dec-26 08:19
+   EN| 19-Dec-26 08:19 AM
+   EN| 19-Dec-26 08:21
+   EN| 19-Dec-26 08:22
+   EN| 19-Dec-26 08:23
+   EN| 19-Nov-26
+   EN| 2 box
+   EN| 2 lines · 3 qty
+   EN| 2,650.00 / pcs  ·  stock 12  ·  Bearings & Seals
+   EN| 2. Fuse Set 15A
+   EN| 23-Nov-26 09:00 AM
+   EN| 24 pcs
+   EN| 25 pcs
+   EN| 254.5 ltr
+   EN| 26 pcs
+   EN| 266 pcs
+   EN| 28 box
+   EN| 30-Nov-26 09:00 AM
+   EN| 32 items shown · 3 low on stock
+   EN| 37 set
+   EN| 393.5 m
+   EN| 5 items shown · 3 low on stock
+   EN| 56 set
+   EN| 650.00 / ltr  ·  stock 35.5  ·  Oils & Lubricants
+   EN| 8 pcs
+   EN| 92 pcs
+   EN| Air Filter (Fiat 640)
+   EN| Al-Faisal Oil Traders
+   EN| Ali Autos Workshop
+   EN| Alternator (Fiat 480)
+   EN| Battery Cable (per metre)
+   EN| Bearing 6205
+   EN| Bearing 6306
+   EN| Bearings & Seals
+   EN| Belts & Hoses
+   EN| Bilal Counter
+   EN| Bill put on hold. Use Recall to bring it back.
+   EN| Body & Accessories
+   EN| Box
+   EN| Brake & Clutch
+   EN| Brake Shoe Set
+   EN| C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-55c85953\import-sample.xlsx
+   EN| CH Aslam Autos
+   EN| Chaudhry Farms
+   EN| Clutch Cable
+   EN| Clutch Plate 11 inch (MF-240)
+   EN| Clutch Release Bearing (MF-375)
+   EN| Coolant (loose)
+   EN| Cylinder Liner (MF-385)
+   EN| Data folder: C:\Users\runneradmin\AppData\Local\Temp\OfflinePOS-smoke-55c85953
+   EN| Diesel Filter Element
+   EN| Diesel Pipe Banjo Bolt
+   EN| Electrical
+   EN| Electricity bill
+   EN| Engine Gasket Kit (Fiat 480)
+   EN| Engine Oil 20W-50 (loose)
+   EN| Engine Parts
+   EN| English
+   EN| Fan Belt (MF-240)
+   EN| Filters
+   EN| Fuse Set 15A
+   EN| GT Road
+   EN| Gear Oil 90 (loose)
+   EN| Grain Market
+   EN| Grease (loose)
+   EN| Haji Akram (Farmer)
+   EN| Headlight Bulb 12V
+   EN| Hydraulic Filter (New Holland)
+   EN| Hydraulic Oil (loose)
+   EN| Hydraulic Pipe 1/2 inch (per metre)
+   EN| Lahore Spare Parts House
+   EN| Loader rickshaw for parts
+   EN| Login
+   EN| Main Bazar, Tractor Market
+   EN| Malik Tractor Workshop
+   EN| Nuts, Bolts & Hardware
+   EN| Oil Filter (MF-240)
+   EN| Oil Seal Kit Rear Axle
+   EN| Oils & Lubricants
+   EN| Opening stock 2.5 must be a whole number for unit pcs
+   EN| PUR-000005  ·  Lahore Spare Parts House
+   EN| PasswordChanged
+   EN| Piston Ring Set (MF-240)
+   EN| Pressure Plate Assembly (MF-240)
+   EN| Punjab Tractor Parts Wholesale
+   EN| Quick range…
+   EN| Radiator Hose Upper
+   EN| Rana Agro Services
+   EN| Rs 0.00
+   EN| Rs 1,050.00
+   EN| Rs 120.00
+   EN| Rs 140,595.00
+   EN| Rs 145.00
+   EN| Rs 146,575.00
+   EN| Rs 150.00
+   EN| Rs 16,646.67
+   EN| Rs 2,501,010.00
+   EN| Rs 2,746,210.00
+   EN| Rs 250.00
+   EN| Rs 3,732,930.00
+   EN| Rs 317,625.00
+   EN| Rs 35,680.00
+   EN| Rs 370.00
+   EN| Rs 380.00
+   EN| Rs 394,805.00
+   EN| Rs 4,332,856.67
+   EN| Rs 458,220.00
+   EN| Rs 50.00
+   EN| Rs 73,791.67   18.7%
+   EN| Rs 87,300.00
+   EN| Rs 955,305.00
+   EN| Rupees One Hundred Forty Five Only
+   EN| Rupees One Hundred Twenty Only
+   EN| Sale price is missing
+   EN| Saturday, 12 December 2026
+   EN| Saturday, 19 Dec 2026  08:19 AM  ·  Ali Autos Workshop  ·  by Administrator
+   EN| Saturday, 19 December 2026
+   EN| Self Starter Motor (MF-240)
+   EN| Shift #20: expected 341,060.00, counted 341,060.00, diff 0.00
+   EN| Shift #21: expected 375,250.00, counted 375,250.00, diff 0.00
+   EN| Shift #22: expected 73,430.00, counted 73,430.00, diff 0.00
+   EN| Shift #23: expected 154,650.00, counted 154,650.00, diff 0.00
+   EN| Shift #24: expected 193,025.00, counted 193,025.00, diff 0.00
+   EN| Shift #25: expected 261,195.00, counted 261,195.00, diff 0.00
+   EN| Shift #26: expected 317,625.00, counted 317,625.00, diff 0.00
+   EN| ShiftClose
+   EN| ShiftHandover
+   EN| ShiftOpen
+   EN| Side Mirror
+   EN| Slip 55821
+   EN| Spark Plug
+   EN| Spark Plug (Champion)
+   EN| Spring Washers (box of 100)
+   EN| Star Bearings House
+   EN| Tea & Refreshment
+   EN| Tea for customers
+   EN| Thank you for your business!
+   EN| Tie Rod End
+   EN| Tractor Seat Cushion
+   EN| Transport
+   EN| UserSaved
+   EN| Village Chak 12
+   EN| Water Pump Assembly (MF-240)
+   EN| Wheel Nut & Bolt
+   EN| Workshop Area
+   EN| Zahid Mechanic
+   EN| admin
+   EN| box
+   EN| code made automatically
+   EN| counter2
+   EN| counter2 (Cashier)
+   EN| import-sample.xlsx
+   EN| kg
+   EN| ltr
+   EN| opening 12,000.00  ·  limit 75,000.00
+   EN| pair
+   EN| pcs
+   EN| pos-20261219-081947-auto.db
+   EN| set
+   EN| v1.7
+BINDING ERRORS: 0
+RESULT: ALL PASSED
+exit=0
