@@ -119,7 +119,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SalePrice, StringFormat=N2}" FontWeight="SemiBold" FontSize="15" Margin="16,0,0,0" VerticalAlignment="Center" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding SalePrice, StringFormat='{}{0:N2;-N2;—}'}" FontWeight="SemiBold" FontSize="15" Margin="16,0,0,0" VerticalAlignment="Center" />
                                         <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center" Width="90">
                                             <TextBlock HorizontalAlignment="Right" FontSize="12">
                                                 <TextBlock.Style>

@@ -1499,3 +1499,11 @@ A cashier can pay expenses from the cash drawer only.	کیشیئر اخراجا�
 The label printer is the same as the receipt printer, so barcode stickers would print on the receipt roll. Choose the barcode (label) printer under LABEL PRINTER.	لیبل پرنٹر اور رسید پرنٹر ایک ہی ہیں، اس لیے بارکوڈ اسٹیکر رسید کے رول پر چھپیں گے۔ LABEL PRINTER میں بارکوڈ (لیبل) پرنٹر منتخب کریں۔
 The label printer "{0}" is not installed on this computer. Choose the barcode printer again in Settings → Printers.	لیبل پرنٹر "{0}" اس کمپیوٹر پر انسٹال نہیں ہے۔ سیٹنگز ← پرنٹرز میں بارکوڈ پرنٹر دوبارہ منتخب کریں۔
 The label printer is set to the receipt printer. Choose the barcode (label) printer in Settings → Printers.	لیبل پرنٹر میں رسید والا پرنٹر لگا ہوا ہے۔ سیٹنگز ← پرنٹرز میں بارکوڈ (لیبل) پرنٹر منتخب کریں۔
+Sale price cannot be negative.	قیمت فروخت منفی نہیں ہو سکتی۔
+Any discount (no limit)	کوئی بھی رعایت (کوئی حد نہیں)
+Any discount can be given on this item.	اس آئٹم پر کوئی بھی رعایت دی جا سکتی ہے۔
+No price yet: it is asked the first time the item is sold.	ابھی قیمت نہیں: پہلی بار بیچتے وقت پوچھی جائے گی۔
+Set sale price	قیمت فروخت مقرر کریں
+{0} — price per {1}	{0} — فی {1} قیمت
+This item has no price yet. The price you enter is saved for next time.	اس آئٹم کی ابھی کوئی قیمت نہیں۔ جو قیمت آپ لکھیں گے وہ آئندہ کے لیے محفوظ ہو جائے گی۔
+"{0}" already has a sale price.	"{0}" کی قیمت فروخت پہلے سے موجود ہے۔

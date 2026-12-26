@@ -286,7 +286,7 @@ public static partial class PrintService
         double barH = h * (showPrice ? 0.42 : 0.52) - (showShop ? fs : 0);
         sp.Children.Add(new Border { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 1, 0, 0), Child = BarcodeVisual(code, inner, Math.Max(barH, 12)) });
         sp.Children.Add(new TextBlock { Text = code, FontSize = fs * 0.85, FontFamily = new FontFamily("Consolas"), TextAlignment = TextAlignment.Center, Foreground = Brushes.Black });
-        if (showPrice)
+        if (showPrice && item.SalePrice > 0)
             sp.Children.Add(new TextBlock { Text = $"{AppHost.Session.Currency} {item.SalePrice:N2}", FontSize = fs * 1.2, FontWeight = FontWeights.Bold, FontFamily = font, TextAlignment = TextAlignment.Center, Foreground = Brushes.Black });
         g.Children.Add(sp);
         return g;

@@ -605,7 +605,7 @@ public sealed class ReportService
         {
             var saleValue = Money.Round(i.StockQty * i.SalePrice);
             s.AddStyled(i.IsLowStock ? RowStyle.Warning : RowStyle.Normal,
-                i.Code, i.Name, i.Category?.Name, i.LocationText, i.StockQty, i.Unit?.Symbol, i.AverageCost, i.StockValue, i.SalePrice, saleValue, saleValue - i.StockValue);
+                i.Code, i.Name, i.Category?.Name, i.LocationText, i.StockQty, i.Unit?.Symbol, i.AverageCost, i.StockValue, i.SalePrice, saleValue, i.SalePrice > 0 ? saleValue - i.StockValue : 0);
         }
         r.Sections.Add(s);
         var sv = items.Sum(i => i.StockValue);

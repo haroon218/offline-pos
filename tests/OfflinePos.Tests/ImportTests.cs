@@ -35,7 +35,7 @@ public class ImportTests
         using var wb = new XLWorkbook(path);
         Assert.True(wb.TryGetWorksheet("How to fill", out _));
         Assert.Equal("Item name *", wb.Worksheet("Items").Cell(1, 2).GetString());
-        Assert.Equal("Sale price *", wb.Worksheet("Items").Cell(1, 3).GetString());
+        Assert.Equal("Sale price", wb.Worksheet("Items").Cell(1, 3).GetString());
         Assert.Equal("Name *", wb.Worksheet("Customers").Cell(1, 1).GetString());
         // An empty template imports nothing and reports nothing.
         var p = s.Import.Read(path);
@@ -131,11 +131,11 @@ public class ImportTests
         });
         var p = s.Import.Read(path);
         Assert.Equal(10, p.Rows.Count);
-        Assert.Equal(1, p.Count(ImportStatus.New));
-        Assert.Equal(9, p.Count(ImportStatus.Error));
+        Assert.Equal(2, p.Count(ImportStatus.New));
+        Assert.Equal(8, p.Count(ImportStatus.Error));
         string Msg(int row) => p.Rows.Single(r => r.RowNo == row).Message;
         Assert.Contains("name is empty", Msg(3));
-        Assert.Contains("Sale price is missing", Msg(4));
+        Assert.Contains("no sale price yet", Msg(4));
         Assert.Contains("not a number", Msg(5));
         Assert.Contains("repeated", Msg(6));
         Assert.Contains("whole number", Msg(7));
@@ -145,8 +145,8 @@ public class ImportTests
         Assert.Contains("negative", Msg(11));
 
         var r = s.Import.Import(s.Admin, p);
-        Assert.Equal(1, r.ItemsAdded);
-        Assert.Single(s.Catalog.GetItems());
+        Assert.Equal(2, r.ItemsAdded);
+        Assert.Equal(2, s.Catalog.GetItems().Count);
     }
 
     [Fact]

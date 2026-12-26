@@ -25,7 +25,7 @@ public class ModuleDeepDiveTests
         }
         Assert.Contains("code", Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.Code = " "))).Message);
         Assert.Contains("name", Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.Name = ""))).Message);
-        Assert.Contains("Sale price", Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.SalePrice = 0))).Message);
+        Assert.Contains("Sale price", Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.SalePrice = -1))).Message);
         Assert.Contains("Cost", Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.CostPrice = -1))).Message);
         Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => { i.MaxDiscountType = DiscountType.Percent; i.MaxDiscountValue = 101; })));
         Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => { i.MaxDiscountType = DiscountType.Fixed; i.MaxDiscountValue = 150; })));

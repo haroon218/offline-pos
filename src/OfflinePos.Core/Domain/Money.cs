@@ -69,7 +69,9 @@ public static class Pricing
 {
     public static decimal MaxDiscountPerUnit(decimal salePrice, DiscountType type, decimal value)
     {
-        if (salePrice <= 0 || value <= 0) return 0;
+        if (salePrice <= 0) return 0;
+        if (type == DiscountType.Unlimited) return salePrice;
+        if (value <= 0) return 0;
         var d = type switch
         {
             DiscountType.Fixed => value,

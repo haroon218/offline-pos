@@ -75,7 +75,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Style="{StaticResource Field}">
-                        <TextBlock Text="SALE PRICE *" Style="{StaticResource Text.Label}" />
+                        <TextBlock Text="SALE PRICE" Style="{StaticResource Text.Label}" />
                         <TextBox x:Name="PriceBox" Style="{StaticResource Input.Number}" FontWeight="SemiBold" inf:FocusBehavior.SelectAll="True" TextChanged="Pricing_Changed" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Style="{StaticResource Field}">
@@ -97,6 +97,7 @@
                                 <ComboBoxItem Content="No discount" />
                                 <ComboBoxItem Content="Fixed amount / unit" />
                                 <ComboBoxItem Content="Percent of price" />
+                                <ComboBoxItem Content="Any discount (no limit)" />
                             </ComboBox>
                             <TextBox x:Name="DiscValueBox" Grid.Column="2" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" TextChanged="Pricing_Changed" />
                         </Grid>

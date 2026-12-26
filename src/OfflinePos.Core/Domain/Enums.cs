@@ -14,7 +14,9 @@ public enum DiscountType
     /// <summary>Fixed amount per unit.</summary>
     Fixed = 1,
     /// <summary>Percentage of the sale price.</summary>
-    Percent = 2
+    Percent = 2,
+    /// <summary>Any discount, up to the full price. The default for new items.</summary>
+    Unlimited = 3
 }
 
 public enum PartyType

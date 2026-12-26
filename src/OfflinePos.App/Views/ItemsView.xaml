@@ -117,8 +117,8 @@
                         </DataGridTemplateColumn>
                         <DataGridTextColumn inf:GridBehavior.Optional="True" Header="REORDER AT" Binding="{Binding ReorderLevel, StringFormat='0.###'}" Width="90" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTextColumn x:Name="CostColumn" inf:GridBehavior.Optional="True" Header="AVG COST" Binding="{Binding AverageCost, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
-                        <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />
-                        <DataGridTextColumn inf:GridBehavior.Optional="True" Header="MIN PRICE" Binding="{Binding MinimumSalePrice, StringFormat=N2}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
+                        <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat='{}{0:N2;-N2;—}'}" Width="100" ElementStyle="{StaticResource Cell.RightBold}" />
+                        <DataGridTextColumn inf:GridBehavior.Optional="True" Header="MIN PRICE" Binding="{Binding MinimumSalePrice, StringFormat='{}{0:N2;-N2;—}'}" Width="95" ElementStyle="{StaticResource Cell.Right}" />
                         <DataGridTemplateColumn Header="ACTIONS" Width="150">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
@@ -282,7 +282,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
+                                    <DataGridTextColumn Header="SALE PRICE" Binding="{Binding SalePrice, StringFormat='{}{0:N2;-N2;—}'}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                                     <DataGridTemplateColumn Header="ACTIONS" Width="90">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>

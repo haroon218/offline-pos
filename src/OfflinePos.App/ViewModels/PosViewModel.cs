@@ -51,7 +51,7 @@ public sealed partial class CartLine : ObservableObject
     public decimal Gross => Money.Round(Qty * Price);
     public decimal TotalDiscount => Gross - LineTotal;
     public bool HasWarning => !string.IsNullOrEmpty(Warning);
-    public string DiscountText => DiscountPerUnit > 0 ? $"−{DiscountPerUnit:N2}" : MaxDiscount > 0 ? $"max {MaxDiscount:N2}" : "—";
+    public string DiscountText => DiscountPerUnit > 0 ? $"−{DiscountPerUnit:N2}" : Item.MaxDiscountType == DiscountType.Unlimited ? "—" : MaxDiscount > 0 ? $"max {MaxDiscount:N2}" : "—";
 
     partial void OnQtyChanged(decimal value)
     {
@@ -322,6 +322,36 @@ public sealed partial class PosViewModel : ViewModelBase
         RequestFocus();
     }
 
+    /// <summary>An item that was added without a price gets it the first time it is sold.</summary>
+    private bool AskFirstPrice(Item item)
+    {
+        var price = Dialogs.PromptNumber("Set sale price", $"{item.Name} — price per {item.Unit?.Symbol}", null,
+            "This item has no price yet. The price you enter is saved for next time.");
+        if (price is not > 0)
+        {
+            ShowBanner($"\"{item.Name}\" has no sale price.", BannerKind.Error);
+            return false;
+        }
+        try
+        {
+            AppHost.Catalog.SetFirstSalePrice(AppHost.Session.Actor, item.Id, price.Value);
+            item.SalePrice = Money.Round(price.Value);
+            return true;
+        }
+        catch (BusinessException ex)
+        {
+            // Priced on another screen meanwhile: take the saved price.
+            var fresh = AppHost.Catalog.GetItem(item.Id);
+            if (fresh is { SalePrice: > 0 })
+            {
+                item.SalePrice = fresh.SalePrice;
+                return true;
+            }
+            ShowBanner(ex.Message, BannerKind.Error);
+            return false;
+        }
+    }
+
     public void AddItem(Item item, decimal qty)
     {
         SearchText = "";
@@ -339,6 +369,11 @@ public sealed partial class PosViewModel : ViewModelBase
             return;
         }
         qty = Money.RoundQty(qty);
+        if (item.SalePrice <= 0 && !AskFirstPrice(item))
+        {
+            RequestFocus();
+            return;
+        }
         var existing = Lines.FirstOrDefault(l => l.Item.Id == item.Id);
         var inCart = existing?.Qty ?? 0;
         if (inCart + qty > item.StockQty)

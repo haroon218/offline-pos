@@ -15,7 +15,7 @@ public sealed class ItemInput
     public int UnitId { get; set; }
     public decimal SalePrice { get; set; }
     public decimal CostPrice { get; set; }
-    public DiscountType MaxDiscountType { get; set; }
+    public DiscountType MaxDiscountType { get; set; } = DiscountType.Unlimited;
     public decimal MaxDiscountValue { get; set; }
     public decimal ReorderLevel { get; set; }
     public bool IsActive { get; set; } = true;
@@ -330,13 +330,14 @@ public sealed class CatalogService
         var name = input.Name.Trim();
         if (code.Length == 0) throw new BusinessException("Item code is required.");
         if (name.Length == 0) throw new BusinessException("Item name is required.");
-        if (input.SalePrice <= 0) throw new BusinessException("Sale price must be greater than zero.");
+        // 0 = not priced yet: the price is asked the first time the item is sold.
+        if (input.SalePrice < 0) throw new BusinessException("Sale price cannot be negative.");
         if (input.CostPrice < 0) throw new BusinessException("Cost price cannot be negative.");
         if (input.ReorderLevel < 0) throw new BusinessException("Reorder level cannot be negative.");
         if (input.MaxDiscountValue < 0) throw new BusinessException("Maximum discount cannot be negative.");
         if (input.MaxDiscountType == DiscountType.Percent && input.MaxDiscountValue > 100)
             throw new BusinessException("Maximum discount percent cannot be more than 100.");
-        if (input.MaxDiscountType == DiscountType.Fixed && input.MaxDiscountValue > input.SalePrice)
+        if (input.MaxDiscountType == DiscountType.Fixed && input.SalePrice > 0 && input.MaxDiscountValue > input.SalePrice)
             throw new BusinessException("Maximum discount cannot be more than the sale price.");
         if (input.OpeningQty < 0) throw new BusinessException("Opening stock cannot be negative.");
         var shelf = ShopLocation.Clean(input.Shelf, "Shelf");
@@ -375,8 +376,9 @@ public sealed class CatalogService
             item.CategoryId = input.CategoryId;
             item.UnitId = input.UnitId;
             item.SalePrice = Money.Round(input.SalePrice);
-            item.MaxDiscountType = input.MaxDiscountValue == 0 ? DiscountType.None : input.MaxDiscountType;
-            item.MaxDiscountValue = item.MaxDiscountType == DiscountType.None ? 0 : input.MaxDiscountValue;
+            item.MaxDiscountType = input.MaxDiscountType == DiscountType.Unlimited ? DiscountType.Unlimited
+                : input.MaxDiscountValue == 0 ? DiscountType.None : input.MaxDiscountType;
+            item.MaxDiscountValue = item.MaxDiscountType is DiscountType.None or DiscountType.Unlimited ? 0 : input.MaxDiscountValue;
             item.ReorderLevel = Money.RoundQty(input.ReorderLevel);
             item.IsActive = input.IsActive;
             item.Notes = input.Notes?.Trim();
@@ -395,6 +397,25 @@ public sealed class CatalogService
                 Ledger.StockIn(db, item, input.OpeningQty, Money.Round(input.OpeningQty * input.CostPrice),
                     StockMovementType.Opening, item.Id, "OPENING", now, actor.UserId);
             }
+            return item;
+        });
+    }
+
+    /// <summary>Sets the price of an item that was added without one. Whoever sells it first may do this; later changes need item rights.</summary>
+    public void SetFirstSalePrice(Actor actor, int itemId, decimal price)
+    {
+        actor.Demand(Permission.Pos);
+        price = Money.Round(price);
+        if (price <= 0) throw new BusinessException("Sale price must be greater than zero.");
+        using var db = _db.Create();
+        Ledger.InTransaction(db, () =>
+        {
+            var item = db.Items.Find(itemId) ?? throw new BusinessException("Item not found.");
+            if (item.SalePrice > 0) throw new BusinessException($"\"{item.Name}\" already has a sale price.");
+            item.SalePrice = price;
+            item.UpdatedAt = _clock.Now;
+            Ledger.Audit(db, actor.UserId, "PriceChange", $"{item.Code} {item.Name}: first price {price:N2}", _clock.Now);
+            db.SaveChanges();
             return item;
         });
     }

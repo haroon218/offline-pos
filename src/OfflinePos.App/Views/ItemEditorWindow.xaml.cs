@@ -42,7 +42,7 @@ public partial class ItemEditorWindow : Window
             BarcodeBox.Text = NameBox.Text = NotesBox.Text = "";
             // The place is kept for "Add another": items are usually entered shelf by shelf.
             PriceBox.Text = CostBox.Text = DiscValueBox.Text = ReorderBox.Text = OpeningBox.Text = "";
-            DiscTypeBox.SelectedIndex = 0;
+            DiscTypeBox.SelectedIndex = (int)DiscountType.Unlimited;
             ActiveCheck.IsChecked = true;
             if (CategoryBox.SelectedIndex < 0) CategoryBox.SelectedIndex = 0;
             if (UnitBox.SelectedIndex < 0) UnitBox.SelectedIndex = 0;
@@ -106,14 +106,18 @@ public partial class ItemEditorWindow : Window
     private void UpdatePricing()
     {
         if (MinPriceText == null || DiscTypeBox == null) return;
-        DiscValueBox.IsEnabled = DiscTypeBox.SelectedIndex > 0;
+        DiscValueBox.IsEnabled = DiscTypeBox.SelectedIndex is (int)DiscountType.Fixed or (int)DiscountType.Percent;
         Ui.TryParseDecimal(PriceBox.Text, out var price);
         Ui.TryParseDecimal(CostBox.Text, out var cost);
         Ui.TryParseDecimal(DiscValueBox.Text, out var dv);
         var type = (DiscountType)Math.Max(0, DiscTypeBox.SelectedIndex);
         var max = Pricing.MaxDiscountPerUnit(price, type, dv);
         var min = price - max;
-        MinPriceText.Text = type == DiscountType.None || dv == 0
+        MinPriceText.Text = price == 0
+            ? "No price yet: it is asked the first time the item is sold."
+            : type == DiscountType.Unlimited
+            ? "Any discount can be given on this item."
+            : type == DiscountType.None || dv == 0
             ? "Cashiers cannot give any discount on this item."
             : $"Cashiers can sell down to {Ui.Money(min)} (max {max:N2} off per unit).";
         if (cost > 0 && price > 0 && AppHost.Session.Can(Permission.ViewCostAndProfit))

@@ -61,7 +61,7 @@ public sealed class ImportService
     public const string SuppliersSheet = "Suppliers";
 
     private static readonly string[] ItemHeaders =
-        { "Code", "Item name *", "Sale price *", "Cost price", "Opening stock", "Unit", "Category", "Barcode", "Max discount", "Low stock alert at", "Notes", "Shelf", "Row", "Cabin" };
+        { "Code", "Item name *", "Sale price", "Cost price", "Opening stock", "Unit", "Category", "Barcode", "Max discount", "Low stock alert at", "Notes", "Shelf", "Row", "Cabin" };
     private static readonly string[] CustomerHeaders = { "Name *", "Phone", "Address", "Credit limit", "Opening balance (they owe us)" };
     private static readonly string[] SupplierHeaders = { "Name *", "Phone", "Address", "Opening balance (we owe them)" };
 
@@ -112,14 +112,14 @@ public sealed class ImportService
         ins.Range(3, 2, 3, 3).Style.Border.SetBottomBorder(XLBorderStyleValues.Thick).Border.SetBottomBorderColor(accent);
         var lines = new (string, string)[]
         {
-            ("1. Items", "One row per item. Only Item name and Sale price are required. Leave the rest empty if you don't know them."),
+            ("1. Items", "One row per item. Only Item name is required. Leave the rest empty if you don't know them."),
             ("Code", "Your own short code (e.g. FL01). Leave empty and the program makes one (IT-0001, IT-0002 ...). Must not repeat."),
-            ("Sale price / Cost price", "Numbers only, in rupees (e.g. 850). Cost price is used for profit; if empty, it is taken as 0."),
+            ("Sale price / Cost price", "Numbers only, in rupees (e.g. 850). Cost price is used for profit; if empty, it is taken as 0. No sale price yet? Leave it empty: it is asked the first time the item is sold."),
             ("Opening stock", "How many you have in the shop today (e.g. 25 or 7.5 for litres / kg / metres)."),
             ("Unit", "pcs, kg, g, ltr, m, box, dz, pack, set or pair. 'piece', 'litre', 'meter', 'dozen' also work. Empty = pcs."),
             ("Category", "Optional. Any name you like (Filters, Oils ...). Empty = General. New names are created automatically."),
             ("Barcode", "Optional. Scan the product barcode into this cell, or leave empty and print labels from the program later."),
-            ("Max discount", "Optional. The most a cashier may give: 10% for percent, or 200 for rupees per unit. Empty = no discount."),
+            ("Max discount", "Optional. Empty = any discount allowed. To limit it write 10% or 200 (rupees per unit). Write 0 for no discount."),
             ("Low stock alert at", "Optional. Warn when stock falls to this number."),
             ("Shelf / Row / Cabin", "Optional. Where the item is kept in the shop (e.g. Shelf A, Row 3, Cabin 12). The cashier sees it when searching. Max 20 letters each. Empty on update = keep the old place."),
             ("2. Customers", "Optional. Customers who buy on credit. Opening balance = what they owe you today."),
@@ -178,7 +178,7 @@ public sealed class ImportService
             return ws;
         }
         var items = Sheet(ItemsSheet, ItemHeaders, new double[] { 12, 38, 13, 13, 14, 10, 20, 18, 14, 14, 24, 12, 10, 10 },
-            "Only 'Item name' and 'Sale price' are required. See the 'How to fill' sheet.");
+            "Only 'Item name' is required. See the 'How to fill' sheet.");
         var units = string.Join(",", new[] { "pcs", "kg", "g", "ltr", "m", "box", "dz", "pack", "set", "pair" });
         var unitList = items.Range("F2:F2000").CreateDataValidation();
         unitList.List("\"" + units + "\"");
@@ -271,8 +271,8 @@ public sealed class ImportService
     private void ReadItems(IXLWorksheet ws, ImportPreview preview)
     {
         var map = HeaderMap(ws);
-        if (!map.ContainsKey("Item name") || !map.ContainsKey("Sale price"))
-            throw new BusinessException("The Items sheet must have the columns 'Item name' and 'Sale price' in row 1. Use the import template.");
+        if (!map.ContainsKey("Item name"))
+            throw new BusinessException("The Items sheet must have the column 'Item name' in row 1. Use the import template.");
         using var db = _db.Create();
         var units = db.Units.AsNoTracking().Where(u => u.IsActive).ToList();
         var existing = db.Items.AsNoTracking().Include(i => i.Unit).ToList();
@@ -297,7 +297,7 @@ public sealed class ImportService
             row.Name = name;
             if (name.Length == 0) errors.Add("Item name is empty");
             if (!Number(ws, r, map, "Sale price", out var sale, out var sraw)) errors.Add($"Sale price '{sraw}' is not a number");
-            else if (sale is null or <= 0) errors.Add("Sale price is missing");
+            else if (sale < 0) errors.Add("Sale price cannot be negative");
             if (!Number(ws, r, map, "Cost price", out var cost, out var craw)) errors.Add($"Cost price '{craw}' is not a number");
             else if (cost < 0) errors.Add("Cost price cannot be negative");
             if (!Number(ws, r, map, "Opening stock", out var qty, out var qraw)) errors.Add($"Opening stock '{qraw}' is not a number");
@@ -314,9 +314,12 @@ public sealed class ImportService
 
             // Discount: "10%" = percent, "200" = rupees per unit
             var discText = Text(ws, r, map, "Max discount").Replace(" ", "");
-            var dtype = DiscountType.None;
+            // Empty = keep what an existing item has; a new item allows any discount.
+            var dtype = DiscountType.Unlimited;
             decimal dval = 0;
-            if (discText.Length > 0)
+            if (discText.Equals("none", StringComparison.OrdinalIgnoreCase) || discText.Equals("no", StringComparison.OrdinalIgnoreCase))
+                dtype = DiscountType.None;
+            else if (discText.Length > 0 && !discText.Equals("any", StringComparison.OrdinalIgnoreCase))
             {
                 bool pct = discText.EndsWith("%");
                 var num = discText.TrimEnd('%').Replace(",", "").Replace("Rs", "", StringComparison.OrdinalIgnoreCase);
@@ -326,7 +329,8 @@ public sealed class ImportService
                     num = (ws.Cell(r, dc).GetDouble() * 100).ToString(CultureInfo.InvariantCulture);
                 }
                 if (!decimal.TryParse(num, NumberStyles.Number, CultureInfo.InvariantCulture, out dval) || dval < 0) errors.Add($"Max discount '{discText}' is not valid (write 10% or 200)");
-                else if (dval > 0)
+                else if (dval == 0) dtype = DiscountType.None;
+                else
                 {
                     dtype = pct ? DiscountType.Percent : DiscountType.Fixed;
                     if (pct && dval > 100) errors.Add("Max discount cannot be more than 100%");
@@ -381,8 +385,15 @@ public sealed class ImportService
                 if (qty is > 0) notes.Add("opening stock ignored (item already exists; use Purchases or Stock adjustment)");
             }
 
+            if (match != null)
+            {
+                if (discText.Length == 0) { dtype = match.MaxDiscountType; dval = match.MaxDiscountValue; }
+                sale ??= match.SalePrice;
+            }
+            if ((sale ?? 0) == 0) notes.Add("no sale price yet: asked at the first sale");
+
             row.Key = code;
-            row.Detail = $"{sale:N2}" + (unit != null ? $" / {unit.Symbol}" : "") + (qty is > 0 && match == null ? $"  ·  stock {qty:0.###}" : "") + $"  ·  {catName}";
+            row.Detail = $"{sale ?? 0:N2}" + (unit != null ? $" / {unit.Symbol}" : "") + (qty is > 0 && match == null ? $"  ·  stock {qty:0.###}" : "") + $"  ·  {catName}";
             var place = ShopLocation.Format(shelf ?? match?.Shelf, rowPart ?? match?.Row, cabin ?? match?.Cabin);
             if (place.Length > 0) row.Detail += "  ·  " + place;
             if (errors.Count > 0)
@@ -397,7 +408,7 @@ public sealed class ImportService
             row.Item = new ItemInput
             {
                 Id = match?.Id ?? 0, Code = code, Name = name, Barcode = barcode.Length > 0 ? barcode : match?.Barcode,
-                SalePrice = sale!.Value, CostPrice = cost ?? match?.LastPurchaseCost ?? 0,
+                SalePrice = sale ?? 0, CostPrice = cost ?? match?.LastPurchaseCost ?? 0,
                 UnitId = (match != null && (unitText.Length == 0 || !map.ContainsKey("Unit"))) ? match.UnitId : unit!.Id,
                 MaxDiscountType = dtype, MaxDiscountValue = dval, ReorderLevel = reorder ?? match?.ReorderLevel ?? 0,
                 Notes = map.ContainsKey("Notes") ? NullIfEmpty(Text(ws, r, map, "Notes")) ?? match?.Notes : match?.Notes,
