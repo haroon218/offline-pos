@@ -72,8 +72,91 @@ public sealed class PurchaseService
         if (req.Lines.Count == 0) throw new BusinessException("Add at least one item.");
 
         using var db = _db.Create();
+        return Ledger.InTransaction(db, () => PostPurchase(db, actor, req));
+    }
+
+    /// <summary>
+    /// Edits a posted purchase without overwriting it: the corrected purchase is posted and the old one reversed, both
+    /// or neither. Stock is taken back at the old cost. If some of those goods are already sold, the cost difference on
+    /// the sold quantity goes to profit and loss (purchase return difference), not into the remaining stock.
+    /// </summary>
+    public Purchase CorrectPurchase(Actor actor, int purchaseId, PurchaseRequest req)
+    {
+        actor.Demand(Permission.ManagePurchases);
+        if (req.Lines.Count == 0) throw new BusinessException("Add at least one item.");
+
+        using var db = _db.Create();
         return Ledger.InTransaction(db, () =>
         {
+            var old = db.Purchases.Include(x => x.Lines).FirstOrDefault(x => x.Id == purchaseId)
+                      ?? throw new BusinessException("Purchase not found.");
+            if (old.Lines.Any(l => l.ReturnedQty > 0))
+                throw new BusinessException($"{old.PurchaseNo} already has a return, so it cannot be edited.");
+            var items = Ledger.LoadItems(db, old.Lines.Select(l => l.ItemId).Concat(req.Lines.Select(l => l.ItemId)));
+            foreach (var l in old.Lines)
+                if (Ledger.UnitFactorSince(db, l.ItemId, old.Date, l.UnitSymbol) != 1)
+                    throw new BusinessException($"The unit of \"{l.ItemName}\" changed after this purchase, so it cannot be edited. Use a stock adjustment.");
+            var before = old.Lines.Select(l => l.ItemId).Distinct().ToDictionary(id => id, id => (Qty: items[id].StockQty, Value: items[id].StockValue));
+
+            var p = PostPurchase(db, actor, req);
+            var now = _clock.Now;
+            var shiftId = Ledger.OpenShiftId(db);
+            var supplier = old.SupplierId != null ? db.Parties.Find(old.SupplierId.Value) : null;
+            var ret = new PurchaseReturn
+            {
+                ReturnNo = Ledger.NextNumber(db, "PR"), Date = now, PurchaseId = old.Id, SupplierId = old.SupplierId, UserId = actor.UserId,
+                Reason = "Correction", Notes = $"Correction of {old.PurchaseNo}, replaced by {p.PurchaseNo}",
+                Total = old.Total, RefundAmount = old.PaidAmount, CreditAmount = old.CreditAmount, RefundAccountId = old.PaidAccountId
+            };
+            var removals = new List<(Item Item, decimal Qty, decimal Value)>();
+            foreach (var g in old.Lines.GroupBy(l => l.ItemId))
+            {
+                var item = items[g.Key];
+                decimal oldQty = g.Sum(l => l.Qty), oldValue = g.Sum(l => l.LandedTotal);
+                decimal newQty = p.Lines.Where(l => l.ItemId == g.Key).Sum(l => l.Qty);
+                decimal newValue = p.Lines.Where(l => l.ItemId == g.Key).Sum(l => l.LandedTotal);
+                var (stockQty, stockValue) = before[g.Key];
+                var stillHere = Math.Min(stockQty, oldQty);
+                var sold = oldQty - stillHere;
+                if (newQty < sold)
+                    throw new BusinessException($"\"{item.Name}\": {sold:0.###} from this purchase are already sold, so the quantity cannot be less than that.");
+                var keep = stockValue - Money.Round(oldValue * stillHere / oldQty)
+                           + (newQty == 0 ? 0 : newValue - Money.Round(newValue * sold / newQty));
+                keep = stockQty + newQty - oldQty == 0 ? 0 : Math.Max(0, keep);
+                removals.Add((item, oldQty, stockValue + newValue - keep));
+            }
+            foreach (var l in old.Lines)
+            {
+                l.ReturnedQty = l.Qty;
+                ret.Lines.Add(new PurchaseReturnLine { PurchaseLineId = l.Id, ItemId = l.ItemId, ItemName = l.ItemName, Qty = l.Qty,
+                    UnitPrice = l.LandedUnitCost, LineTotal = l.LandedTotal });
+            }
+            db.PurchaseReturns.Add(ret);
+            db.SaveChanges();
+
+            foreach (var (item, qty, value) in removals)
+            {
+                Ledger.StockOutAt(db, item, qty, value, StockMovementType.PurchaseReturn, ret.Id, ret.ReturnNo, now, actor.UserId);
+                ret.CostTotal += value;
+                var lines = ret.Lines.Where(l => l.ItemId == item.Id).ToList();
+                lines[0].CostTotal = value;
+            }
+            if (old.PaidAmount > 0)
+                Ledger.MoneyEntry(db, db.Accounts.Find(old.PaidAccountId!.Value)!, old.PaidAmount, 0, MoneyTxnType.PurchaseReturn, now,
+                    actor.UserId, ret.Id, ret.ReturnNo, supplier?.Id, $"Correction of {old.PurchaseNo}", shiftId);
+            if (supplier != null)
+            {
+                Ledger.PartyEntry(db, supplier, old.Total, 0, PartyTxnType.PurchaseReturn, now, actor.UserId, ret.Id, ret.ReturnNo, $"Correction of {old.PurchaseNo}");
+                if (old.PaidAmount > 0)
+                    Ledger.PartyEntry(db, supplier, 0, old.PaidAmount, PartyTxnType.Receipt, now, actor.UserId, ret.Id, ret.ReturnNo, "Refund received");
+            }
+            Ledger.Audit(db, actor.UserId, "PurchaseCorrection", $"{old.PurchaseNo} ({old.Total:N2}) reversed by {ret.ReturnNo}, new {p.PurchaseNo} ({p.Total:N2})", now);
+            return p;
+        });
+    }
+
+    private Purchase PostPurchase(PosDbContext db, Actor actor, PurchaseRequest req)
+    {
             var now = _clock.Now;
             var shiftId = Ledger.OpenShiftId(db);
             var items = Ledger.LoadItems(db, req.Lines.Select(l => l.ItemId));
@@ -175,7 +258,6 @@ public sealed class PurchaseService
                     Ledger.PartyEntry(db, supplier, p.PaidAmount, 0, PartyTxnType.Payment, now, actor.UserId, p.Id, p.PurchaseNo, "Paid with purchase");
             }
             return p;
-        });
     }
 
     public PurchaseReturn ReturnPurchase(Actor actor, PurchaseReturnRequest req)

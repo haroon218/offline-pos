@@ -49,6 +49,8 @@ public partial class SaleDetailWindow : Window
             ReturnColumn.Visibility = Visibility.Collapsed;
             ReturnHint.Visibility = Visibility.Collapsed;
         }
+        if (!AppHost.Session.Can(Permission.SaleReturn) || _sale.ReturnedAmount > 0 || _sale.ReturnedServiceCharge > 0)
+            EditButton.Visibility = Visibility.Collapsed;
         var accounts = AppHost.Accounts.GetAccounts();
         RefundAccount.ItemsSource = accounts;
         RefundAccount.SelectedItem = accounts.FirstOrDefault(a => a.IsSystem);
@@ -98,6 +100,19 @@ public partial class SaleDetailWindow : Window
     {
         try { ReceiptPreviewWindow.Show(_sale, null, copy: true); }
         catch (Exception ex) { Dialogs.Exception(ex); }
+    }
+
+    /// <summary>Loads the invoice back onto the till to be corrected.</summary>
+    private void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        var sale = _sale;
+        DialogResult = false;
+        Dispatcher.BeginInvoke(() =>
+        {
+            var main = ViewModels.MainViewModel.Instance;
+            main?.Navigate("pos");
+            if (main?.Current is ViewModels.PosViewModel pos) pos.BeginEdit(sale);
+        });
     }
 
     /// <summary>Fills every line with the quantity still returnable.</summary>

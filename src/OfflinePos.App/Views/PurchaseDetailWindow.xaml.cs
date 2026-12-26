@@ -41,6 +41,8 @@ public partial class PurchaseDetailWindow : Window
         Grid.ItemsSource = _rows;
 
         Refund.PreferAccount(p.PaidAccountId);
+        if (!AppHost.Session.Can(Permission.ManagePurchases) || p.Lines.Any(l => l.ReturnedQty > 0))
+            EditButton.Visibility = Visibility.Collapsed;
         if (!_rows.Any(r => r.CanReturn) || !AppHost.Session.Can(Permission.ManagePurchases))
         {
             ReturnButton.IsEnabled = false;
@@ -59,6 +61,13 @@ public partial class PurchaseDetailWindow : Window
     {
         ReturnTotalText.Text = Ui.Money(ReturnTotal);
         Refund.SetTotal(ReturnTotal, _purchase.SupplierId != null);
+    }
+
+    /// <summary>Opens the purchase again, filled in, to correct it.</summary>
+    private void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        var w = new PurchaseEntryWindow(_purchase);
+        if (Dialogs.ShowDialog(w) == true) DialogResult = true;
     }
 
     private void Return_Click(object sender, RoutedEventArgs e)

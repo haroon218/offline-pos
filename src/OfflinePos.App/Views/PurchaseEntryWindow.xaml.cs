@@ -59,7 +59,9 @@ public partial class PurchaseEntryWindow : Window
     private bool _paidTyped;
     private bool _settingPaid;
 
-    public PurchaseEntryWindow()
+    private readonly Purchase? _correcting;
+
+    public PurchaseEntryWindow(Purchase? correcting = null)
     {
         InitializeComponent();
         Grid.ItemsSource = _lines;
@@ -73,7 +75,40 @@ public partial class PurchaseEntryWindow : Window
             if (DialogResult != true && _lines.Count > 0 && !Dialogs.Headless && !Dialogs.Confirm("Discard this purchase?", "Close", "Discard", "Keep editing"))
                 e.Cancel = true;
         };
+        _correcting = correcting;
+        if (correcting != null) Fill(correcting);
         UpdateTotals();
+    }
+
+    private void Fill(Purchase p)
+    {
+        Title = Loc.T($"Edit purchase {p.PurchaseNo}");
+        if (p.Supplier != null)
+        {
+            _supplier = AppHost.Parties.GetParty(p.Supplier.Id) ?? p.Supplier;
+            SupplierText.Text = $"{_supplier.Name}  ·  balance {_supplier.Balance:N2}";
+            ClearSupplier.Visibility = Visibility.Visible;
+        }
+        BillBox.Text = p.SupplierInvoiceNo ?? "";
+        NotesBox.Text = p.Notes ?? "";
+        DiscountBox.Text = p.Discount.ToString("0.##");
+        ChargesBox.Text = p.OtherCharges.ToString("0.##");
+        foreach (var l in p.Lines)
+        {
+            var item = AppHost.Catalog.GetItem(l.ItemId);
+            if (item == null) continue;
+            var line = new PurchaseEntryLine
+            {
+                Item = item, QtyText = Ui.Qty(l.Qty), CostText = l.UnitCost.ToString("0.####"), SalePriceText = item.SalePrice.ToString("0.##")
+            };
+            line.InitPlace();
+            line.PropertyChanged += (_, _) => UpdateTotals();
+            _lines.Add(line);
+        }
+        if (p.PaidAccountId != null)
+            AccountBox.SelectedItem = ((IEnumerable<PaymentAccount>)AccountBox.ItemsSource).FirstOrDefault(a => a.Id == p.PaidAccountId);
+        _paidTyped = true;
+        SetPaid(p.PaidAmount);
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -335,7 +370,9 @@ public partial class PurchaseEntryWindow : Window
                     SetPlace = l.PlaceChanged, Shelf = l.Shelf, Row = l.Row, Cabin = l.Cabin
                 }).ToList()
             };
-            var p = AppHost.Purchases.CreatePurchase(AppHost.Session.Actor, req);
+            var p = _correcting == null
+                ? AppHost.Purchases.CreatePurchase(AppHost.Session.Actor, req)
+                : AppHost.Purchases.CorrectPurchase(AppHost.Session.Actor, _correcting.Id, req);
             SavedPurchaseId = p.Id;
             var unplaced = _lines.Count(l => string.IsNullOrWhiteSpace(l.Shelf) && string.IsNullOrWhiteSpace(l.Row) && string.IsNullOrWhiteSpace(l.Cabin));
             var msg = $"{p.PurchaseNo} saved. {p.Lines.Count} item(s), total {Ui.Money(p.Total)}." +

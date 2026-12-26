@@ -150,6 +150,16 @@
                 </Popup>
             </Grid>
 
+            <!-- Editing a saved invoice -->
+            <Border DockPanel.Dock="Top" Margin="0,12,0,0" CornerRadius="8" Padding="14,8" Background="{StaticResource Brush.AccentSoft}"
+                    Visibility="{Binding EditingText, Converter={StaticResource HasValueToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Btn.Danger}" Margin="12,0,0,0" Padding="16,0" Height="40"
+                            Command="{Binding CancelEditCommand}" Content="Cancel edit" />
+                    <TextBlock Text="{Binding EditingText}" VerticalAlignment="Center" FontWeight="SemiBold" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+
             <!-- Not found: add it right here -->
             <Border DockPanel.Dock="Top" Margin="0,12,0,0" CornerRadius="8" Padding="14,8" Background="{StaticResource Brush.AccentSoft}"
                     Visibility="{Binding MissingText, Converter={StaticResource HasValueToVis}}">

@@ -51,6 +51,21 @@ internal static class Ledger
         return value;
     }
 
+    /// <summary>Takes out a given quantity and value (reversing a document at its own cost, not the average).</summary>
+    public static void StockOutAt(PosDbContext db, Item item, decimal qty, decimal value, StockMovementType type,
+        int refId, string refNo, DateTime date, int userId)
+    {
+        if (qty > item.StockQty) throw new BusinessException($"Not enough stock for \"{item.Name}\".");
+        item.StockQty = Money.RoundQty(item.StockQty - qty);
+        item.StockValue = Money.Round(item.StockValue - value);
+        item.UpdatedAt = date;
+        db.StockMovements.Add(new StockMovement
+        {
+            Date = date, ItemId = item.Id, Type = type, RefId = refId, RefNo = refNo,
+            QtyOut = qty, ValueOut = value, UserId = userId
+        });
+    }
+
     public static void MoneyEntry(PosDbContext db, PaymentAccount account, decimal amountIn, decimal amountOut,
         MoneyTxnType type, DateTime date, int userId, int? refId, string? refNo, int? partyId, string? description,
         int? shiftId)

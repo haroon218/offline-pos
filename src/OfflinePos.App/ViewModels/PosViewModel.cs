@@ -218,6 +218,7 @@ public sealed partial class PosViewModel : ViewModelBase
         try
         {
             _items = AppHost.Catalog.GetItems();
+            ApplyEdit();
             var map = new Dictionary<string, Item>(StringComparer.OrdinalIgnoreCase);
             foreach (var i in _items)
             {
@@ -651,7 +652,7 @@ public sealed partial class PosViewModel : ViewModelBase
     [RelayCommand]
     private void Hold()
     {
-        if (!HasBill) return;
+        if (!HasBill || _editing != null) return;
         HeldBills.Add(CurrentAsHeld());
         ResetCart();
         ShowBanner("Bill put on hold. Use Recall to bring it back.", BannerKind.Info);
@@ -660,6 +661,11 @@ public sealed partial class PosViewModel : ViewModelBase
     [RelayCommand]
     private void Recall(HeldBill? bill)
     {
+        if (_editing != null)
+        {
+            ShowBanner("Save or cancel the invoice edit first.", BannerKind.Warning);
+            return;
+        }
         bill ??= HeldBills.LastOrDefault();
         if (bill == null)
         {
@@ -711,6 +717,7 @@ public sealed partial class PosViewModel : ViewModelBase
         WalkInName = ServiceText = ServiceNote = "";
         SearchText = "";
         Recalculate();
+        EndEdit();
     }
 
     // ------------------------------------------------------------------
@@ -792,7 +799,8 @@ public sealed partial class PosViewModel : ViewModelBase
         };
         var previousBalance = Customer?.Balance;
         SaleResult? result = null;
-        if (!Try(() => result = AppHost.Sales.CompleteSale(Session.Actor, req)) || result == null)
+        if (!Try(() => result = _editing == null ? AppHost.Sales.CompleteSale(Session.Actor, req)
+                                                 : AppHost.Sales.CorrectSale(Session.Actor, _editing.Id, req)) || result == null)
         {
             ReloadItems();
             RequestFocus();

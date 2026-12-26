@@ -35,6 +35,7 @@
                         <Button Style="{StaticResource Btn}" Click="PutAway_Click" Margin="0,0,8,0" ToolTip="Where each item of this purchase goes: shelf, row and cabin">
                             <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE81D;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Put-away list" Margin="8,0,0,0" /></StackPanel>
                         </Button>
+                        <Button x:Name="EditButton" Content="Edit purchase" Style="{StaticResource Btn}" Click="Edit_Click" Margin="0,0,8,0" />
                         <Button x:Name="ReturnButton" Content="Return to supplier" Style="{StaticResource Btn.Danger}" Click="Return_Click" />
                     </StackPanel>
                     <TextBlock />

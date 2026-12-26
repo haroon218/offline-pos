@@ -1527,3 +1527,11 @@ CASH GIVEN VOUCHER	نقد ادائیگی واؤچر
 The amount is added to what the customer owes. Use Receive payment when they pay it back.	یہ رقم گاہک کے ذمے لکھی جائے گی۔ واپسی پر 'ادائیگی وصول کریں' استعمال کریں۔
 Taken by	لے جانے والا
 Taken by (person sent, optional)	لے جانے والا (بھیجا گیا شخص، اختیاری)
+Edit invoice	انوائس میں ترمیم
+Edit purchase	خریداری میں ترمیم
+Cancel edit	ترمیم منسوخ کریں
+Edit purchase {0}	خریداری {0} میں ترمیم
+Editing invoice {0}. Press Take payment to save the change.	انوائس {0} میں ترمیم ہو رہی ہے۔ تبدیلی محفوظ کرنے کے لیے ادائیگی لیں۔
+Open a shift before editing an invoice.	انوائس میں ترمیم سے پہلے شفٹ کھولیں۔
+Edit cancelled. The invoice was not changed.	ترمیم منسوخ۔ انوائس تبدیل نہیں ہوئی۔
+Save or cancel the invoice edit first.	پہلے انوائس کی ترمیم محفوظ یا منسوخ کریں۔

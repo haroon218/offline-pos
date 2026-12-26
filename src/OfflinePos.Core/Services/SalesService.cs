@@ -85,8 +85,84 @@ public sealed class SalesService
         if (req.OverrideDiscountLimit) actor.Demand(Permission.OverrideDiscount);
 
         using var db = _db.Create();
+        return Ledger.InTransaction(db, () => PostSale(db, actor, req, null));
+    }
+
+    /// <summary>
+    /// Edits a posted invoice without overwriting it: the old one is reversed in full (goods back to stock, money and
+    /// customer account undone) and the corrected invoice is posted, both or neither. Items that were already on the
+    /// invoice keep the price they were sold at.
+    /// </summary>
+    public SaleResult CorrectSale(Actor actor, int saleId, SaleRequest req)
+    {
+        actor.Demand(Permission.Pos);
+        actor.Demand(Permission.SaleReturn);
+        if (req.OverrideDiscountLimit) actor.Demand(Permission.OverrideDiscount);
+
+        using var db = _db.Create();
         return Ledger.InTransaction(db, () =>
         {
+            var old = db.Sales.Include(s => s.Lines).Include(s => s.Payments).ThenInclude(p => p.Account)
+                          .FirstOrDefault(s => s.Id == saleId) ?? throw new BusinessException("Invoice not found.");
+            if (old.ReturnedAmount > 0 || db.SaleReturns.Any(r => r.SaleId == old.Id))
+                throw new BusinessException($"{old.InvoiceNo} already has a return, so it cannot be edited. Return the rest and make a new bill.");
+            var prices = old.Lines.GroupBy(l => l.ItemId).ToDictionary(g => g.Key, g => g.First().UnitPrice);
+            var reversal = Reverse(db, actor, old);
+            var result = PostSale(db, actor, req, prices);
+            reversal.Reason = $"Correction of {old.InvoiceNo}, replaced by {result.Sale.InvoiceNo}";
+            Ledger.Audit(db, actor.UserId, "SaleCorrection",
+                $"{old.InvoiceNo} ({old.Total:N2}) reversed by {reversal.ReturnNo}, new {result.Sale.InvoiceNo} ({result.Sale.Total:N2})", _clock.Now);
+            return result;
+        });
+    }
+
+    /// <summary>A full return of an invoice; each payment goes back out of the account that received it.</summary>
+    private SaleReturn Reverse(PosDbContext db, Actor actor, Sale old)
+    {
+        var now = _clock.Now;
+        var shiftId = Ledger.OpenShiftId(db);
+        var customer = old.CustomerId != null ? db.Parties.Find(old.CustomerId.Value) : null;
+        var items = Ledger.LoadItems(db, old.Lines.Select(l => l.ItemId));
+        var ret = new SaleReturn
+        {
+            ReturnNo = Ledger.NextNumber(db, "SR"), Date = now, SaleId = old.Id, CustomerId = customer?.Id,
+            UserId = actor.UserId, ShiftId = shiftId, Total = old.Total, ServiceCharge = old.ServiceCharge,
+            CostTotal = old.Lines.Sum(l => l.CostTotal), RefundAmount = old.PaidAmount, CreditAmount = old.CreditAmount,
+            RefundAccountId = old.Payments.FirstOrDefault()?.AccountId
+        };
+        var stock = new List<(Item Item, decimal Qty, decimal Cost)>();
+        foreach (var l in old.Lines)
+        {
+            var item = items.TryGetValue(l.ItemId, out var it) ? it : throw new BusinessException("Item not found.");
+            var factor = Ledger.UnitFactorSince(db, item.Id, old.Date, l.UnitSymbol);
+            ret.Lines.Add(new SaleReturnLine { SaleLineId = l.Id, ItemId = item.Id, ItemName = l.ItemName, Qty = l.Qty, LineTotal = l.LineTotal, CostTotal = l.CostTotal });
+            stock.Add((item, Money.RoundQty(l.Qty * factor), l.CostTotal));
+            l.ReturnedQty = l.Qty;
+            l.ReturnedAmount = l.LineTotal;
+            l.ReturnedCost = l.CostTotal;
+        }
+        old.ReturnedAmount = old.Total;
+        old.ReturnedServiceCharge = old.ServiceCharge;
+        db.SaleReturns.Add(ret);
+        db.SaveChanges();
+
+        foreach (var (item, qty, cost) in stock)
+            Ledger.StockIn(db, item, qty, cost, StockMovementType.SaleReturn, ret.Id, ret.ReturnNo, now, actor.UserId);
+        foreach (var p in old.Payments)
+            Ledger.MoneyEntry(db, p.Account!, 0, p.Amount, MoneyTxnType.SaleReturn, now, actor.UserId, ret.Id, ret.ReturnNo,
+                customer?.Id, $"Correction of {old.InvoiceNo}", shiftId);
+        if (customer != null)
+        {
+            Ledger.PartyEntry(db, customer, 0, old.Total, PartyTxnType.SaleReturn, now, actor.UserId, ret.Id, ret.ReturnNo, $"Correction of {old.InvoiceNo}");
+            Ledger.PartyEntry(db, customer, old.PaidAmount, 0, PartyTxnType.Payment, now, actor.UserId, ret.Id, ret.ReturnNo, "Refund paid");
+        }
+        return ret;
+    }
+
+    private SaleResult PostSale(PosDbContext db, Actor actor, SaleRequest req, Dictionary<int, decimal>? keptPrices)
+    {
+            var service = Money.Round(req.ServiceCharge);
+            if (req.Lines.Count == 0 && service == 0) throw new BusinessException("The bill is empty.");
             var now = _clock.Now;
             var open = Ledger.OpenShiftOwner(db);
             var shiftId = open?.Id;
@@ -103,9 +179,10 @@ public sealed class SalesService
             {
                 if (!items.TryGetValue(l.ItemId, out var item)) throw new BusinessException("Item not found.");
                 if (!item.IsActive) throw new BusinessException($"\"{item.Name}\" is inactive and cannot be sold.");
-                if (item.SalePrice <= 0) throw new BusinessException($"\"{item.Name}\" has no sale price.");
+                var price = keptPrices != null && keptPrices.TryGetValue(item.Id, out var kept) ? kept : item.SalePrice;
+                if (price <= 0) throw new BusinessException($"\"{item.Name}\" has no sale price.");
                 Ledger.ValidateQty(item, item.Unit, l.Qty);
-                inputs.Add(new CalcLineInput(l.Qty, item.SalePrice, item.MaxDiscountPerUnit, l.DiscountPerUnit, item.Name));
+                inputs.Add(new CalcLineInput(l.Qty, price, Pricing.MaxDiscountPerUnit(price, item.MaxDiscountType, item.MaxDiscountValue), l.DiscountPerUnit, item.Name));
             }
 
             var calc = SaleCalculator.Calculate(inputs, req.BillDiscount, req.OverrideDiscountLimit);
@@ -170,7 +247,7 @@ public sealed class SalesService
                 sale.Lines.Add(new SaleLine
                 {
                     ItemId = item.Id, ItemName = item.Name, UnitSymbol = item.Unit?.Symbol ?? "",
-                    Qty = l.Qty, UnitPrice = item.SalePrice, DiscountPerUnit = Money.Round(l.DiscountPerUnit),
+                    Qty = l.Qty, UnitPrice = inputs[i].UnitPrice, DiscountPerUnit = Money.Round(l.DiscountPerUnit),
                     BillDiscountShare = c.BillShare, LineTotal = c.LineTotal
                 });
             }
@@ -218,7 +295,6 @@ public sealed class SalesService
 
             var low = sale.Lines.Select(l => items[l.ItemId]).Distinct().Where(i => i.IsLowStock).ToList();
             return new SaleResult { Sale = sale, LowStockItems = low };
-        });
     }
 
     public SaleReturn ReturnSale(Actor actor, SaleReturnRequest req)
