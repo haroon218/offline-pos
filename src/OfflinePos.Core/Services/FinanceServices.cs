@@ -94,6 +94,35 @@ public sealed class PartyService
         return Settle(actor, supplierId, PartyType.Supplier, accountId, amount, note);
     }
 
+    /// <summary>
+    /// Cash given to a customer without goods (a loan or advance). It is not an expense: the customer owes it,
+    /// and pays it back through "Receive payment".
+    /// </summary>
+    public PartyTransaction GiveCashToCustomer(Actor actor, int customerId, int accountId, decimal amount, string? note)
+    {
+        actor.Demand(Permission.ManageParties);
+        amount = Money.Round(amount);
+        if (amount <= 0) throw new BusinessException("Amount must be greater than zero.");
+        using var db = _db.Create();
+        return Ledger.InTransaction(db, () =>
+        {
+            var now = _clock.Now;
+            var customer = db.Parties.Find(customerId);
+            if (customer == null || customer.Type != PartyType.Customer) throw new BusinessException("Customer not found.");
+            if (!customer.IsActive) throw new BusinessException("This customer is inactive.");
+            if (customer.CreditLimit > 0 && customer.Balance + amount > customer.CreditLimit)
+                throw new BusinessException($"Credit limit exceeded for {customer.Name}. Limit: {customer.CreditLimit:N2}, current balance: {customer.Balance:N2}.");
+            var account = Ledger.ActiveAccount(db, accountId);
+            if (amount > account.Balance)
+                throw new BusinessException($"{account.Name} has only {account.Balance:N2}.");
+            var refNo = Ledger.NextNumber(db, "ADV");
+            Ledger.MoneyEntry(db, account, 0, amount, MoneyTxnType.CustomerAdvance, now, actor.UserId, null, refNo, customer.Id, $"Cash given to {customer.Name}", Ledger.OpenShiftId(db));
+            Ledger.PartyEntry(db, customer, amount, 0, PartyTxnType.CashGiven, now, actor.UserId, null, refNo, string.IsNullOrWhiteSpace(note) ? "Cash given" : note.Trim());
+            db.SaveChanges();
+            return db.PartyTransactions.Local.Last();
+        });
+    }
+
     private PartyTransaction Settle(Actor actor, int partyId, PartyType type, int accountId, decimal amount, string? note)
     {
         amount = Money.Round(amount);

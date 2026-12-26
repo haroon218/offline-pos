@@ -29,6 +29,9 @@ public sealed class SaleRequest
     public List<PaymentRequest> Payments { get; set; } = new();
     public bool OverrideDiscountLimit { get; set; }
     public string? Notes { get; set; }
+    public string? WalkInName { get; set; }
+    public decimal ServiceCharge { get; set; }
+    public string? ServiceNote { get; set; }
 }
 
 public sealed class SaleResult
@@ -58,6 +61,8 @@ public sealed class SaleReturnRequest
     /// <summary>Cash/bank paid back. The rest of the return total is deducted from the customer's balance.</summary>
     public decimal? RefundAmount { get; set; }
     public string? Reason { get; set; }
+    /// <summary>Part of the invoice's service charge to give back.</summary>
+    public decimal ServiceRefund { get; set; }
 }
 
 public sealed class SalesService
@@ -74,7 +79,9 @@ public sealed class SalesService
     public SaleResult CompleteSale(Actor actor, SaleRequest req)
     {
         actor.Demand(Permission.Pos);
-        if (req.Lines.Count == 0) throw new BusinessException("The bill is empty.");
+        var service = Money.Round(req.ServiceCharge);
+        if (service < 0) throw new BusinessException("Service charges cannot be negative.");
+        if (req.Lines.Count == 0 && service == 0) throw new BusinessException("The bill is empty.");
         if (req.OverrideDiscountLimit) actor.Demand(Permission.OverrideDiscount);
 
         using var db = _db.Create();
@@ -121,11 +128,12 @@ public sealed class SalesService
             }
             decimal tendered = payments.Sum(p => p.Amount);
             decimal nonCash = payments.Where(p => p.Account.Id != cashAccount.Id).Sum(p => p.Amount);
-            if (nonCash > calc.Total)
+            var total = calc.Total + service;
+            if (nonCash > total)
                 throw new BusinessException("Card/bank payment cannot be more than the bill. Only cash can have change.");
-            decimal change = Math.Max(0, tendered - calc.Total);
+            decimal change = Math.Max(0, tendered - total);
             decimal paid = tendered - change;
-            decimal credit = calc.Total - paid;
+            decimal credit = total - paid;
 
             Party? customer = null;
             if (req.CustomerId != null)
@@ -149,8 +157,10 @@ public sealed class SalesService
                 InvoiceNo = Ledger.NextNumber(db, "INV"),
                 Date = now, CustomerId = customer?.Id, UserId = actor.UserId, ShiftId = shiftId,
                 GrossAmount = calc.Gross, LineDiscount = calc.LineDiscount, BillDiscount = calc.BillDiscount,
-                Total = calc.Total, PaidAmount = paid, CreditAmount = credit, Tendered = tendered, Change = change,
-                DiscountOverridden = req.OverrideDiscountLimit, Notes = req.Notes
+                Total = total, PaidAmount = paid, CreditAmount = credit, Tendered = tendered, Change = change,
+                DiscountOverridden = req.OverrideDiscountLimit, Notes = req.Notes,
+                WalkInName = customer == null ? Clip(req.WalkInName, 60) : null,
+                ServiceCharge = service, ServiceNote = service > 0 ? Clip(req.ServiceNote, 120) : null
             };
             for (int i = 0; i < req.Lines.Count; i++)
             {
@@ -214,7 +224,9 @@ public sealed class SalesService
     {
         actor.Demand(Permission.SaleReturn);
         var lines = req.Lines.Where(l => l.Qty != 0).ToList();
-        if (lines.Count == 0) throw new BusinessException("Enter the quantity to return.");
+        var serviceBack = Money.Round(req.ServiceRefund);
+        if (serviceBack < 0) throw new BusinessException("Service charges cannot be negative.");
+        if (lines.Count == 0 && serviceBack == 0) throw new BusinessException("Enter the quantity to return.");
 
         using var db = _db.Create();
         return Ledger.InTransaction(db, () =>
@@ -298,7 +310,14 @@ public sealed class SalesService
                 }
             }
 
-            ret.Total = ret.Lines.Sum(x => x.LineTotal);
+            if (serviceBack > 0)
+            {
+                var left = sale == null ? 0 : sale.ServiceCharge - sale.ReturnedServiceCharge;
+                if (serviceBack > left) throw new BusinessException($"Only {left:N2} of the service charge can be given back.");
+                sale!.ReturnedServiceCharge += serviceBack;
+                ret.ServiceCharge = serviceBack;
+            }
+            ret.Total = ret.Lines.Sum(x => x.LineTotal) + serviceBack;
             ret.CostTotal = ret.Lines.Sum(x => x.CostTotal);
 
             decimal refund = Money.Round(req.RefundAmount ?? ret.Total);
@@ -368,6 +387,12 @@ public sealed class SalesService
         return id == null ? null : GetSale(id.Value);
     }
 
+    private static string? Clip(string? text, int max)
+    {
+        var t = text?.Trim();
+        return string.IsNullOrEmpty(t) ? null : t.Length <= max ? t : t[..max];
+    }
+
     public const int ReferenceMaxLength = 40;
 
     /// <summary>Trims a slip / transaction number. Refuses anything that looks like a full card number, so card numbers are never stored.</summary>
@@ -395,6 +420,7 @@ public sealed class SalesService
         {
             var t = $"%{text.Trim()}%";
             q = q.Where(s => EF.Functions.Like(s.InvoiceNo, t) || (s.Customer != null && EF.Functions.Like(s.Customer.Name, t))
+                             || (s.WalkInName != null && EF.Functions.Like(s.WalkInName, t))
                              || s.Payments.Any(p => p.Reference != null && EF.Functions.Like(p.Reference, t)));
         }
         return q.OrderByDescending(s => s.Id).ToList();

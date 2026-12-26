@@ -60,7 +60,9 @@ public enum MoneyTxnType
     OwnerDeposit = 11,
     OwnerWithdrawal = 12,
     OtherIncome = 13,
-    CashShortExcess = 14
+    CashShortExcess = 14,
+    /// <summary>Cash lent to a customer without goods; the customer owes it back.</summary>
+    CustomerAdvance = 15
 }
 
 public enum PartyTxnType
@@ -72,7 +74,8 @@ public enum PartyTxnType
     Purchase = 5,
     PurchaseReturn = 6,
     Payment = 7,
-    Adjustment = 8
+    Adjustment = 8,
+    CashGiven = 9
 }
 
 public enum AdjustmentReason

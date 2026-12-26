@@ -112,7 +112,7 @@ public sealed partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void SignOut()
     {
-        if (Items.FirstOrDefault(i => i.Key == "pos")?.Instance is PosViewModel pos && pos.HasItems &&
+        if (Items.FirstOrDefault(i => i.Key == "pos")?.Instance is PosViewModel pos && pos.HasBill &&
             !Dialogs.Confirm("There are items in the current bill. Sign out anyway? The bill will be lost.")) return;
         _timer.Stop();
         ((App)Application.Current).SignOut();

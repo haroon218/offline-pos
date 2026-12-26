@@ -71,8 +71,11 @@ public sealed partial class CartLine : ObservableObject
 
 public sealed record HeldBill(DateTime At, Party? Customer, decimal BillDiscount, List<(Item Item, decimal Qty, decimal Discount)> Lines)
 {
-    public string Title => $"{At:hh:mm tt} · {Lines.Count} item(s)" + (Customer != null ? $" · {Customer.Name}" : "");
-    public decimal Amount => Lines.Sum(l => Money.Round(l.Qty * (l.Item.SalePrice - l.Discount))) - BillDiscount;
+    public string WalkInName { get; init; } = "";
+    public string ServiceText { get; init; } = "";
+    public string ServiceNote { get; init; } = "";
+    public string Title => $"{At:hh:mm tt} · {Lines.Count} item(s)" + (Customer != null ? $" · {Customer.Name}" : WalkInName.Length > 0 ? $" · {WalkInName}" : "");
+    public decimal Amount => Lines.Sum(l => Money.Round(l.Qty * (l.Item.SalePrice - l.Discount))) - BillDiscount + (Ui.TryParseDecimal(ServiceText, out var s) ? s : 0);
 }
 
 public enum BannerKind { None, Info, Success, Warning, Error }
@@ -122,6 +125,14 @@ public sealed partial class PosViewModel : ViewModelBase
     [ObservableProperty] private Item? _selectedResult;
     [ObservableProperty] private CartLine? _selectedLine;
     [ObservableProperty] private Party? _customer;
+    [ObservableProperty] private string _walkInName = "";
+    [ObservableProperty] private string _serviceText = "";
+    [ObservableProperty] private string _serviceNote = "";
+
+    public decimal ServiceCharge => Ui.TryParseDecimal(ServiceText, out var v) && v > 0 ? Money.Round(v) : 0;
+    /// <summary>A bill can be items, service charges, or both.</summary>
+    public bool HasBill => HasItems || ServiceCharge > 0;
+    partial void OnServiceTextChanged(string value) => Recalculate();
     [ObservableProperty] private decimal _billDiscount;
 
     [ObservableProperty] private decimal _gross;
@@ -282,7 +293,7 @@ public sealed partial class PosViewModel : ViewModelBase
         var raw = SearchText.Trim();
         if (raw.Length == 0)
         {
-            if (HasItems) Pay(null);
+            if (HasBill) Pay(null);
             return;
         }
         decimal qty = 1;
@@ -482,7 +493,7 @@ public sealed partial class PosViewModel : ViewModelBase
             LineDiscount = r.LineDiscount;
             AppliedBillDiscount = r.BillDiscount;
             MaxBillDiscount = r.MaxBillDiscount;
-            Total = r.Total;
+            Total = r.Total + ServiceCharge;
             QtyCount = Lines.Sum(l => l.Qty);
             Violations = problems.Count == 0 ? null : string.Join("\n", problems.Distinct());
         }
@@ -638,8 +649,8 @@ public sealed partial class PosViewModel : ViewModelBase
     [RelayCommand]
     private void Hold()
     {
-        if (!HasItems) return;
-        HeldBills.Add(new HeldBill(DateTime.Now, Customer, BillDiscount, Lines.Select(l => (l.Item, l.Qty, l.DiscountPerUnit)).ToList()));
+        if (!HasBill) return;
+        HeldBills.Add(CurrentAsHeld());
         ResetCart();
         ShowBanner("Bill put on hold. Use Recall to bring it back.", BannerKind.Info);
     }
@@ -653,10 +664,10 @@ public sealed partial class PosViewModel : ViewModelBase
             ShowBanner("No bills on hold.", BannerKind.Info);
             return;
         }
-        if (HasItems)
+        if (HasBill)
         {
             if (!Dialogs.Confirm("Put the current bill on hold and recall the selected one?")) return;
-            HeldBills.Add(new HeldBill(DateTime.Now, Customer, BillDiscount, Lines.Select(l => (l.Item, l.Qty, l.DiscountPerUnit)).ToList()));
+            HeldBills.Add(CurrentAsHeld());
         }
         HeldBills.Remove(bill);
         ResetCart();
@@ -669,6 +680,9 @@ public sealed partial class PosViewModel : ViewModelBase
             Lines.Add(line);
         }
         BillDiscount = bill.BillDiscount;
+        WalkInName = bill.WalkInName;
+        ServiceText = bill.ServiceText;
+        ServiceNote = bill.ServiceNote;
         Recalculate();
         ShowBanner(null, BannerKind.None);
         RequestFocus();
@@ -677,10 +691,14 @@ public sealed partial class PosViewModel : ViewModelBase
     [RelayCommand]
     private void ClearBill()
     {
-        if (HasItems && !Dialogs.Confirm("Remove all items from this bill?")) return;
+        if (HasBill && !Dialogs.Confirm("Remove all items from this bill?")) return;
         ResetCart();
         RequestFocus();
     }
+
+    private HeldBill CurrentAsHeld() =>
+        new(DateTime.Now, Customer, BillDiscount, Lines.Select(l => (l.Item, l.Qty, l.DiscountPerUnit)).ToList())
+        { WalkInName = WalkInName, ServiceText = ServiceText, ServiceNote = ServiceNote };
 
     private void ResetCart()
     {
@@ -688,6 +706,7 @@ public sealed partial class PosViewModel : ViewModelBase
         Lines.Clear();
         Customer = null;
         BillDiscount = 0;
+        WalkInName = ServiceText = ServiceNote = "";
         SearchText = "";
         Recalculate();
     }
@@ -700,7 +719,12 @@ public sealed partial class PosViewModel : ViewModelBase
     private void Pay(string? mode)
     {
         Ui.CommitEdits();
-        if (!HasItems)
+        if (ServiceText.Trim().Length > 0 && (!Ui.TryParseDecimal(ServiceText, out var typed) || typed < 0))
+        {
+            ShowBanner("Service charges: enter a valid amount.", BannerKind.Error);
+            return;
+        }
+        if (!HasBill)
         {
             ShowBanner("Scan an item first.", BannerKind.Info);
             RequestFocus();
@@ -748,7 +772,7 @@ public sealed partial class PosViewModel : ViewModelBase
             ChooseCustomer();
             if (Customer == null) { RequestFocus(); return; }
         }
-        var payWin = new PaymentWindow(calc.Total, Customer, payMode);
+        var payWin = new PaymentWindow(calc.Total + ServiceCharge, Customer, payMode);
         if (Dialogs.ShowDialog(payWin) != true)
         {
             RequestFocus();
@@ -761,7 +785,8 @@ public sealed partial class PosViewModel : ViewModelBase
             BillDiscount = BillDiscount,
             OverrideDiscountLimit = overrideLimits,
             Lines = Lines.Select(l => new SaleLineRequest { ItemId = l.Item.Id, Qty = l.Qty, DiscountPerUnit = l.DiscountPerUnit }).ToList(),
-            Payments = payWin.Payments
+            Payments = payWin.Payments,
+            WalkInName = WalkInName, ServiceCharge = ServiceCharge, ServiceNote = ServiceNote
         };
         var previousBalance = Customer?.Balance;
         SaleResult? result = null;

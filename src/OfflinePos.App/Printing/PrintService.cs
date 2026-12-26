@@ -147,6 +147,7 @@ public static partial class PrintService
             panel.Children.Add(Row(L("Customer") + ": " + sale.Customer.Name, "", true, small));
             if (!string.IsNullOrWhiteSpace(sale.Customer.Phone)) panel.Children.Add(Row(L("Phone") + ": " + sale.Customer.Phone, "", false, small));
         }
+        else if (sale.WalkInName != null) panel.Children.Add(Row(L("Customer") + ": " + sale.WalkInName, "", true, small));
         panel.Children.Add(Line(false));
 
         // ---------- Items ----------
@@ -186,6 +187,11 @@ public static partial class PrintService
         panel.Children.Add(Row(L("Sub-total"), sale.GrossAmount.ToString("N2")));
         if (sale.LineDiscount > 0) panel.Children.Add(Row(L("Item discounts"), "−" + sale.LineDiscount.ToString("N2")));
         if (sale.BillDiscount > 0) panel.Children.Add(Row(L("Bill discount"), "−" + sale.BillDiscount.ToString("N2")));
+        if (sale.ServiceCharge > 0)
+        {
+            panel.Children.Add(Row(L("Service charges"), sale.ServiceCharge.ToString("N2"), true));
+            if (sale.ServiceNote != null) panel.Children.Add(T("   " + sale.ServiceNote, small));
+        }
         var totalRow = Row(L("TOTAL"), $"{s.Currency} {sale.Total:N2}", true, width < 200 ? 14 : 16);
         foreach (var tb in totalRow.Children.OfType<TextBlock>()) tb.Foreground = Brushes.White;
         panel.Children.Add(new Border { Background = Brushes.Black, Padding = new Thickness(6, 3, 6, 3), Margin = new Thickness(0, 5, 0, 5), Child = totalRow });
@@ -756,7 +762,7 @@ public static partial class PrintService
         var billTo = P(lh: 16);
         billTo.Inlines.Add(R(L("BILL TO"), 8, FontWeights.Bold, Muted));
         billTo.Inlines.Add(new LineBreak());
-        billTo.Inlines.Add(R(sale.Customer?.Name ?? L("Walk-in customer"), 13, FontWeights.Bold));
+        billTo.Inlines.Add(R(sale.BuyerName ?? L("Walk-in customer"), 13, FontWeights.Bold));
         if (!string.IsNullOrWhiteSpace(sale.Customer?.Phone)) { billTo.Inlines.Add(new LineBreak()); billTo.Inlines.Add(R(sale.Customer!.Phone!, 10, null, Muted)); }
         if (!string.IsNullOrWhiteSpace(sale.Customer?.Address)) { billTo.Inlines.Add(new LineBreak()); billTo.Inlines.Add(R(sale.Customer!.Address!, 10, null, Muted)); }
         ir.Cells.Add(new TableCell(billTo) { Background = Soft, Padding = new Thickness(12, 10, 12, 10) });
@@ -861,6 +867,7 @@ public static partial class PrintService
         S(L("Sub-total"), sale.GrossAmount.ToString("N2"));
         if (sale.LineDiscount > 0) S(L("Item discounts"), "−" + sale.LineDiscount.ToString("N2"));
         if (sale.BillDiscount > 0) S(L("Bill discount"), "−" + sale.BillDiscount.ToString("N2"));
+        if (sale.ServiceCharge > 0) S(L("Service charges") + (sale.ServiceNote != null ? $" · {sale.ServiceNote}" : ""), sale.ServiceCharge.ToString("N2"));
         S(L("TOTAL") + $" ({s.Currency})", sale.Total.ToString("N2"), true, Brushes.White, HeadBg);
         foreach (var p in sale.Payments)
             S($"{L("Paid")} · {p.Account?.Name}" + (p.Reference != null ? $" · {L("Ref")} {p.Reference}" : ""), p.Amount.ToString("N2"));

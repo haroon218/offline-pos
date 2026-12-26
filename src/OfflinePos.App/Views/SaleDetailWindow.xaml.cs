@@ -29,16 +29,19 @@ public partial class SaleDetailWindow : Window
         _sale = AppHost.Sales.GetSale(saleId) ?? throw new BusinessException("Invoice not found.");
         Title = "Invoice " + _sale.InvoiceNo;
         InvoiceText.Text = _sale.InvoiceNo;
-        MetaText.Text = $"{_sale.Date:dddd, dd MMM yyyy  hh:mm tt}  ·  {_sale.Customer?.Name ?? "Walk-in customer"}  ·  by {_sale.User?.FullName}";
+        MetaText.Text = $"{_sale.Date:dddd, dd MMM yyyy  hh:mm tt}  ·  {_sale.BuyerName ?? "Walk-in customer"}  ·  by {_sale.User?.FullName}";
         TotalText.Text = Ui.Money(_sale.Total);
         var pays = string.Join(", ", _sale.Payments.Select(p => $"{p.Account?.Name} {p.Amount:N2}" + (p.Reference != null ? $" (Ref {p.Reference})" : "")));
         PaymentText.Text = $"Paid: {(pays.Length == 0 ? "—" : pays)}" + (_sale.CreditAmount > 0 ? $"  ·  Credit {_sale.CreditAmount:N2}" : "")
                            + (_sale.Change > 0 ? $"  ·  Change {_sale.Change:N2}" : "") + (_sale.ReturnedAmount > 0 ? $"  ·  Returned {_sale.ReturnedAmount:N2}" : "")
-                           + (_sale.TotalDiscount > 0 ? $"  ·  Discount {_sale.TotalDiscount:N2}" : "");
+                           + (_sale.TotalDiscount > 0 ? $"  ·  Discount {_sale.TotalDiscount:N2}" : "")
+                           + (_sale.ServiceCharge > 0 ? $"  ·  Service charges {_sale.ServiceCharge:N2}" + (_sale.ServiceNote != null ? $" ({_sale.ServiceNote})" : "") : "");
         _rows = _sale.Lines.Select(l => new ReturnRow { Line = l }).ToList();
         LinesGrid.ItemsSource = _rows;
 
-        bool canReturn = AppHost.Session.Can(Permission.SaleReturn) && _rows.Any(r => r.CanReturn);
+        var serviceLeft = _sale.ServiceCharge - _sale.ReturnedServiceCharge;
+        if (serviceLeft <= 0) ServiceRefundPanel.Visibility = Visibility.Collapsed;
+        bool canReturn = AppHost.Session.Can(Permission.SaleReturn) && (serviceLeft > 0 || _rows.Any(r => r.CanReturn));
         if (!canReturn)
         {
             ReturnAllButton.Visibility = Visibility.Collapsed;
@@ -70,6 +73,7 @@ public partial class SaleDetailWindow : Window
             q = Math.Min(q, r.Remaining);
             total += q == r.Remaining ? r.Line.LineTotal - r.Line.ReturnedAmount : Core.Domain.Money.Round(r.Line.LineTotal * q / r.Line.Qty);
         }
+        if (ServiceRefundBox != null && Ui.TryParseDecimal(ServiceRefundBox.Text, out var s) && s > 0) total += s;
         return total;
     }
 
@@ -117,7 +121,13 @@ public partial class SaleDetailWindow : Window
             }
             if (q > 0) req.Lines.Add(new SaleReturnLineRequest { SaleLineId = r.Line.Id, ItemId = r.Line.ItemId, Qty = q });
         }
-        if (req.Lines.Count == 0)
+        if (!Ui.TryParseDecimal(ServiceRefundBox.Text, out var serviceBack) || serviceBack < 0)
+        {
+            Dialogs.Error("Service charges: enter a valid amount.");
+            return;
+        }
+        req.ServiceRefund = serviceBack;
+        if (req.Lines.Count == 0 && serviceBack == 0)
         {
             Dialogs.Info("Enter the quantity to return in the RETURN QTY column.");
             return;

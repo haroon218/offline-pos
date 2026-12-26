@@ -36,6 +36,10 @@
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="REASON" Style="{StaticResource Text.Label}" />
                         <TextBox x:Name="ReasonBox" Tag="e.g. damaged, wrong item" />
+                        <StackPanel x:Name="ServiceRefundPanel" Margin="0,8,0,0">
+                            <TextBlock x:Name="ServiceRefundLabel" Text="GIVE BACK SERVICE CHARGE" Style="{StaticResource Text.Label}" />
+                            <TextBox x:Name="ServiceRefundBox" Style="{StaticResource Input.Number}" TextChanged="ReturnQty_Changed" />
+                        </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="4" VerticalAlignment="Bottom">
                         <TextBlock x:Name="ReturnTotalText" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,0,0,8" />

@@ -68,7 +68,7 @@
                 <DataGrid.Columns>
                     <DataGridTemplateColumn Header="INVOICE" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Btn.DocLink}" Content="{Binding InvoiceNo}" Command="{x:Static inf:DocumentOpener.OpenCommand}" CommandParameter="{Binding InvoiceNo}" /></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
                     <DataGridTextColumn Header="DATE / TIME" Binding="{Binding Date, StringFormat='dd-MMM-yy hh:mm tt'}" Width="170" ElementStyle="{StaticResource Cell.Left}" />
-                    <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Customer.Name, TargetNullValue='Walk-in'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
+                    <DataGridTextColumn Header="CUSTOMER" Binding="{Binding BuyerName, Mode=OneWay, TargetNullValue='Walk-in'}" Width="*" MinWidth="170" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn inf:GridBehavior.Optional="True" Header="USER" Binding="{Binding User.Username}" Width="100" ElementStyle="{StaticResource Cell.Left}" />
                     <DataGridTextColumn inf:GridBehavior.Optional="True" Header="DISCOUNT" Binding="{Binding TotalDiscount, StringFormat=N2}" Width="100" ElementStyle="{StaticResource Cell.Right}" />
                     <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, StringFormat=N2}" Width="110" ElementStyle="{StaticResource Cell.RightBold}" />

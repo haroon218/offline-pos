@@ -21,6 +21,7 @@ public sealed partial class PartiesViewModel : ViewModelBase
     public string NewText => IsCustomer ? "New customer" : "New supplier";
     public string BalanceHeader => IsCustomer ? "RECEIVABLE" : "PAYABLE";
     public string SettleText => IsCustomer ? "Receive payment" : "Pay supplier";
+    public bool CanGiveCash => IsCustomer && Session.Can(Permission.ManageParties);
     public bool CanSettle => IsCustomer ? Session.Can(Permission.ReceiveCustomerPayment) : Session.Can(Permission.ManageParties);
     public bool CanEdit => Session.Can(Permission.ManageParties);
     public bool CanStatement => Session.Can(Permission.ViewReports);
@@ -110,6 +111,32 @@ public sealed partial class PartiesViewModel : ViewModelBase
         {
             Load();
             // The payment slip: print it for the customer, or save as PDF and send it.
+            if (slipNo != null) DocumentOpener.ShowVoucher(slipNo);
+        }
+    }
+
+    [RelayCommand]
+    private void GiveCash(Party? p)
+    {
+        p ??= Selected;
+        if (p == null) { Dialogs.Info("Select a customer first."); return; }
+        var accounts = AppHost.Accounts.GetAccounts();
+        var f = new FormWindow($"Give cash to {p.Name}", $"Current balance owed by customer: {Ui.Money(p.Balance)}", saveText: "Give cash");
+        var amount = f.Number("Amount", null, big: true);
+        var account = f.Combo("Paid from", accounts, a => $"{a.Name}  ({a.Balance:N2})", accounts.FirstOrDefault(a => a.IsSystem));
+        var note = f.Text("Reason or note");
+        f.Note("The amount is added to what the customer owes. Use Receive payment when they pay it back.");
+        string? slipNo = null;
+        if (f.Show(() =>
+            {
+                var amt = Ui.ParseDecimal(amount.Text, "Amount");
+                var acc = FormWindow.Selected<PaymentAccount>(account) ?? throw new BusinessException("Choose an account.");
+                var t = AppHost.Parties.GiveCashToCustomer(Session.Actor, p.Id, acc.Id, amt, note.Text);
+                CashDrawer.ForCash(acc.Id, amt);
+                slipNo = t.RefNo;
+            }))
+        {
+            Load();
             if (slipNo != null) DocumentOpener.ShowVoucher(slipNo);
         }
     }

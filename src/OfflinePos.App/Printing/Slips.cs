@@ -95,6 +95,7 @@ public static class SlipModels
         foreach (var l in r.Lines)
             m.Lines.Add(new SlipLine(l.ItemName, $"{Ui.Qty(l.Qty)} {l.Item?.Unit?.Symbol}".Trim(),
                 l.Qty == 0 ? "" : (l.LineTotal / l.Qty).ToString("N2"), l.LineTotal.ToString("N2")));
+        if (r.ServiceCharge > 0) m.Totals.Add(new SlipTotal(L("Service charges"), r.ServiceCharge.ToString("N2")));
         m.Totals.Add(new SlipTotal(L("Return total"), r.Total.ToString("N2"), true));
         if (r.RefundAmount > 0)
             m.Totals.Add(new SlipTotal($"{L("Refunded")} · {(r.RefundAccount == null ? "" : Method(r.RefundAccount.Name, r.RefundAccount.Type))}", r.RefundAmount.ToString("N2")));

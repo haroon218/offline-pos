@@ -152,6 +152,14 @@ public class Sale
     public decimal ReturnedAmount { get; set; }
     public bool DiscountOverridden { get; set; }
     public string? Notes { get; set; }
+    /// <summary>Name of a buyer who is not a saved customer; printed on the bill.</summary>
+    public string? WalkInName { get; set; }
+    /// <summary>Labour / workshop service billed with the invoice. Part of Total; has no stock cost.</summary>
+    public decimal ServiceCharge { get; set; }
+    public string? ServiceNote { get; set; }
+    public decimal ReturnedServiceCharge { get; set; }
+
+    public string? BuyerName => Customer?.Name ?? WalkInName;
 
     public List<SaleLine> Lines { get; set; } = new();
     public List<SalePayment> Payments { get; set; } = new();
@@ -217,6 +225,8 @@ public class SaleReturn
     /// <summary>Amount deducted from the customer's balance instead of paid back.</summary>
     public decimal CreditAmount { get; set; }
     public string? Reason { get; set; }
+    /// <summary>Service charge given back with this return (included in Total).</summary>
+    public decimal ServiceCharge { get; set; }
     public List<SaleReturnLine> Lines { get; set; } = new();
 }
 

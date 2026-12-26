@@ -331,6 +331,11 @@
                     </DockPanel>
                 </Border>
 
+                <!-- A name for a buyer who is not a saved customer -->
+                <TextBox x:Name="WalkInBox" DockPanel.Dock="Top" Margin="0,8,0,0" MaxLength="60"
+                         Text="{Binding WalkInName, UpdateSourceTrigger=PropertyChanged}" Tag="Customer name for the bill (optional)"
+                         Visibility="{Binding Customer, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}" />
+
                 <!-- Bottom: payment -->
                 <StackPanel DockPanel.Dock="Bottom">
                     <TextBlock Text="QUICK PAYMENT" Style="{StaticResource Text.Overline}" Foreground="{StaticResource Brush.SidebarText}" Margin="0,0,0,8" />
@@ -395,6 +400,18 @@
                                 <Run Text="Bill discount" /> <Run Text="{Binding MaxBillDiscount, StringFormat='(max {0:N2})', Mode=OneWay}" FontSize="11" />
                             </TextBlock>
                         </DockPanel>
+
+                        <TextBlock Text="Service charges" Style="{StaticResource SideLabel}" Margin="0,10,0,4" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ServiceBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" ToolTip="Labour / repair amount"
+                                     Text="{Binding ServiceText, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Grid.Column="2" MaxLength="120" Tag="Work done (optional)" Text="{Binding ServiceNote, UpdateSourceTrigger=PropertyChanged}" />
+                        </Grid>
 
                         <Border Background="{StaticResource Brush.SidebarHover}" CornerRadius="12" Padding="16,12" Margin="0,14,0,0">
                             <StackPanel>

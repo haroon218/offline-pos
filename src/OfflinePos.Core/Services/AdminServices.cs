@@ -200,7 +200,7 @@ public sealed class IntegrityService
         var sales = db.Sales.AsNoTracking().Include(s => s.Lines).Include(s => s.Payments).AsSplitQuery().ToList();
         foreach (var s in sales)
         {
-            var lines = s.Lines.Sum(l => l.LineTotal);
+            var lines = s.Lines.Sum(l => l.LineTotal) + s.ServiceCharge;
             if (lines != s.Total) issues.Add(new IntegrityIssue("Invoice lines", s.InvoiceNo, s.Total, lines));
             var paid = s.Payments.Sum(p => p.Amount);
             if (paid + s.CreditAmount != s.Total) issues.Add(new IntegrityIssue("Invoice payments", s.InvoiceNo, s.Total, paid + s.CreditAmount));

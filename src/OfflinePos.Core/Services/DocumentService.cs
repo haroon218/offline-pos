@@ -116,6 +116,7 @@ public sealed class DocumentService
         string title = txn.Type switch
         {
             MoneyTxnType.CustomerReceipt => "PAYMENT RECEIPT",
+            MoneyTxnType.CustomerAdvance => "CASH GIVEN VOUCHER",
             MoneyTxnType.SupplierPayment => "PAYMENT VOUCHER",
             MoneyTxnType.Expense => "EXPENSE VOUCHER",
             MoneyTxnType.OwnerDeposit => "OWNER DEPOSIT",

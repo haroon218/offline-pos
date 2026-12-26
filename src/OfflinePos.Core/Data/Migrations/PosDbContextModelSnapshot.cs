@@ -709,6 +709,15 @@ namespace OfflinePos.Core.Data.Migrations
                     b.Property<decimal>("ReturnedAmount")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("ReturnedServiceCharge")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ServiceCharge")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ServiceNote")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("ShiftId")
                         .HasColumnType("INTEGER");
 
@@ -720,6 +729,9 @@ namespace OfflinePos.Core.Data.Migrations
 
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("WalkInName")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -857,6 +869,9 @@ namespace OfflinePos.Core.Data.Migrations
 
                     b.Property<int?>("SaleId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("ServiceCharge")
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("ShiftId")
                         .HasColumnType("INTEGER");

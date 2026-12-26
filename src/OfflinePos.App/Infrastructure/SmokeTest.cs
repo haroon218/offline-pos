@@ -392,6 +392,25 @@ public static class SmokeTest
                 if (pos.HasItems) Errors.Add("[pos with bill] bill was not cleared after hold");
             });
 
+            // Repair bill: a buyer's name and service charges on the till.
+            Step("pos service charge and walk-in name", () =>
+            {
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is not PosViewModel pos) { Errors.Add("[pos service] POS page not open"); return; }
+                pos.PickResult(AppHost.Catalog.GetItem(itemId));
+                pos.WalkInName = "Haji Sahib";
+                pos.ServiceText = "500";
+                pos.ServiceNote = "Tractor engine repair";
+                Pump(600);
+                var expected = pos.Lines[0].LineTotal + 500;
+                if (pos.Total != expected) Errors.Add($"[pos service] total is {pos.Total}, expected {expected}");
+                Shot(Application.Current.MainWindow, "page pos service charge");
+                pos.HoldCommand.Execute(null);
+                Pump(300);
+                if (pos.HasBill || pos.WalkInName.Length > 0) Errors.Add("[pos service] bill was not cleared after hold");
+            });
+
             // An unknown name or barcode can be added from the till.
             Step("pos offers to add a missing item", () =>
             {

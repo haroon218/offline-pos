@@ -59,7 +59,7 @@ public partial class MainWindow : Window
         base.OnClosing(e);
         if (SigningOut) return;
         var vm = (MainViewModel)DataContext;
-        if (vm.Items.FirstOrDefault(i => i.Key == "pos")?.Instance is PosViewModel pos && pos.HasItems &&
+        if (vm.Items.FirstOrDefault(i => i.Key == "pos")?.Instance is PosViewModel pos && pos.HasBill &&
             !Dialogs.Confirm("There are items in the current bill. Close the application anyway?"))
         {
             e.Cancel = true;

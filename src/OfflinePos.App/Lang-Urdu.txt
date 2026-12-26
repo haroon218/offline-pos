@@ -1510,3 +1510,18 @@ This item has no price yet. The price you enter is saved for next time.	اس آ�
 Add new item	نیا آئٹم شامل کریں
 STOCK IN THE SHOP NOW	دکان میں موجودہ اسٹاک
 "{0}" was saved without stock. Add its stock before selling it.	"{0}" اسٹاک کے بغیر محفوظ ہو گیا۔ بیچنے سے پہلے اس کا اسٹاک شامل کریں۔
+Service charges	سروس چارجز
+Work done (optional)	کیا گیا کام (اختیاری)
+Labour / repair amount	مزدوری / مرمت کی رقم
+Customer name for the bill (optional)	بل کے لیے گاہک کا نام (اختیاری)
+GIVE BACK SERVICE CHARGE	سروس چارج واپس کریں
+Service charges: enter a valid amount.	سروس چارجز: درست رقم لکھیں۔
+Service charges cannot be negative.	سروس چارجز منفی نہیں ہو سکتے۔
+Give cash	نقد رقم دیں
+Give cash to {0}	{0} کو نقد رقم دیں
+Cash given	نقد دی گئی
+Cash given to customers	گاہکوں کو دی گئی نقد رقم
+Reason or note	وجہ یا نوٹ
+Select a customer first.	پہلے گاہک منتخب کریں۔
+CASH GIVEN VOUCHER	نقد ادائیگی واؤچر
+The amount is added to what the customer owes. Use Receive payment when they pay it back.	یہ رقم گاہک کے ذمے لکھی جائے گی۔ واپسی پر 'ادائیگی وصول کریں' استعمال کریں۔

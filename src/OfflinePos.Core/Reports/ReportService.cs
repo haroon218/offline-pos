@@ -13,7 +13,9 @@ public sealed class ProfitFigures
     public decimal Discounts { get; set; }
     public decimal Sales { get; set; }
     public decimal SalesReturns { get; set; }
-    public decimal NetSales => Sales - SalesReturns;
+    /// <summary>Workshop service revenue; not part of <see cref="Sales"/> (goods).</summary>
+    public decimal ServiceCharges { get; set; }
+    public decimal NetSales => Sales + ServiceCharges - SalesReturns;
     public decimal CostOfSales { get; set; }
     public decimal CostOfReturns { get; set; }
     public decimal Cogs => CostOfSales - CostOfReturns;
@@ -127,11 +129,12 @@ public sealed class ReportService
     {
         var f = new ProfitFigures();
         var sales = db.Sales.AsNoTracking().Where(s => s.Date >= start && s.Date < end)
-            .Select(s => new { s.GrossAmount, s.LineDiscount, s.BillDiscount, s.Total, s.CostTotal }).ToList();
+            .Select(s => new { s.GrossAmount, s.LineDiscount, s.BillDiscount, s.Total, s.CostTotal, s.ServiceCharge }).ToList();
         f.InvoiceCount = sales.Count;
         f.GrossBeforeDiscount = sales.Sum(s => s.GrossAmount);
         f.Discounts = sales.Sum(s => s.LineDiscount + s.BillDiscount);
-        f.Sales = sales.Sum(s => s.Total);
+        f.ServiceCharges = sales.Sum(s => s.ServiceCharge);
+        f.Sales = sales.Sum(s => s.Total) - f.ServiceCharges;
         f.CostOfSales = sales.Sum(s => s.CostTotal);
 
         var returns = db.SaleReturns.AsNoTracking().Where(r => r.Date >= start && r.Date < end)
@@ -165,6 +168,7 @@ public sealed class ReportService
         s.Add($"Sales before discount ({f.InvoiceCount} invoices)", f.GrossBeforeDiscount);
         s.Add("Less: discounts given", -f.Discounts);
         s.Add("Sales", f.Sales);
+        s.Add("Service charges", f.ServiceCharges);
         s.Add("Less: sales returns", -f.SalesReturns);
         s.AddStyled(RowStyle.Bold, "Net sales", f.NetSales);
         s.AddStyled(RowStyle.Heading, "Cost of goods sold", null);
@@ -251,6 +255,7 @@ public sealed class ReportService
         ss.Add("Sales before discount", f.GrossBeforeDiscount);
         ss.Add("Discounts given", f.Discounts);
         ss.AddStyled(RowStyle.Bold, "Sales (net of discount)", f.Sales);
+        ss.Add("Service charges", f.ServiceCharges);
         foreach (var g in sales.SelectMany(s => s.Payments).GroupBy(p => p.Account?.Name ?? "?"))
             ss.Add($"   Received in {g.Key}", g.Sum(p => p.Amount));
         ss.Add("   On credit (customer accounts)", sales.Sum(s => s.CreditAmount));
@@ -388,13 +393,13 @@ public sealed class ReportService
         var r = new ReportResult { Title = "Sales Register", Period = PeriodText(from, to) };
         var s = new ReportSection("Invoices", new ReportColumn("Invoice"), new ReportColumn("Date / time", ColKind.DateTime, Width: 1.3),
             new ReportColumn("Customer", Width: 1.6), new ReportColumn("User"), new ReportColumn("Gross", ColKind.Money, true),
-            new ReportColumn("Discount", ColKind.Money, true), new ReportColumn("Net", ColKind.Money, true),
+            new ReportColumn("Discount", ColKind.Money, true), new ReportColumn("Service", ColKind.Money, true), new ReportColumn("Net", ColKind.Money, true),
             new ReportColumn("Paid", ColKind.Money, true), new ReportColumn("Credit", ColKind.Money, true),
             new ReportColumn("Returned", ColKind.Money, true), new ReportColumn("Cost", ColKind.Money, true),
             new ReportColumn("Profit", ColKind.Money, true));
         foreach (var x in sales)
             s.AddStyled(x.DiscountOverridden ? RowStyle.Warning : RowStyle.Normal,
-                x.InvoiceNo, x.Date, x.Customer?.Name ?? "Walk-in", x.User?.Username, x.GrossAmount, x.TotalDiscount, x.Total,
+                x.InvoiceNo, x.Date, x.BuyerName ?? "Walk-in", x.User?.Username, x.GrossAmount, x.TotalDiscount, x.ServiceCharge, x.Total,
                 x.PaidAmount, x.CreditAmount, x.ReturnedAmount, x.CostTotal, x.Total - x.CostTotal);
         r.Sections.Add(s);
         var total = sales.Sum(x => x.Total);
@@ -1018,6 +1023,7 @@ public sealed class ReportService
         MoneyTxnType.Sale => "Sales",
         MoneyTxnType.SaleReturn => "Sale refunds",
         MoneyTxnType.CustomerReceipt => "Customer receipts",
+        MoneyTxnType.CustomerAdvance => "Cash given to customers",
         MoneyTxnType.SupplierPayment => "Supplier payments",
         MoneyTxnType.Purchase => "Purchases",
         MoneyTxnType.PurchaseReturn => "Purchase return refunds",
@@ -1050,6 +1056,7 @@ public sealed class ReportService
         PartyTxnType.Sale => "Sale",
         PartyTxnType.SaleReturn => "Sale return",
         PartyTxnType.Receipt => "Received",
+        PartyTxnType.CashGiven => "Cash given",
         PartyTxnType.Purchase => "Purchase",
         PartyTxnType.PurchaseReturn => "Purchase return",
         PartyTxnType.Payment => "Paid",
