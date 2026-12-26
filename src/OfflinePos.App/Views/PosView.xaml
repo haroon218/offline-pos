@@ -331,10 +331,9 @@
                     </DockPanel>
                 </Border>
 
-                <!-- A name for a buyer who is not a saved customer -->
+                <!-- Name of the walk-in buyer, or of whoever a saved customer sent -->
                 <TextBox x:Name="WalkInBox" DockPanel.Dock="Top" Margin="0,8,0,0" MaxLength="60"
-                         Text="{Binding WalkInName, UpdateSourceTrigger=PropertyChanged}" Tag="Customer name for the bill (optional)"
-                         Visibility="{Binding Customer, Converter={StaticResource HasValueToVis}, ConverterParameter=Invert}" />
+                         Text="{Binding WalkInName, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding NameHint}" />
 
                 <!-- Bottom: payment -->
                 <StackPanel DockPanel.Dock="Bottom">

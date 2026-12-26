@@ -159,7 +159,7 @@ public sealed class SalesService
                 GrossAmount = calc.Gross, LineDiscount = calc.LineDiscount, BillDiscount = calc.BillDiscount,
                 Total = total, PaidAmount = paid, CreditAmount = credit, Tendered = tendered, Change = change,
                 DiscountOverridden = req.OverrideDiscountLimit, Notes = req.Notes,
-                WalkInName = customer == null ? Clip(req.WalkInName, 60) : null,
+                WalkInName = Clip(req.WalkInName, 60),
                 ServiceCharge = service, ServiceNote = service > 0 ? Clip(req.ServiceNote, 120) : null
             };
             for (int i = 0; i < req.Lines.Count; i++)
@@ -206,7 +206,8 @@ public sealed class SalesService
             // ---- customer ledger ----
             if (customer != null)
             {
-                Ledger.PartyEntry(db, customer, sale.Total, 0, PartyTxnType.Sale, now, actor.UserId, sale.Id, sale.InvoiceNo, "Sale invoice");
+                Ledger.PartyEntry(db, customer, sale.Total, 0, PartyTxnType.Sale, now, actor.UserId, sale.Id, sale.InvoiceNo,
+                    sale.WalkInName == null ? "Sale invoice" : $"Sale invoice · taken by {sale.WalkInName}");
                 if (paid > 0)
                     Ledger.PartyEntry(db, customer, 0, paid, PartyTxnType.Receipt, now, actor.UserId, sale.Id, sale.InvoiceNo, "Paid at sale");
             }

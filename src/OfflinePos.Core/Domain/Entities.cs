@@ -152,14 +152,17 @@ public class Sale
     public decimal ReturnedAmount { get; set; }
     public bool DiscountOverridden { get; set; }
     public string? Notes { get; set; }
-    /// <summary>Name of a buyer who is not a saved customer; printed on the bill.</summary>
+    /// <summary>
+    /// The person at the counter, printed on the bill: the buyer's name when no saved customer is chosen,
+    /// or whoever the customer sent to collect the goods on their account.
+    /// </summary>
     public string? WalkInName { get; set; }
     /// <summary>Labour / workshop service billed with the invoice. Part of Total; has no stock cost.</summary>
     public decimal ServiceCharge { get; set; }
     public string? ServiceNote { get; set; }
     public decimal ReturnedServiceCharge { get; set; }
 
-    public string? BuyerName => Customer?.Name ?? WalkInName;
+    public string? BuyerName => Customer == null ? WalkInName : WalkInName == null ? Customer.Name : $"{Customer.Name} ({WalkInName})";
 
     public List<SaleLine> Lines { get; set; } = new();
     public List<SalePayment> Payments { get; set; } = new();

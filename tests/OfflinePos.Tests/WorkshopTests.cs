@@ -52,6 +52,25 @@ public class WorkshopTests
     }
 
     [Fact]
+    public void A_credit_sale_records_who_was_sent_to_collect_it()
+    {
+        using var s = new TestShop();
+        var item = s.NewItem("Gasket", 100, openingQty: 5, cost: 60);
+        var customer = s.Parties.SaveParty(s.Admin, new OfflinePos.Core.Domain.Party { Type = OfflinePos.Core.Domain.PartyType.Customer, Name = "Akram" });
+        var req = Bill(s, 0, 0, (item.Id, 1));
+        req.CustomerId = customer.Id;
+        req.Payments.Clear();
+        req.WalkInName = "Bilal (driver)";
+
+        var sale = s.Sales.GetSale(s.Sales.CompleteSale(s.Cashier, req).Sale.Id)!;
+
+        Assert.Equal("Akram (Bilal (driver))", sale.BuyerName);
+        Assert.Equal(100m, s.Parties.GetParty(customer.Id)!.Balance);
+        Assert.Single(s.Sales.Search(DateTime.Today.AddYears(-1), DateTime.Today.AddYears(1), "Bilal"));
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
     public void Cash_given_to_a_customer_is_owed_back_and_is_not_an_expense()
     {
         using var s = new TestShop();

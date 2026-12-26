@@ -146,6 +146,7 @@ public static partial class PrintService
         {
             panel.Children.Add(Row(L("Customer") + ": " + sale.Customer.Name, "", true, small));
             if (!string.IsNullOrWhiteSpace(sale.Customer.Phone)) panel.Children.Add(Row(L("Phone") + ": " + sale.Customer.Phone, "", false, small));
+            if (sale.WalkInName != null) panel.Children.Add(Row(L("Taken by") + ": " + sale.WalkInName, "", true, small));
         }
         else if (sale.WalkInName != null) panel.Children.Add(Row(L("Customer") + ": " + sale.WalkInName, "", true, small));
         panel.Children.Add(Line(false));
@@ -762,7 +763,8 @@ public static partial class PrintService
         var billTo = P(lh: 16);
         billTo.Inlines.Add(R(L("BILL TO"), 8, FontWeights.Bold, Muted));
         billTo.Inlines.Add(new LineBreak());
-        billTo.Inlines.Add(R(sale.BuyerName ?? L("Walk-in customer"), 13, FontWeights.Bold));
+        billTo.Inlines.Add(R(sale.Customer?.Name ?? sale.WalkInName ?? L("Walk-in customer"), 13, FontWeights.Bold));
+        if (sale.Customer != null && sale.WalkInName != null) { billTo.Inlines.Add(new LineBreak()); billTo.Inlines.Add(R(L("Taken by") + ": " + sale.WalkInName, 10, FontWeights.SemiBold)); }
         if (!string.IsNullOrWhiteSpace(sale.Customer?.Phone)) { billTo.Inlines.Add(new LineBreak()); billTo.Inlines.Add(R(sale.Customer!.Phone!, 10, null, Muted)); }
         if (!string.IsNullOrWhiteSpace(sale.Customer?.Address)) { billTo.Inlines.Add(new LineBreak()); billTo.Inlines.Add(R(sale.Customer!.Address!, 10, null, Muted)); }
         ir.Cells.Add(new TableCell(billTo) { Background = Soft, Padding = new Thickness(12, 10, 12, 10) });

@@ -126,6 +126,7 @@ public sealed partial class PosViewModel : ViewModelBase
     [ObservableProperty] private CartLine? _selectedLine;
     [ObservableProperty] private Party? _customer;
     [ObservableProperty] private string _walkInName = "";
+    public string NameHint => Loc.T(Customer == null ? "Customer name for the bill (optional)" : "Taken by (person sent, optional)");
     [ObservableProperty] private string _serviceText = "";
     [ObservableProperty] private string _serviceNote = "";
 
@@ -509,6 +510,7 @@ public sealed partial class PosViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(CustomerName));
         OnPropertyChanged(nameof(CustomerInfo));
+        OnPropertyChanged(nameof(NameHint));
     }
 
     // ------------------------------------------------------------------
