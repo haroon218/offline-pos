@@ -17,7 +17,8 @@ public partial class ItemEditorWindow : Window
     public int? SavedId { get; private set; }
 
     /// <param name="forPurchase">Created from a purchase: the stock comes from the purchase, so no opening stock is asked.</param>
-    public ItemEditorWindow(int? itemId, bool forPurchase = false)
+    /// <param name="newText">Added from the till: what was searched for, used as the name or barcode.</param>
+    public ItemEditorWindow(int? itemId, bool forPurchase = false, string? newText = null)
     {
         _forPurchase = forPurchase;
         InitializeComponent();
@@ -30,6 +31,15 @@ public partial class ItemEditorWindow : Window
         bool showCost = AppHost.Session.Can(Permission.ViewCostAndProfit);
         if (!showCost) CostBox.IsEnabled = false;
         LoadForm();
+        if (itemId == null && newText != null)
+        {
+            // A long number with no spaces is a scanned barcode, anything else is the name.
+            if (newText.Length >= 6 && newText.All(char.IsDigit)) BarcodeBox.Text = newText;
+            else NameBox.Text = newText;
+            OpeningLabel.Text = Loc.T("STOCK IN THE SHOP NOW");
+            AddAnotherCheck.IsChecked = false;
+            AddAnotherCheck.Visibility = Visibility.Collapsed;
+        }
         Loaded += (_, _) => NameBox.Focus();
     }
 

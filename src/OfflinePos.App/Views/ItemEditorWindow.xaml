@@ -117,7 +117,7 @@
                         <TextBox x:Name="ReorderBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" ToolTip="Warn when stock falls to this quantity (0 = no warning)" />
                     </StackPanel>
                     <StackPanel x:Name="OpeningPanel" Grid.Column="2" Style="{StaticResource Field}">
-                        <TextBlock Text="OPENING STOCK" Style="{StaticResource Text.Label}" />
+                        <TextBlock x:Name="OpeningLabel" Text="OPENING STOCK" Style="{StaticResource Text.Label}" />
                         <TextBox x:Name="OpeningBox" Style="{StaticResource Input.Number}" inf:FocusBehavior.SelectAll="True" ToolTip="Quantity already in the shop, valued at the cost price" />
                     </StackPanel>
                 </Grid>

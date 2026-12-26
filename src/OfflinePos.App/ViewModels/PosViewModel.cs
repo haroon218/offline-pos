@@ -87,6 +87,37 @@ public sealed partial class PosViewModel : ViewModelBase
     public ObservableCollection<HeldBill> HeldBills { get; } = new();
 
     [ObservableProperty] private string _searchText = "";
+
+    /// <summary>What was searched or scanned and not found; offers to add it as a new item.</summary>
+    [ObservableProperty] private string? _missingText;
+    [ObservableProperty] private string? _missingMessage;
+
+    private void OfferNewItem(string? text)
+    {
+        if (text != null && !Session.Can(Permission.ManageItems)) text = null;
+        MissingText = text;
+        MissingMessage = text == null ? null : Loc.T($"No item found for \"{text}\".");
+    }
+
+    /// <summary>Adds an item without leaving the till, then puts it on the bill.</summary>
+    [RelayCommand]
+    private void AddNewItem()
+    {
+        var text = MissingText;
+        if (text == null || !Session.Can(Permission.ManageItems)) return;
+        SearchText = "";
+        var editor = new ItemEditorWindow(null, newText: text);
+        if (Dialogs.ShowDialog(editor) == true && editor.SavedId is { } id)
+        {
+            ReloadItems();
+            var item = _items.FirstOrDefault(i => i.Id == id);
+            if (item is { StockQty: > 0 }) AddItem(item, 1);
+            else if (item != null)
+                ShowBanner($"\"{item.Name}\" was saved without stock. Add its stock before selling it.", BannerKind.Warning);
+        }
+        OfferNewItem(null);
+        RequestFocus();
+    }
     [ObservableProperty] private bool _isSearchOpen;
     [ObservableProperty] private Item? _selectedResult;
     [ObservableProperty] private CartLine? _selectedLine;
@@ -220,6 +251,8 @@ public sealed partial class PosViewModel : ViewModelBase
     partial void OnSearchTextChanged(string value)
     {
         var t = value.Trim();
+        // Clearing the box (after a scan) keeps the offer; typing something else replaces it.
+        if (t.Length > 0) OfferNewItem(null);
         if (t.Length < 2 || t.Contains('*') && t.Split('*', 2)[1].Length < 2)
         {
             SearchResults.Clear();
@@ -239,6 +272,7 @@ public sealed partial class PosViewModel : ViewModelBase
         foreach (var m in matches) SearchResults.Add(m);
         SelectedResult = SearchResults.FirstOrDefault();
         IsSearchOpen = SearchResults.Count > 0;
+        if (SearchResults.Count == 0) OfferNewItem(t);
     }
 
     /// <summary>Enter in the scan box: exact barcode/code first, then the single/first search match.</summary>
@@ -289,8 +323,13 @@ public sealed partial class PosViewModel : ViewModelBase
             RequestFocus();
             return;
         }
-        ShowBanner($"No item found for \"{code}\".", BannerKind.Error);
         SearchText = "";
+        if (Session.Can(Permission.ManageItems))
+        {
+            System.Media.SystemSounds.Beep.Play();
+            OfferNewItem(code);
+        }
+        else ShowBanner($"No item found for \"{code}\".", BannerKind.Error);
     }
 
     public void PickResult(Item? item)
@@ -354,6 +393,7 @@ public sealed partial class PosViewModel : ViewModelBase
 
     public void AddItem(Item item, decimal qty)
     {
+        OfferNewItem(null);
         SearchText = "";
         IsSearchOpen = false;
         if (!ShiftOpen)

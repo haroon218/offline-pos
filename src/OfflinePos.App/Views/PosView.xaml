@@ -150,6 +150,16 @@
                 </Popup>
             </Grid>
 
+            <!-- Not found: add it right here -->
+            <Border DockPanel.Dock="Top" Margin="0,12,0,0" CornerRadius="8" Padding="14,8" Background="{StaticResource Brush.AccentSoft}"
+                    Visibility="{Binding MissingText, Converter={StaticResource HasValueToVis}}">
+                <DockPanel>
+                    <Button x:Name="AddNewItemButton" DockPanel.Dock="Right" Style="{StaticResource Btn.Primary}" Margin="12,0,0,0" Padding="16,0" Height="40"
+                            Command="{Binding AddNewItemCommand}" Content="Add new item" />
+                    <TextBlock Text="{Binding MissingMessage}" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+
             <!-- Banner -->
             <Border DockPanel.Dock="Top" Margin="0,12,0,0" CornerRadius="8" Padding="14,10"
                     Visibility="{Binding Banner, Converter={StaticResource HasValueToVis}}">

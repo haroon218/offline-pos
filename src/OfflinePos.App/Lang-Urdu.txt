@@ -1507,3 +1507,6 @@ Set sale price	قیمت فروخت مقرر کریں
 {0} — price per {1}	{0} — فی {1} قیمت
 This item has no price yet. The price you enter is saved for next time.	اس آئٹم کی ابھی کوئی قیمت نہیں۔ جو قیمت آپ لکھیں گے وہ آئندہ کے لیے محفوظ ہو جائے گی۔
 "{0}" already has a sale price.	"{0}" کی قیمت فروخت پہلے سے موجود ہے۔
+Add new item	نیا آئٹم شامل کریں
+STOCK IN THE SHOP NOW	دکان میں موجودہ اسٹاک
+"{0}" was saved without stock. Add its stock before selling it.	"{0}" اسٹاک کے بغیر محفوظ ہو گیا۔ بیچنے سے پہلے اس کا اسٹاک شامل کریں۔

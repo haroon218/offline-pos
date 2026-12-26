@@ -392,6 +392,23 @@ public static class SmokeTest
                 if (pos.HasItems) Errors.Add("[pos with bill] bill was not cleared after hold");
             });
 
+            // An unknown name or barcode can be added from the till.
+            Step("pos offers to add a missing item", () =>
+            {
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is not PosViewModel pos) { Errors.Add("[pos new item] POS page not open"); return; }
+                pos.SearchText = "no such part xyz";
+                Pump(500);
+                var button = Descendants<PosView>(Application.Current.MainWindow).FirstOrDefault()?.FindName("AddNewItemButton") as Button;
+                if (pos.MissingText != "no such part xyz" || button is not { IsVisible: true }) Errors.Add("[pos new item] no offer to add the item");
+                Shot(Application.Current.MainWindow, "page pos item not found");
+                pos.SearchText = "spark plug";
+                Pump(500);
+                if (pos.MissingText != null) Errors.Add("[pos new item] offer stays although the item is found");
+                pos.SearchText = "";
+            });
+
             // Item place: the cashier sees shelf / row / cabin in the search list and on the bill line.
             Step("pos search shows item place", () =>
             {
