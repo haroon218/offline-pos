@@ -179,7 +179,7 @@ public partial class ItemEditorWindow : Window
             }
             if (input.SalePrice > 0 && input.CostPrice > input.SalePrice &&
                 !Dialogs.Confirm("The cost price is higher than the sale price. Save anyway?")) return;
-            if (input.OpeningQty > 0 && input.CostPrice == 0 &&
+            if (input.OpeningQty > 0 && input.CostPrice == 0 && AppHost.Session.Can(Permission.ViewCostAndProfit) &&
                 !Dialogs.Confirm("Opening stock has no cost price, so its value and profit will be wrong. Save anyway?")) return;
             SavedId = AppHost.Catalog.SaveItem(AppHost.Session.Actor, input).Id;
             if (_item == null && !_forPurchase && AddAnotherCheck.IsChecked == true)

@@ -30,6 +30,20 @@ public class OptionalPriceTests
     }
 
     [Fact]
+    public void A_cashier_can_add_a_missing_item_but_not_change_it()
+    {
+        using var s = new TestShop();
+        var input = new ItemInput { Code = "C1", Name = "Added at till", CategoryId = s.CategoryId, UnitId = s.PcsUnit, SalePrice = 90, OpeningQty = 2 };
+        var item = s.Catalog.SaveItem(s.Cashier, input);
+        s.CashSale(s.Cashier, (item.Id, 1));
+        input.Id = item.Id;
+        input.SalePrice = 1;
+        Assert.Throws<BusinessException>(() => s.Catalog.SaveItem(s.Cashier, input));
+        Assert.Equal(90m, s.Item(item.Id).SalePrice);
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
     public void An_item_with_a_set_limit_keeps_it()
     {
         using var s = new TestShop();

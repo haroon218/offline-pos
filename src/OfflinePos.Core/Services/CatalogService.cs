@@ -324,7 +324,8 @@ public sealed class CatalogService
 
     public Item SaveItem(Actor actor, ItemInput input)
     {
-        actor.Demand(Permission.ManageItems);
+        // A cashier may add a missing item at the till, but not change existing ones.
+        actor.Demand(input.Id == 0 ? Permission.AddItem : Permission.ManageItems);
         var code = input.Code.Trim();
         var barcode = string.IsNullOrWhiteSpace(input.Barcode) ? null : input.Barcode.Trim();
         var name = input.Name.Trim();
@@ -389,6 +390,9 @@ public sealed class CatalogService
             if (isNew || item.StockQty == 0 && !_converted) item.LastPurchaseCost = Money.RoundCost(input.CostPrice);
             _converted = false;
             db.SaveChanges();
+            // The owner can see what was added without item rights, and at what price and stock.
+            if (isNew && !actor.Can(Permission.ManageItems))
+                Ledger.Audit(db, actor.UserId, "ItemAdded", $"{item.Code} {item.Name}: price {item.SalePrice:N2}, stock {input.OpeningQty:0.###}", now);
 
             if (isNew && input.OpeningQty > 0)
             {

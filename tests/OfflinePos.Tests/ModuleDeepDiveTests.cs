@@ -32,7 +32,6 @@ public class ModuleDeepDiveTests
         Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.OpeningQty = -2)));
         Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.OpeningQty = 1.5m))); // pcs are whole
         Fails(() => s.Catalog.SaveItem(s.Admin, Input(i => i.CategoryId = 9999)));
-        Fails(() => s.Catalog.SaveItem(s.Cashier, Input(_ => { })));
         Assert.Empty(s.Catalog.GetItems(includeInactive: true));
         Assert.Empty(s.Integrity.Check());
     }

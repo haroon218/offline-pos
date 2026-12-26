@@ -94,7 +94,7 @@ public sealed partial class PosViewModel : ViewModelBase
 
     private void OfferNewItem(string? text)
     {
-        if (text != null && !Session.Can(Permission.ManageItems)) text = null;
+        if (text != null && !Session.Can(Permission.AddItem)) text = null;
         MissingText = text;
         MissingMessage = text == null ? null : Loc.T($"No item found for \"{text}\".");
     }
@@ -104,7 +104,7 @@ public sealed partial class PosViewModel : ViewModelBase
     private void AddNewItem()
     {
         var text = MissingText;
-        if (text == null || !Session.Can(Permission.ManageItems)) return;
+        if (text == null || !Session.Can(Permission.AddItem)) return;
         SearchText = "";
         var editor = new ItemEditorWindow(null, newText: text);
         if (Dialogs.ShowDialog(editor) == true && editor.SavedId is { } id)
@@ -324,7 +324,7 @@ public sealed partial class PosViewModel : ViewModelBase
             return;
         }
         SearchText = "";
-        if (Session.Can(Permission.ManageItems))
+        if (Session.Can(Permission.AddItem))
         {
             System.Media.SystemSounds.Beep.Play();
             OfferNewItem(code);

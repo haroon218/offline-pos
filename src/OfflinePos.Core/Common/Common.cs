@@ -50,14 +50,16 @@ public enum Permission
     /// <summary>Open the cash drawer without a sale (for change, counting). Every opening is logged.</summary>
     OpenDrawer,
     /// <summary>Record a running expense (tea, transport ...). Cashiers pay it from the cash drawer only.</summary>
-    AddExpense
+    AddExpense,
+    /// <summary>Add a new item (from the till). Changing existing items needs ManageItems.</summary>
+    AddItem
 }
 
 public static class Permissions
 {
     private static readonly HashSet<Permission> Cashier = new()
     {
-        Permission.Pos, Permission.ViewSales, Permission.ReceiveCustomerPayment, Permission.AddExpense
+        Permission.Pos, Permission.ViewSales, Permission.ReceiveCustomerPayment, Permission.AddExpense, Permission.AddItem
     };
 
     private static readonly HashSet<Permission> Manager = new(Cashier)
