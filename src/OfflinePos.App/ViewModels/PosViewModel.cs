@@ -29,6 +29,8 @@ public sealed partial class CartLine : ObservableObject
     public decimal MaxDiscount => Item.MaxDiscountPerUnit;
     public bool AllowDecimal => Item.Unit?.AllowDecimal == true;
     public decimal StockQty => Item.StockQty;
+    /// <summary>How much + and − change the quantity: half for weighed or measured goods, one otherwise.</summary>
+    public decimal Step => AllowDecimal && Unit != "g" ? 0.5m : 1m;
     /// <summary>Two letters for the round badge on the bill line.</summary>
     public string Initials
     {
@@ -445,6 +447,9 @@ public sealed partial class PosViewModel : ViewModelBase
             return;
         }
         qty = Money.RoundQty(qty);
+        // Less than one kg (litre, metre) left: put what is left on the bill instead of refusing.
+        if (qty == 1 && item.Unit?.AllowDecimal == true && item.StockQty is > 0 and < 1 && Lines.All(l => l.Item.Id != item.Id))
+            qty = item.StockQty;
         if (item.SalePrice <= 0 && !AskFirstPrice(item))
         {
             RequestFocus();
@@ -546,12 +551,12 @@ public sealed partial class PosViewModel : ViewModelBase
     {
         line ??= SelectedLine;
         if (line == null) return;
-        if (line.Qty + 1 > line.Item.StockQty)
+        if (line.Qty + line.Step > line.Item.StockQty)
         {
             ShowBanner($"Only {Ui.Qty(line.Item.StockQty)} of \"{line.Name}\" in stock.", BannerKind.Error);
             return;
         }
-        line.Qty += 1;
+        line.Qty += line.Step;
         RequestFocus();
     }
 
@@ -560,8 +565,8 @@ public sealed partial class PosViewModel : ViewModelBase
     {
         line ??= SelectedLine;
         if (line == null) return;
-        if (line.Qty <= 1) Remove(line);
-        else line.Qty -= 1;
+        if (line.Qty <= line.Step) Remove(line);
+        else line.Qty -= line.Step;
         RequestFocus();
     }
 

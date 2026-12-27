@@ -151,7 +151,7 @@ public static class Dialogs
         var root = new StackPanel { Margin = new Thickness(24) };
         root.Children.Add(new TextBlock { Text = title, Style = (Style)Application.Current.FindResource("Text.H2"), Margin = new Thickness(0, 0, 0, 14) });
         root.Children.Add(new TextBlock { Text = label, Style = (Style)Application.Current.FindResource("Text.Label") });
-        var box = new TextBox { Text = initial?.ToString("0.##") ?? "", Style = (Style)Application.Current.FindResource("Input.Number"), FontSize = 18, MinHeight = 44 };
+        var box = new TextBox { Text = initial?.ToString("0.###") ?? "", Style = (Style)Application.Current.FindResource("Input.Number"), FontSize = 18, MinHeight = 44 };
         FocusBehavior.SetSelectAll(box, true);
         root.Children.Add(box);
         if (hint != null) root.Children.Add(new TextBlock { Text = hint, Style = (Style)Application.Current.FindResource("Text.Muted"), Margin = new Thickness(0, 8, 0, 0) });
