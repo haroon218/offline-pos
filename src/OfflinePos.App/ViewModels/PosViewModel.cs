@@ -404,6 +404,29 @@ public sealed partial class PosViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Stock entered with a zero cost gets its cost when it is sold. It can be skipped, so a customer is never kept
+    /// waiting by someone who does not know the cost.
+    /// </summary>
+    private void AskMissingCost(Item item)
+    {
+        if (_editing != null || item.StockQty <= 0 || item.StockValue != 0) return;
+        var cost = Dialogs.PromptNumber("Set cost price", $"{item.Name} — cost per {item.Unit?.Symbol}", null,
+            "This stock has no cost price, so profit would be wrong. Enter what the shop paid, or press Cancel if you do not know.");
+        if (cost is not > 0) return;
+        if (cost > item.SalePrice &&
+            !Dialogs.Confirm($"\"{item.Name}\" sale price {item.SalePrice:N2} is below its cost {cost:N2}. Continue anyway?")) return;
+        try
+        {
+            AppHost.Catalog.SetMissingCost(Session.Actor, item.Id, cost.Value);
+            item.StockValue = Money.Round(item.StockQty * cost.Value);
+        }
+        catch (BusinessException ex)
+        {
+            ShowBanner(ex.Message, BannerKind.Error);
+        }
+    }
+
     public void AddItem(Item item, decimal qty)
     {
         OfferNewItem(null);
@@ -437,6 +460,7 @@ public sealed partial class PosViewModel : ViewModelBase
             RequestFocus();
             return;
         }
+        if (existing == null) AskMissingCost(item);
         if (existing != null)
         {
             existing.Qty += qty;

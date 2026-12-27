@@ -424,6 +424,36 @@ public sealed class CatalogService
         });
     }
 
+    /// <summary>
+    /// Gives a cost to stock that was entered without one. Whoever sells it may do this. The value is added to the
+    /// stock on hand as a new movement; earlier entries and sales are not changed, and no money or profit moves now.
+    /// </summary>
+    public void SetMissingCost(Actor actor, int itemId, decimal unitCost)
+    {
+        actor.Demand(Permission.Pos);
+        unitCost = Money.RoundCost(unitCost);
+        if (unitCost <= 0) throw new BusinessException("Cost price must be greater than zero.");
+        using var db = _db.Create();
+        Ledger.InTransaction(db, () =>
+        {
+            var item = db.Items.Find(itemId) ?? throw new BusinessException("Item not found.");
+            if (item.StockQty <= 0 || item.StockValue != 0) throw new BusinessException($"\"{item.Name}\" already has a cost price.");
+            var now = _clock.Now;
+            var value = Money.Round(item.StockQty * unitCost);
+            item.StockValue = value;
+            item.LastPurchaseCost = unitCost;
+            item.UpdatedAt = now;
+            db.StockMovements.Add(new StockMovement
+            {
+                Date = now, ItemId = item.Id, Type = StockMovementType.Opening, RefId = item.Id, RefNo = "COST",
+                ValueIn = value, UserId = actor.UserId
+            });
+            Ledger.Audit(db, actor.UserId, "CostSet", $"{item.Code} {item.Name}: cost {unitCost:N2} × {item.StockQty:0.###} = {value:N2}", now);
+            db.SaveChanges();
+            return item;
+        });
+    }
+
     [ThreadStatic] private static bool _converted;
 
     /// <summary>

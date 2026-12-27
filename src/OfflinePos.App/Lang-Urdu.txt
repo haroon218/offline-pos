@@ -1535,3 +1535,6 @@ Editing invoice {0}. Press Take payment to save the change.	انوائس {0} م�
 Open a shift before editing an invoice.	انوائس میں ترمیم سے پہلے شفٹ کھولیں۔
 Edit cancelled. The invoice was not changed.	ترمیم منسوخ۔ انوائس تبدیل نہیں ہوئی۔
 Save or cancel the invoice edit first.	پہلے انوائس کی ترمیم محفوظ یا منسوخ کریں۔
+Set cost price	قیمتِ خرید درج کریں
+{0} — cost per {1}	{0} — فی {1} قیمتِ خرید
+This stock has no cost price, so profit would be wrong. Enter what the shop paid, or press Cancel if you do not know.	اس اسٹاک کی قیمتِ خرید نہیں ہے، اس لیے منافع غلط ہوگا۔ دکان نے جو ادا کیا وہ لکھیں، معلوم نہ ہو تو منسوخ دبائیں۔
