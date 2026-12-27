@@ -49,7 +49,7 @@ public partial class SaleDetailWindow : Window
             ReturnColumn.Visibility = Visibility.Collapsed;
             ReturnHint.Visibility = Visibility.Collapsed;
         }
-        if (!AppHost.Session.Can(Permission.SaleReturn) || _sale.ReturnedAmount > 0 || _sale.ReturnedServiceCharge > 0)
+        if (!AppHost.Session.Can(Permission.EditSale) || _sale.ReturnedAmount > 0 || _sale.ReturnedServiceCharge > 0)
             EditButton.Visibility = Visibility.Collapsed;
         var accounts = AppHost.Accounts.GetAccounts();
         RefundAccount.ItemsSource = accounts;

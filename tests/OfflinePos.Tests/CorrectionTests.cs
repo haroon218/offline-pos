@@ -51,6 +51,25 @@ public class CorrectionTests
     }
 
     [Fact]
+    public void A_cashier_can_edit_an_invoice_but_still_cannot_return_goods()
+    {
+        using var s = new TestShop();
+        var item = s.NewItem("Gasket", 100, openingQty: 3, cost: 60);
+        var sale = s.CashSale(s.Cashier, (item.Id, 2)).Sale;
+        Assert.Throws<BusinessException>(() => s.Sales.ReturnSale(s.Cashier, new SaleReturnRequest { SaleId = sale.Id }));
+
+        var fixedSale = s.Sales.CorrectSale(s.Cashier, sale.Id, new SaleRequest
+        {
+            Lines = { new SaleLineRequest { ItemId = item.Id, Qty = 1 } },
+            Payments = { new PaymentRequest { AccountId = s.CashId, Amount = 100 } }
+        }).Sale;
+
+        Assert.Equal(100m, fixedSale.Total);
+        Assert.Equal(2m, s.Item(item.Id).StockQty);
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
     public void Editing_an_invoice_reverses_it_and_keeps_the_sold_price()
     {
         using var s = new TestShop();

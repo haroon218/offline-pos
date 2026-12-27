@@ -52,14 +52,16 @@ public enum Permission
     /// <summary>Record a running expense (tea, transport ...). Cashiers pay it from the cash drawer only.</summary>
     AddExpense,
     /// <summary>Add a new item (from the till). Changing existing items needs ManageItems.</summary>
-    AddItem
+    AddItem,
+    /// <summary>Correct a saved invoice (the old one is reversed and kept). Returns still need SaleReturn.</summary>
+    EditSale
 }
 
 public static class Permissions
 {
     private static readonly HashSet<Permission> Cashier = new()
     {
-        Permission.Pos, Permission.ViewSales, Permission.ReceiveCustomerPayment, Permission.AddExpense, Permission.AddItem
+        Permission.Pos, Permission.ViewSales, Permission.ReceiveCustomerPayment, Permission.AddExpense, Permission.AddItem, Permission.EditSale
     };
 
     private static readonly HashSet<Permission> Manager = new(Cashier)

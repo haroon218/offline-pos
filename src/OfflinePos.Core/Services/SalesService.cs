@@ -96,7 +96,7 @@ public sealed class SalesService
     public SaleResult CorrectSale(Actor actor, int saleId, SaleRequest req)
     {
         actor.Demand(Permission.Pos);
-        actor.Demand(Permission.SaleReturn);
+        actor.Demand(Permission.EditSale);
         if (req.OverrideDiscountLimit) actor.Demand(Permission.OverrideDiscount);
 
         using var db = _db.Create();
