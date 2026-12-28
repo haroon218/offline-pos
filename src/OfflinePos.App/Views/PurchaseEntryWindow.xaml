@@ -10,7 +10,7 @@
                 <TextBox x:Name="BillBox" Width="150" MaxLength="40" />
             </StackPanel>
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="New purchase" Style="{StaticResource Text.H2}" VerticalAlignment="Center" />
+                <TextBlock x:Name="HeadingText" Text="New purchase" Style="{StaticResource Text.H2}" VerticalAlignment="Center" />
                 <Button x:Name="SupplierButton" Style="{StaticResource Btn}" Margin="20,0,0,0" Click="Supplier_Click">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE716;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock x:Name="SupplierText" Text="Choose supplier" Margin="8,0,0,0" /></StackPanel>
                 </Button>

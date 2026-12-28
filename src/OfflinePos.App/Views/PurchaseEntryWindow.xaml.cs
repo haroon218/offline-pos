@@ -82,7 +82,7 @@ public partial class PurchaseEntryWindow : Window
 
     private void Fill(Purchase p)
     {
-        Title = Loc.T($"Edit purchase {p.PurchaseNo}");
+        Title = HeadingText.Text = Loc.T($"Edit purchase {p.PurchaseNo}");
         if (p.Supplier != null)
         {
             _supplier = AppHost.Parties.GetParty(p.Supplier.Id) ?? p.Supplier;
