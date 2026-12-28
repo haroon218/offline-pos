@@ -486,6 +486,84 @@ public static class SmokeTest
                 w.Close();
             });
 
+            // The real buttons: an edited invoice is saved through Take payment, and the price pop-ups are answered.
+            Step("edited invoice saved with Take payment", () =>
+            {
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is not PosViewModel pos) { Errors.Add("[save edit] POS page not open"); return; }
+                foreach (var credit in new[] { true, false })
+                {
+                    var name = credit ? "Edit Pay Credit" : "Edit Pay Cash";
+                    var customer = AppHost.Parties.SaveParty(AppHost.Session.Actor, new Party { Type = PartyType.Customer, Name = name });
+                    var stockBefore = AppHost.Catalog.GetItem(itemId)!.StockQty;
+                    var price = AppHost.Catalog.GetItem(itemId)!.SalePrice;
+                    var req = new SaleRequest { CustomerId = customer.Id, Lines = { new SaleLineRequest { ItemId = itemId, Qty = 2 } } };
+                    if (!credit) req.Payments.Add(new PaymentRequest { AccountId = AppHost.Accounts.GetAccounts().First(a => a.IsSystem).Id, Amount = price * 2 });
+                    var old = AppHost.Sales.GetSale(AppHost.Sales.CompleteSale(AppHost.Session.Actor, req).Sale.Id)!;
+
+                    pos.BeginEdit(old);
+                    pos.Lines[0].Qty = 1;
+                    Pump(300);
+                    AnswerWindows(() => pos.PayCommand.Execute(null), w =>
+                    {
+                        if (w is not PaymentWindow) return false;
+                        ((System.Windows.Controls.CheckBox)w.FindName("PrintCheck")).IsChecked = false;
+                        Shot(w, credit ? "dialog save edited credit invoice" : "dialog save edited cash invoice");
+                        Click((System.Windows.Controls.Button)w.FindName("CompleteButton"));
+                        return true;
+                    });
+                    Pump(500);
+
+                    var sale = pos.LastSale;
+                    if (sale == null || sale.Id == old.Id || sale.Total != price) { Errors.Add($"[save edit] {name}: the corrected invoice was not saved"); pos.CancelEditCommand.Execute(null); continue; }
+                    var stock = AppHost.Catalog.GetItem(itemId)!.StockQty;
+                    if (stock != stockBefore - 1) Errors.Add($"[save edit] {name}: stock is {stock}, expected {stockBefore - 1}");
+                    var balance = AppHost.Parties.GetParty(customer.Id)!.Balance;
+                    if (balance != (credit ? price : 0)) Errors.Add($"[save edit] {name}: balance is {balance}");
+                    if (sale.CreditAmount != (credit ? price : 0)) Errors.Add($"[save edit] {name}: credit on the new invoice is {sale.CreditAmount}");
+                    if (AppHost.Sales.GetSale(old.Id)!.ReturnedAmount != old.Total) Errors.Add($"[save edit] {name}: the old invoice was not reversed");
+                    if (pos.EditingText != null || pos.HasBill) Errors.Add($"[save edit] {name}: the till was not cleared");
+                }
+            });
+            Step("price pop-ups on the till", () =>
+            {
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is not PosViewModel pos) { Errors.Add("[pop-ups] POS page not open"); return; }
+                var like = AppHost.Catalog.GetItem(itemId)!;
+                var added = AppHost.Catalog.SaveItem(AppHost.Session.Actor, new ItemInput
+                {
+                    Code = AppHost.Catalog.SuggestCode(), Name = "Popup check", CategoryId = like.CategoryId, UnitId = like.UnitId, OpeningQty = 3
+                });
+                pos.OnActivated();
+                var asked = new List<string>();
+                var headless = Dialogs.Headless;
+                Dialogs.Headless = false;
+                try
+                {
+                    AnswerWindows(() => pos.PickResult(AppHost.Catalog.GetItem(added.Id)), w =>
+                    {
+                        var box = Find<System.Windows.Controls.TextBox>(w).FirstOrDefault();
+                        var ok = Find<System.Windows.Controls.Button>(w).FirstOrDefault(b => b.IsDefault);
+                        if (box == null || ok == null) return false;
+                        asked.Add(w.Title);
+                        box.Text = asked.Count == 1 ? "80" : "50";
+                        Shot(w, $"dialog price popup {asked.Count}");
+                        Click(ok);
+                        return true;
+                    });
+                }
+                finally { Dialogs.Headless = headless; }
+                Pump(400);
+                var after = AppHost.Catalog.GetItem(added.Id)!;
+                if (asked.Count != 2) Errors.Add($"[pop-ups] {asked.Count} pop-up(s) shown, expected 2: {string.Join(", ", asked)}");
+                if (after.SalePrice != 80 || after.StockValue != 150) Errors.Add($"[pop-ups] saved price {after.SalePrice}, stock value {after.StockValue}");
+                if (pos.Total != 80) Errors.Add($"[pop-ups] bill total is {pos.Total}, expected 80");
+                pos.HoldCommand.Execute(null);
+                Pump(300);
+            });
+
             // An unknown name or barcode can be added from the till.
             Step("pos offers to add a missing item", () =>
             {
@@ -1100,6 +1178,43 @@ public static class SmokeTest
     }
 
     /// <summary>Saves a PNG of a window or element when --shots was given.</summary>
+    /// <summary>Runs an action that opens dialogs and answers each one; a window nobody answers is closed and reported.</summary>
+    private static void AnswerWindows(Action action, Func<Window, bool> answer)
+    {
+        var known = Application.Current.Windows.Cast<Window>().ToHashSet();
+        var ticks = 0;
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        timer.Tick += (_, _) =>
+        {
+            var w = Application.Current.Windows.Cast<Window>().FirstOrDefault(x => !known.Contains(x) && x.IsVisible && x.IsLoaded);
+            if (w == null) return;
+            known.Add(w);
+            try
+            {
+                if (answer(w)) return;
+                Errors.Add($"[dialog] unexpected window: {w.Title}");
+            }
+            catch (Exception ex) { Errors.Add($"[dialog] {w.Title}: {ex.Message}"); }
+            w.Close();
+            if (++ticks > 5) timer.Stop();
+        };
+        timer.Start();
+        try { action(); }
+        finally { timer.Stop(); }
+    }
+
+    private static void Click(System.Windows.Controls.Button button) =>
+        button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+
+    private static IEnumerable<T> Find<T>(DependencyObject root) where T : DependencyObject
+    {
+        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+        {
+            if (child is T t) yield return t;
+            foreach (var deeper in Find<T>(child)) yield return deeper;
+        }
+    }
+
     private static void Shot(Visual? v, string name)
     {
         if (v is DependencyObject dobj) CollectEnglish(dobj);
