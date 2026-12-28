@@ -1,7 +1,7 @@
 <Window x:Class="OfflinePos.App.Views.BulkPriceWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Set missing prices" Width="900" Height="640" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+        Title="Set missing prices" Width="900" Height="640" MinWidth="760" MinHeight="420" Style="{StaticResource Window.Dialog}" SizeToContent="Manual" ResizeMode="CanResize" WindowStartupLocation="CenterOwner">
     <DockPanel Margin="24,18">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <TextBlock Text="Items without a cost price or sale price" Style="{StaticResource Text.H2}" />
