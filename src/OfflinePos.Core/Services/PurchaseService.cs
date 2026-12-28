@@ -96,6 +96,21 @@ public sealed class PurchaseService
             foreach (var l in old.Lines)
                 if (Ledger.UnitFactorSince(db, l.ItemId, old.Date, l.UnitSymbol) != 1)
                     throw new BusinessException($"The unit of \"{l.ItemName}\" changed after this purchase, so it cannot be edited. Use a stock adjustment.");
+            // Stock bought at zero cost may have been given its cost since (at the till or in bulk). Take that back first,
+            // or the corrected purchase would add the cost a second time.
+            foreach (var g in old.Lines.GroupBy(l => l.ItemId).Where(g => g.Sum(l => l.LandedTotal) == 0))
+            {
+                var item = items[g.Key];
+                if (item.StockQty <= 0 || item.StockValue == 0 ||
+                    !db.StockMovements.Any(m => m.ItemId == item.Id && m.RefNo == "COST" && m.Date >= old.Date)) continue;
+                var share = Money.Round(item.StockValue * Math.Min(item.StockQty, g.Sum(l => l.Qty)) / item.StockQty);
+                item.StockValue = Money.Round(item.StockValue - share);
+                db.StockMovements.Add(new StockMovement
+                {
+                    Date = _clock.Now, ItemId = item.Id, Type = StockMovementType.Opening, RefId = item.Id, RefNo = "COST",
+                    ValueOut = share, UserId = actor.UserId
+                });
+            }
             var before = old.Lines.Select(l => l.ItemId).Distinct().ToDictionary(id => id, id => (Qty: items[id].StockQty, Value: items[id].StockValue));
 
             var p = PostPurchase(db, actor, req);

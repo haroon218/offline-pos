@@ -411,6 +411,81 @@ public static class SmokeTest
                 if (pos.HasBill || pos.WalkInName.Length > 0) Errors.Add("[pos service] bill was not cleared after hold");
             });
 
+            // A saved credit invoice and purchase are opened for editing, and missing prices are typed in bulk.
+            Step("edit invoice on the till", () =>
+            {
+                main.Navigate("pos");
+                Pump(400);
+                if (main.Current is not PosViewModel pos) { Errors.Add("[edit invoice] POS page not open"); return; }
+                var customer = AppHost.Parties.SaveParty(AppHost.Session.Actor, new Party { Type = PartyType.Customer, Name = "Edit Check", CreditLimit = 100000 });
+                pos.PickResult(AppHost.Catalog.GetItem(itemId));
+                pos.Customer = customer;
+                pos.ServiceText = "200";
+                Pump(300);
+                var req = new SaleRequest
+                {
+                    CustomerId = customer.Id, ServiceCharge = 200,
+                    Lines = { new SaleLineRequest { ItemId = itemId, Qty = 1 } }
+                };
+                pos.HoldCommand.Execute(null);
+                var saved = AppHost.Sales.GetSale(AppHost.Sales.CompleteSale(AppHost.Session.Actor, req).Sale.Id)!;
+                pos.BeginEdit(saved);
+                Pump(600);
+                if (pos.EditingText == null || pos.Total != saved.Total) Errors.Add($"[edit invoice] loaded total {pos.Total}, expected {saved.Total}");
+                Shot(Application.Current.MainWindow, "page pos editing invoice");
+                var pay = new PaymentWindow(pos.Total, pos.CustomerForPayment(), PayMode.Cash);
+                pos.PrefillEditPayment(pay);
+                pay.Show();
+                Pump(600);
+                Shot(pay, "dialog payment of edited credit invoice");
+                pay.Close();
+                pos.CancelEditCommand.Execute(null);
+                Pump(300);
+                if (pos.EditingText != null || pos.HasBill) Errors.Add("[edit invoice] cancel did not clear the edit");
+            });
+            Step("edit purchase saves", () =>
+            {
+                var item = AppHost.Catalog.GetItem(itemId)!;
+                var before = item.StockQty;
+                var p = AppHost.Purchases.CreatePurchase(AppHost.Session.Actor, new PurchaseRequest
+                {
+                    PaidAmount = 30, Lines = { new PurchaseLineRequest { ItemId = itemId, Qty = 3, UnitCost = 10 } }
+                });
+                var w = new PurchaseEntryWindow(AppHost.Purchases.GetPurchase(p.Id));
+                w.Show();
+                Pump(600);
+                if (w.Lines.Count != 1 || w.Lines[0].Qty != 3 || w.Lines[0].Cost != 10) Errors.Add("[edit purchase] the purchase was not filled in");
+                Shot(w, "dialog edit purchase");
+                w.Lines[0].QtyText = "2";
+                ((System.Windows.Controls.TextBox)w.FindName("PaidBox")).Text = "20";
+                typeof(PurchaseEntryWindow).GetMethod("Save_Click", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                    .Invoke(w, new object[] { w, new RoutedEventArgs() });
+                Pump(500);
+                var now = AppHost.Catalog.GetItem(itemId)!.StockQty;
+                if (now != before + 2) Errors.Add($"[edit purchase] stock is {now}, expected {before + 2}");
+            });
+            Step("bulk prices", () =>
+            {
+                var like = AppHost.Catalog.GetItem(itemId)!;
+                var added = AppHost.Catalog.SaveItem(AppHost.Session.Actor, new ItemInput
+                {
+                    Code = AppHost.Catalog.SuggestCode(), Name = "Bulk price check", CategoryId = like.CategoryId, UnitId = like.UnitId, OpeningQty = 3
+                });
+                var w = new BulkPriceWindow();
+                w.Show();
+                Pump(600);
+                var row = w.Rows.FirstOrDefault(r => r.Item.Id == added.Id);
+                if (row == null) { Errors.Add("[bulk prices] the new item is not listed"); w.Close(); return; }
+                row.CostText = "40";
+                row.PriceText = "55";
+                Shot(w, "dialog set prices");
+                w.Save();
+                Pump(400);
+                var after = AppHost.Catalog.GetItem(added.Id)!;
+                if (after.SalePrice != 55 || after.StockValue != 120) Errors.Add($"[bulk prices] saved price {after.SalePrice}, value {after.StockValue}");
+                w.Close();
+            });
+
             // An unknown name or barcode can be added from the till.
             Step("pos offers to add a missing item", () =>
             {

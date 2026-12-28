@@ -17,6 +17,10 @@
                         <RadioButton x:Name="ShelvesTabButton" Style="{StaticResource Segment}" Content="Shelves" GroupName="ItemsTab" Checked="Tab_Checked" Tag="3" />
                     </StackPanel>
                 </Border>
+                <Button x:Name="SetPricesButton" Style="{StaticResource Btn}" Command="{Binding SetPricesCommand}" Height="40" Margin="0,0,8,0"
+                        Visibility="{Binding CanSetPrices, Converter={StaticResource BoolToVis}}" ToolTip="Type the missing cost and sale prices of many items at once">
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EC;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Set prices" Margin="8,0,0,0" /></StackPanel>
+                </Button>
                 <Button Style="{StaticResource Btn}" Command="{Binding ImportCommand}" Height="40" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B5;" Style="{StaticResource Text.Icon}" FontSize="13" /><TextBlock Text="Import from Excel" Margin="8,0,0,0" /></StackPanel>
                 </Button>

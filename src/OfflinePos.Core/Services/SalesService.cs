@@ -106,6 +106,9 @@ public sealed class SalesService
                           .FirstOrDefault(s => s.Id == saleId) ?? throw new BusinessException("Invoice not found.");
             if (old.ReturnedAmount > 0 || db.SaleReturns.Any(r => r.SaleId == old.Id))
                 throw new BusinessException($"{old.InvoiceNo} already has a return, so it cannot be edited. Return the rest and make a new bill.");
+            foreach (var l in old.Lines)
+                if (Ledger.UnitFactorSince(db, l.ItemId, old.Date, l.UnitSymbol) != 1)
+                    throw new BusinessException($"The unit of \"{l.ItemName}\" changed after this sale, so it cannot be edited. Return it and make a new bill.");
             var prices = old.Lines.GroupBy(l => l.ItemId).ToDictionary(g => g.Key, g => g.First().UnitPrice);
             var reversal = Reverse(db, actor, old);
             var result = PostSale(db, actor, req, prices);

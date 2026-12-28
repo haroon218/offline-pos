@@ -1538,3 +1538,10 @@ Save or cancel the invoice edit first.	پہلے انوائس کی ترمیم م�
 Set cost price	قیمتِ خرید درج کریں
 {0} — cost per {1}	{0} — فی {1} قیمتِ خرید
 This stock has no cost price, so profit would be wrong. Enter what the shop paid, or press Cancel if you do not know.	اس اسٹاک کی قیمتِ خرید نہیں ہے، اس لیے منافع غلط ہوگا۔ دکان نے جو ادا کیا وہ لکھیں، معلوم نہ ہو تو منسوخ دبائیں۔
+Set prices	قیمتیں درج کریں
+Set missing prices	خالی قیمتیں درج کریں
+Items without a cost price or sale price	جن اشیاء کی قیمتِ خرید یا فروخت نہیں
+Type the rates you know and leave the rest empty. Enter moves to the next box. Press Save when done.	جو ریٹ معلوم ہوں لکھیں، باقی خالی چھوڑیں۔ Enter سے اگلے خانے میں جائیں، پھر محفوظ کریں۔
+{0} item(s) need a price	{0} اشیاء کی قیمت درکار ہے
+Prices saved for {0} item(s).	{0} اشیاء کی قیمتیں محفوظ ہو گئیں۔
+Type at least one price.	کم از کم ایک قیمت لکھیں۔

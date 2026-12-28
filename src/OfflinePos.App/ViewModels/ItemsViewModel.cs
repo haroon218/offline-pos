@@ -166,6 +166,17 @@ public sealed partial class ItemsViewModel : ViewModelBase
     }
     partial void OnShowInactiveChanged(bool value) => Apply();
 
+    public bool CanSetPrices => Session.Can(Permission.ManageItems) && Session.Can(Permission.ViewCostAndProfit);
+
+    [RelayCommand]
+    private void SetPrices()
+    {
+        if (!CanSetPrices) return;
+        var w = new Views.BulkPriceWindow();
+        Dialogs.ShowDialog(w);
+        if (w.Saved) Reload();
+    }
+
     [RelayCommand]
     private void Import()
     {

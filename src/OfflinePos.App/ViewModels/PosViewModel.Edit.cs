@@ -61,6 +61,21 @@ public sealed partial class PosViewModel
         }
     }
 
+    /// <summary>The customer as they will stand once the old invoice is reversed, for the credit limit.</summary>
+    internal Party? CustomerForPayment()
+    {
+        if (_editing == null || Customer == null || _editing.CustomerId != Customer.Id) return Customer;
+        var copy = AppHost.Parties.GetParty(Customer.Id)!;
+        copy.Balance -= _editing.CreditAmount;
+        return copy;
+    }
+
+    /// <summary>An edited invoice starts with the way it was paid, so a credit bill does not turn into cash by accident.</summary>
+    internal void PrefillEditPayment(Views.PaymentWindow window)
+    {
+        if (_editing != null) window.Prefill(_editing);
+    }
+
     [RelayCommand]
     private void CancelEdit()
     {

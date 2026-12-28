@@ -1,0 +1,42 @@
+<Window x:Class="OfflinePos.App.Views.BulkPriceWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Set missing prices" Width="900" Height="640" Style="{StaticResource DialogWindow}" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="24,18">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <TextBlock Text="Items without a cost price or sale price" Style="{StaticResource Text.H2}" />
+            <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,10" TextWrapping="Wrap"
+                       Text="Type the rates you know and leave the rest empty. Enter moves to the next box. Press Save when done." />
+            <TextBox x:Name="SearchBox" Tag="Search by name or code" TextChanged="Search_Changed" />
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <Button DockPanel.Dock="Right" Content="Save" Style="{StaticResource Btn.Primary}" MinWidth="130" Height="42" Click="Save_Click" />
+            <Button DockPanel.Dock="Right" Content="Close" Style="{StaticResource Btn}" IsCancel="True" MinWidth="90" Margin="0,0,8,0" />
+            <TextBlock x:Name="CountText" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" />
+        </DockPanel>
+        <DataGrid x:Name="Grid" IsReadOnly="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="CODE" Binding="{Binding Item.Code}" Width="90" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="ITEM" Binding="{Binding Item.Name}" Width="*" MinWidth="200" IsReadOnly="True" ElementStyle="{StaticResource Cell.Bold}" />
+                <DataGridTextColumn Header="UNIT" Binding="{Binding Item.Unit.Symbol}" Width="60" IsReadOnly="True" ElementStyle="{StaticResource Cell.Left}" />
+                <DataGridTextColumn Header="STOCK" Binding="{Binding Item.StockQty, StringFormat='0.###'}" Width="80" IsReadOnly="True" ElementStyle="{StaticResource Cell.Right}" />
+                <DataGridTemplateColumn Header="COST PRICE" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding CostText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding NeedsCost}"
+                                     Style="{StaticResource Cell.Edit}" PreviewKeyDown="Cell_PreviewKeyDown" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="SALE PRICE" Width="130">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding PriceText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding NeedsPrice}"
+                                     Style="{StaticResource Cell.Edit}" PreviewKeyDown="Cell_PreviewKeyDown" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

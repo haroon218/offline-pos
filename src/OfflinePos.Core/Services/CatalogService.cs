@@ -438,20 +438,74 @@ public sealed class CatalogService
         {
             var item = db.Items.Find(itemId) ?? throw new BusinessException("Item not found.");
             if (item.StockQty <= 0 || item.StockValue != 0) throw new BusinessException($"\"{item.Name}\" already has a cost price.");
-            var now = _clock.Now;
-            var value = Money.Round(item.StockQty * unitCost);
+            ApplyCost(db, actor, item, unitCost, _clock.Now);
+            db.SaveChanges();
+            return item;
+        });
+    }
+
+    private static void ApplyCost(PosDbContext db, Actor actor, Item item, decimal unitCost, DateTime now)
+    {
+        item.LastPurchaseCost = unitCost;
+        item.UpdatedAt = now;
+        var value = Money.Round(item.StockQty * unitCost);
+        if (value > 0)
+        {
             item.StockValue = value;
-            item.LastPurchaseCost = unitCost;
-            item.UpdatedAt = now;
             db.StockMovements.Add(new StockMovement
             {
                 Date = now, ItemId = item.Id, Type = StockMovementType.Opening, RefId = item.Id, RefNo = "COST",
                 ValueIn = value, UserId = actor.UserId
             });
-            Ledger.Audit(db, actor.UserId, "CostSet", $"{item.Code} {item.Name}: cost {unitCost:N2} × {item.StockQty:0.###} = {value:N2}", now);
+        }
+        Ledger.Audit(db, actor.UserId, "CostSet", $"{item.Code} {item.Name}: cost {unitCost:N2} × {item.StockQty:0.###} = {value:N2}", now);
+    }
+
+    /// <summary>Active items that have no cost price or no sale price yet.</summary>
+    public List<Item> GetItemsMissingPrices() =>
+        GetItems().Where(i => i.SalePrice <= 0 || i.AverageCost <= 0).ToList();
+
+    /// <summary>
+    /// Fills in many missing prices in one go, all or nothing. A price an item already has is never changed here.
+    /// Returns how many items were updated.
+    /// </summary>
+    public int SetMissingPrices(Actor actor, IReadOnlyCollection<(int ItemId, decimal? Cost, decimal? SalePrice)> entries)
+    {
+        actor.Demand(Permission.ManageItems);
+        actor.Demand(Permission.ViewCostAndProfit);
+        if (entries.Any(e => e.Cost is < 0 || e.SalePrice is < 0)) throw new BusinessException("Prices cannot be negative.");
+        using var db = _db.Create();
+        var count = 0;
+        Ledger.InTransaction(db, () =>
+        {
+            var now = _clock.Now;
+            count = 0;
+            var ids = entries.Select(e => e.ItemId).ToList();
+            var items = db.Items.Where(i => ids.Contains(i.Id)).ToDictionary(i => i.Id);
+            foreach (var e in entries)
+            {
+                if (!items.TryGetValue(e.ItemId, out var item)) throw new BusinessException("Item not found.");
+                var changed = false;
+                var price = Money.Round(e.SalePrice ?? 0);
+                if (price > 0 && item.SalePrice <= 0)
+                {
+                    item.SalePrice = price;
+                    item.UpdatedAt = now;
+                    Ledger.Audit(db, actor.UserId, "PriceChange", $"{item.Code} {item.Name}: first price {price:N2}", now);
+                    changed = true;
+                }
+                var cost = Money.RoundCost(e.Cost ?? 0);
+                if (cost > 0 && item.AverageCost <= 0)
+                {
+                    ApplyCost(db, actor, item, cost, now);
+                    changed = true;
+                }
+                if (changed) count++;
+            }
             db.SaveChanges();
-            return item;
+            return count;
         });
+        return count;
     }
 
     [ThreadStatic] private static bool _converted;

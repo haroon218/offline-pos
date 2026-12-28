@@ -70,6 +70,95 @@ public class CorrectionTests
     }
 
     [Fact]
+    public void A_credit_invoice_is_edited_within_the_limit_and_can_move_to_another_customer()
+    {
+        using var s = new TestShop();
+        var item = s.NewItem("Pump", 100, openingQty: 10, cost: 60, discType: DiscountType.Unlimited);
+        var a = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Customer, Name = "Akram", CreditLimit = 500 });
+        var b = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Customer, Name = "Bilal" });
+        SaleRequest Credit(int customer, decimal qty, decimal service = 0) => new()
+        {
+            CustomerId = customer, ServiceCharge = service, WalkInName = "Driver",
+            Lines = { new SaleLineRequest { ItemId = item.Id, Qty = qty, DiscountPerUnit = 10 } }
+        };
+        var first = s.Sales.CompleteSale(s.Cashier, Credit(a.Id, 5, 50)).Sale;
+
+        var second = s.Sales.CorrectSale(s.Cashier, first.Id, Credit(a.Id, 4, 100)).Sale;
+        Assert.Equal(460m, s.Parties.GetParty(a.Id)!.Balance);
+        Assert.Equal(6m, s.Item(item.Id).StockQty);
+
+        Assert.Throws<BusinessException>(() => s.Sales.CorrectSale(s.Cashier, second.Id, Credit(a.Id, 6)));
+        Assert.Equal(460m, s.Parties.GetParty(a.Id)!.Balance);
+
+        s.Sales.CorrectSale(s.Cashier, second.Id, Credit(b.Id, 2));
+        Assert.Equal(0m, s.Parties.GetParty(a.Id)!.Balance);
+        Assert.Equal(180m, s.Parties.GetParty(b.Id)!.Balance);
+        Assert.Equal(8m, s.Item(item.Id).StockQty);
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
+    public void A_purchase_edit_can_change_supplier_lines_and_payment()
+    {
+        using var s = new TestShop();
+        var x = s.NewItem("X", 100);
+        var y = s.NewItem("Y", 100);
+        var one = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Supplier, Name = "One" });
+        var two = s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Supplier, Name = "Two" });
+        s.Parties.SaveParty(s.Admin, new Party { Type = PartyType.Customer, Name = "c" });
+        s.CashSale(s.Cashier, (s.NewItem("Z", 5000, openingQty: 1, cost: 1).Id, 1));
+        var cash = s.Shifts.SystemCash();
+        var wrong = s.Purchases.CreatePurchase(s.Admin, Buy(s, x.Id, 10, 20, one.Id, 200));
+
+        s.Purchases.CorrectPurchase(s.Admin, wrong.Id, Buy(s, y.Id, 5, 30, two.Id, 50));
+
+        Assert.Equal((0m, 0m), (s.Item(x.Id).StockQty, s.Item(x.Id).StockValue));
+        Assert.Equal((5m, 150m), (s.Item(y.Id).StockQty, s.Item(y.Id).StockValue));
+        Assert.Equal(0m, s.Parties.GetParty(one.Id)!.Balance);
+        Assert.Equal(100m, s.Parties.GetParty(two.Id)!.Balance);
+        Assert.Equal(cash - 50, s.Shifts.SystemCash());
+        Assert.Equal(0m, Difference(s));
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
+    public void Correcting_a_zero_cost_purchase_does_not_add_the_cost_twice()
+    {
+        using var s = new TestShop();
+        var item = s.NewItem("Seal", 100);
+        var wrong = s.Purchases.CreatePurchase(s.Admin, Buy(s, item.Id, 10, 0));
+        s.Catalog.SetMissingCost(s.Cashier, item.Id, 60);
+
+        s.Purchases.CorrectPurchase(s.Admin, wrong.Id, Buy(s, item.Id, 10, 60));
+
+        Assert.Equal((10m, 600m), (s.Item(item.Id).StockQty, s.Item(item.Id).StockValue));
+        Assert.Equal(0m, Difference(s));
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
+    public void Missing_prices_are_filled_in_bulk_without_touching_existing_ones()
+    {
+        using var s = new TestShop();
+        var none = s.NewItem("None", 0, openingQty: 4, cost: 0);
+        var priced = s.NewItem("Priced", 90, openingQty: 2, cost: 40);
+        var empty = s.NewItem("Empty", 0);
+        Assert.Equal(2, s.Catalog.GetItemsMissingPrices().Count);
+        Assert.Throws<BusinessException>(() => s.Catalog.SetMissingPrices(s.Cashier, new[] { (none.Id, (decimal?)50, (decimal?)80) }));
+
+        var n = s.Catalog.SetMissingPrices(s.Admin, new[]
+        {
+            (none.Id, (decimal?)50, (decimal?)80), (priced.Id, (decimal?)1, (decimal?)1), (empty.Id, (decimal?)30, (decimal?)null)
+        });
+
+        Assert.Equal(2, n);
+        Assert.Equal((80m, 200m), (s.Item(none.Id).SalePrice, s.Item(none.Id).StockValue));
+        Assert.Equal((90m, 80m), (s.Item(priced.Id).SalePrice, s.Item(priced.Id).StockValue));
+        Assert.Equal(30m, s.Item(empty.Id).AverageCost);
+        Assert.Empty(s.Integrity.Check());
+    }
+
+    [Fact]
     public void Editing_an_invoice_reverses_it_and_keeps_the_sold_price()
     {
         using var s = new TestShop();

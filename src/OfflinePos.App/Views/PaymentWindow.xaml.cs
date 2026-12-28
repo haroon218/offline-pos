@@ -68,6 +68,34 @@ public partial class PaymentWindow : Window
         Loaded += (_, _) => FocusFirst();
     }
 
+    /// <summary>Shows how an invoice being edited was paid.</summary>
+    internal void Prefill(Sale sale)
+    {
+        var other = sale.Payments.FirstOrDefault(p => p.AccountId != _cash.Id);
+        var online = sale.Payments.Where(p => p.AccountId != _cash.Id).Sum(p => p.Amount);
+        var cash = sale.Payments.Where(p => p.AccountId == _cash.Id).Sum(p => p.Amount);
+        var credit = _customer == null ? 0 : sale.CreditAmount;
+        var mode = online > 0 ? (cash > 0 || credit > 0 ? PayMode.Split : PayMode.Online)
+                 : credit > 0 ? PayMode.Credit : PayMode.Cash;
+        Tile(mode).IsChecked = true;
+        SetMode(mode);
+        if (other != null)
+        {
+            var choice = _accounts.FirstOrDefault(a => a.Account.Id == other.AccountId);
+            if (choice != null) choice.IsChecked = true;
+            RefBox.Text = other.Reference ?? "";
+        }
+        if (mode == PayMode.Credit) CashBox.Text = Math.Min(cash, _due).ToString("0.##");
+        else if (mode == PayMode.Split)
+        {
+            _otherTyped = true;
+            var o = Math.Min(online, _due);
+            CashBox.Text = Math.Min(cash, _due - o).ToString("0.##");
+            OtherBox.Text = o.ToString("0.##");
+        }
+        Update();
+    }
+
     private RadioButton Tile(PayMode m) => m switch
     {
         PayMode.Online => ModeOnline,

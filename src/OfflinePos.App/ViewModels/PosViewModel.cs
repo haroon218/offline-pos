@@ -810,7 +810,9 @@ public sealed partial class PosViewModel : ViewModelBase
             ChooseCustomer();
             if (Customer == null) { RequestFocus(); return; }
         }
-        var payWin = new PaymentWindow(calc.Total + ServiceCharge, Customer, payMode);
+        var payCustomer = CustomerForPayment();
+        var payWin = new PaymentWindow(calc.Total + ServiceCharge, payCustomer, payMode);
+        if (mode == null) PrefillEditPayment(payWin);
         if (Dialogs.ShowDialog(payWin) != true)
         {
             RequestFocus();
@@ -826,7 +828,7 @@ public sealed partial class PosViewModel : ViewModelBase
             Payments = payWin.Payments,
             WalkInName = WalkInName, ServiceCharge = ServiceCharge, ServiceNote = ServiceNote
         };
-        var previousBalance = Customer?.Balance;
+        var previousBalance = payCustomer?.Balance;
         SaleResult? result = null;
         if (!Try(() => result = _editing == null ? AppHost.Sales.CompleteSale(Session.Actor, req)
                                                  : AppHost.Sales.CorrectSale(Session.Actor, _editing.Id, req)) || result == null)
